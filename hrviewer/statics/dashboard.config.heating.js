@@ -276,12 +276,12 @@
     "Schlafzimmer":      "0xa4c1380d4358ffff",
     "Aura Computer":     "0xa4c1380d5aeeffff",
     "Kimi Büro":         "0xa4c138425776c645",
-    "Hobbydose":         "0xa4c138db1ba923b1",
     "Wendy Schreibtisch":"0x00124b0026b82cce",
     "Espresso":          "0xa4c1380d85a6455f",
     "Hifi":              "0xa4c1387253897923",
 		"Aura Lampe":        "0xa4c1388f3e414c90",
 		"Schlafzimmer Lampe":"0xc02cedfffe862816",
+    "Hobbydose WLAN":         "0xa4c138db1ba923b1",
   };
   const panelLampen = {
     id: 51, type: "tiles",
