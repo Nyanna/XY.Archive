@@ -54,6 +54,7 @@
 		"04:ED:33:DC:2E:DB": {"type": "device", "interface": "lan", "name": "Wendy Laptop", "owner": "Wendy"},
 		"F0:CD:31:37:13:10": {"type": "device", "interface": "wlan", "name": "Wendy Phone", "owner": "Wendy"},
 		"30:05:9E:DC:BA:37": {"type": "device", "interface": "wlan", "name": "Wendy Projector", "owner": "Wendy"},
+		"B8:FB:B3:3F:EA:1D": {"type": "device", "interface": "wlan", "name": "Wendy Repeater", "owner": "Wendy"},
 		
 		
 		"C4:E9:0A:19:87:10": {"type": "device", "interface": "lan", "name": "DAP DG", "owner": "System"},
