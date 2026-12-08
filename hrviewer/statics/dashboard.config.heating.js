@@ -184,14 +184,34 @@
     };
   }
 
-  /* Overview tiles: per-room cards + utilities (Wasser/Strom). */
+    const BEDROOM_SENSOR_ID = "0x00124b00292fc600";
+  const BEDROOM_THERMOSTAT_ID = "0xa4c138001e294e5c";
+  const BEDROOM_COMFORT = 20;
+  const BEDROOM_SETBACK = 14;
+  const bedroomThermostatAddon = toggleAddon(BEDROOM_THERMOSTAT_ID, {
+    readState: ({ current_heating_setpoint: setpoint }) =>
+      setpoint === BEDROOM_COMFORT ? true : setpoint === BEDROOM_SETBACK ? false : null,
+    payloads: (on) => [
+      { system_mode: "heat" },
+      { current_heating_setpoint: on ? BEDROOM_COMFORT : BEDROOM_SETBACK },
+    ],
+    stateText: (on) => `${on ? BEDROOM_COMFORT : BEDROOM_SETBACK} °C`,
+    accessibleLabel: "Schlafzimmer-Heizung: 20 °C statt 14 °C",
+  });
+
   const tileRooms = CLIMATE.map((id) => {
     const tile = {
       label: label(id),
       series: { segment: id, metric: "Temperature", agg: "avg" },
       unit: "°C",
     };
-    if (id !== REF) tile.addon = ventilateAddon(id);   // not for the outdoor reference itself
+    if (id === BEDROOM_SENSOR_ID) {
+      const addVentilation = ventilateAddon(id);
+      tile.addon = (el, ctx) => {
+        bedroomThermostatAddon(el);
+        addVentilation(el, ctx);
+      };
+    } else if (id !== REF) tile.addon = ventilateAddon(id);   // not for the outdoor reference itself
     return tile;
   });
 
@@ -203,18 +223,22 @@
     unit: "W",
   };
 
-  /* Zigbee2mqtt MQTT-over-WebSocket bridge: generic ON/OFF toggle, reused for
-   * the heater as well as any lamp/socket switch below (device id differs). */
-  const HEATER_WS_URL = "ws://dietpi:9090/api";
+    const HEATER_WS_URL = "ws://dietpi:9090/api";
   const HEATER_ID = "0xa4c138edbd20f773";
 
-  function toggleAddon(deviceId) {
+  function toggleAddon(deviceId, {
+    readState = ({ state }) => typeof state === "string" ? state.toUpperCase() === "ON" : null,
+    payloads = (on) => [{ state: on ? "ON" : "OFF" }],
+    stateText = (on) => on ? "An" : "Aus",
+    accessibleLabel,
+  } = {}) {
     return function (el) {
       const wrap = document.createElement("label");
       wrap.className = "toggle-switch";
       const input = document.createElement("input");
       input.type = "checkbox";
-      input.disabled = true;                 // enabled once the real state is known
+      input.disabled = true;
+      if (accessibleLabel) input.setAttribute("aria-label", accessibleLabel);
       const slider = document.createElement("span");
       slider.className = "toggle-slider";
       wrap.appendChild(input);
@@ -226,7 +250,7 @@
       el.appendChild(text);
 
       let ws = null, known = null;
-      const setText = (on) => { text.textContent = on == null ? "—" : (on ? "An" : "Aus"); };
+      const setText = (on) => { text.textContent = on == null ? "—" : stateText(on); };
 
       function connect() {
         try { ws = new WebSocket(HEATER_WS_URL); } catch (e) { setText(null); return; }
@@ -234,8 +258,10 @@
         ws.addEventListener("message", (ev) => {
           let msg;
           try { msg = JSON.parse(ev.data); } catch (e) { return; }
-          if (msg.topic !== deviceId || !msg.payload || typeof msg.payload.state !== "string") return;
-          known = msg.payload.state.toUpperCase() === "ON";
+          if (msg.topic !== deviceId || !msg.payload) return;
+          const state = readState(msg.payload);
+          if (state == null) return;
+          known = state;
           input.checked = known;
           setText(known);
         });
@@ -251,7 +277,9 @@
       input.addEventListener("change", () => {
         const want = input.checked;
         if (!ws || ws.readyState !== WebSocket.OPEN) { input.checked = !!known; return; }
-        ws.send(JSON.stringify({ topic: deviceId + "/set", payload: { state: want ? "ON" : "OFF" } }));
+        for (const payload of payloads(want)) {
+          ws.send(JSON.stringify({ topic: deviceId + "/set", payload }));
+        }
         setText(want);                         // optimistic; reconciled by the next state push
       });
     };
