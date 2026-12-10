@@ -3,43 +3,174 @@ import * as tuya from 'zigbee-herdsman-converters/lib/tuya';
 
 const e = exposes.presets;
 const ea = exposes.access;
+const vc = tuya.valueConverter;
+
+const weekdays = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+const scheduleExample = '06:00/20.0 08:00/16.0 18:00/20.0 22:00/16.0';
+const weeklyMode = 4;
+const periodsPerDay = 4;
+const scheduleSize = 1 + periodsPerDay * 4;
+const minSetpoint = 5;
+const maxSetpoint = 30;
+const setpointStep = 0.5;
+const pad2 = (value) => String(value).padStart(2, '0');
+
+function rawBuffer(value) {
+    if (Buffer.isBuffer(value)) return value;
+    if (Array.isArray(value)) return Buffer.from(value);
+}
+
+// DP 123–129: [mode=4, (minutes since midnight: uint16 BE, setpoint × 10: uint16 BE) × 4].
+// The dump's prose lists temperature first, but the actual sample and Fontastic's decoder
+// both put minutes first. The weekday is encoded by the DP number, not in the payload.
+const scheduleDay = {
+    from: (value) => {
+        const data = rawBuffer(value);
+        if (data?.length !== scheduleSize || data[0] !== weeklyMode) return;
+
+        const schedule = [];
+        for (let offset = 1; offset < data.length; offset += 4) {
+            const minutes = data.readUInt16BE(offset);
+            if (minutes >= 24 * 60) return;
+            const temperature = data.readUInt16BE(offset + 2) / 10;
+            schedule.push(`${pad2(Math.floor(minutes / 60))}:${pad2(minutes % 60)}/${temperature.toFixed(1)}`);
+        }
+        return schedule.join(' ');
+    },
+    to: (value) => {
+        if (typeof value !== 'string') throw new Error(`Schedule must be a string, e.g. ${scheduleExample}`);
+        const periods = value.trim().split(/\s+/);
+        if (periods.length !== periodsPerDay) throw new Error(`Schedule must have exactly ${periodsPerDay} transitions, e.g. ${scheduleExample}`);
+
+        const data = Buffer.alloc(scheduleSize);
+        data[0] = weeklyMode;
+        let previousMinutes = -1;
+        for (const [index, period] of periods.entries()) {
+            // Leading zeros are optional; the device receives a minute count, not text.
+            const match = /^(\d{1,2}):(\d{1,2})\/(\d{1,2}(?:\.\d)?)$/.exec(period);
+            if (!match) throw new Error(`Invalid transition '${period}'; use time/temperature, e.g. 0:00/20.0`);
+            const [, hoursText, minutesText, temperatureText] = match;
+            const hours = Number(hoursText);
+            const minutes = Number(minutesText);
+            const temperature = Number(temperatureText);
+            if (hours > 23 || minutes > 59) throw new Error(`Invalid time in transition '${period}'; use 00:00–23:59`);
+            // Use the ordinary heating setpoint limits; the dump only specifies the wire scale here.
+            if (temperature < minSetpoint || temperature > maxSetpoint || temperature % setpointStep !== 0) {
+                throw new Error(`Schedule temperature must be ${minSetpoint}–${maxSetpoint} °C in ${setpointStep} °C steps`);
+            }
+            const totalMinutes = hours * 60 + minutes;
+            if (totalMinutes <= previousMinutes) throw new Error('Schedule times must be strictly increasing');
+            previousMinutes = totalMinutes;
+            const offset = 1 + index * 4;
+            data.writeUInt16BE(totalMinutes, offset);
+            data.writeUInt16BE(Math.round(temperature * 10), offset + 2);
+        }
+        // The generic Tuya SET converter sends arrays as raw datapoints (not strings).
+        return Array.from(data);
+    },
+};
+
+const rawBase64 = {from: (value) => rawBuffer(value)?.toString('base64')};
+const historyFields = ['set', 'now', 'pow'].flatMap((series, seriesIndex) =>
+    ['day', 'week', 'month', 'year'].map((period, periodIndex) => [
+        110 + seriesIndex * 4 + periodIndex + (seriesIndex === 0 && periodIndex === 0 ? 0 : 1),
+        `historical_${period}_${series}`,
+        ['setpoint', 'local temperature', 'motor opening'][seriesIndex],
+        [24, 7, 31, 12][periodIndex],
+    ]),
+);
+
+// DP 132: the observed 01 1a 0c 08 15 2f 0c 02 agrees with the dump timestamp
+// as local time (2026-12-08 21:47:12). The flags and the manual write format are unverified.
+const deviceTime = {
+    from: (value) => {
+        const data = rawBuffer(value);
+        if (data?.length !== 8) return;
+        const [, yearSince2000, month, day, hour, minute, second] = data;
+        if (yearSince2000 > 250 || month < 1 || month > 12 || day < 1 || day > 31 || hour > 23 || minute > 59 || second > 59) return;
+        const year = 2000 + yearSince2000;
+        // Validate the date without interpreting the device's local time as a UTC timestamp.
+        if (new Date(Date.UTC(year, month - 1, day)).getUTCDate() !== day) return;
+        return `${year}-${pad2(month)}-${pad2(day)} ${pad2(hour)}:${pad2(minute)}:${pad2(second)}`;
+    },
+};
 
 export default {
-    fingerprint: tuya.fingerprint("TS0601", ["_TZE284_aboo5u7o"]),
-    model: "LYRA TRV",
-    vendor: "Ecobay",
-    description: "Thermostatic radiator valve",
-    extend: [tuya.modernExtend.tuyaBase({dp: true, forceTimeUpdates: true, timeStart: "1970"})],
+    fingerprint: tuya.fingerprint('TS0601', ['_TZE284_aboo5u7o']),
+    model: 'LYRA TRV',
+    vendor: 'Ecobay',
+    description: 'Thermostatic radiator valve',
+    extend: [tuya.modernExtend.tuyaBase({dp: true, forceTimeUpdates: true, timeStart: '1970'})],
     exposes: [
-        e
-            .climate()
-            .withSetpoint("current_heating_setpoint", 5, 30, 0.5, ea.STATE_SET)
+        e.climate()
+            .withSetpoint('current_heating_setpoint', minSetpoint, maxSetpoint, setpointStep, ea.STATE_SET)
             .withLocalTemperature(ea.STATE)
-            .withSystemMode(["off", "heat"], ea.STATE_SET)
-            .withRunningState(["idle", "heat"], ea.STATE)
+            .withSystemMode(['off', 'heat'], ea.STATE_SET)
+            .withRunningState(['idle', 'heat'], ea.STATE)
             .withLocalTemperatureCalibration(-6, 6, 1, ea.STATE_SET),
         e.child_lock(),
         e.battery_low(),
         e.window_detection(),
-        e.binary("frost_protection", ea.STATE_SET, "ON", "OFF"),
-        e.binary("scale_protection", ea.STATE_SET, "ON", "OFF"),
-        e.binary("away_mode", ea.STATE_SET, "ON", "OFF").withDescription("Energy saving, setpoint fixed at 16 °C"),
-        e.numeric("valve_opening", ea.STATE).withUnit("%").withDescription("Motor opening"),
+        e.binary('frost_protection', ea.STATE_SET, 'ON', 'OFF').withDescription('Enable frost protection'),
+        e.binary('scale_protection', ea.STATE_SET, 'ON', 'OFF').withDescription('Enable anti-scaling protection'),
+        e.binary('away_mode', ea.STATE_SET, 'ON', 'OFF').withDescription('Energy saving, setpoint fixed at 16 °C'),
+        e.numeric('valve_opening', ea.STATE).withUnit('%').withDescription('Motor opening (device-reported value; scaling unverified)'),
+        e.binary('schedule_mode', ea.STATE_SET, 'ON', 'OFF').withDescription('Enable or disable the built-in weekly heating schedule'),
+        ...weekdays.map((day) =>
+            e.text(`schedule_${day}`, ea.STATE_SET).withDescription(
+                `Four transitions for ${day}, e.g. ${scheduleExample}. An empty input leaves the schedule unchanged.`,
+            ),
+        ),
+        e.binary('auto_time', ea.STATE_SET, 'ON', 'OFF').withDescription('Automatic clock setting on the thermostat'),
+        e.text('device_time', ea.STATE).withDescription('Local calendar time reported by the thermostat').withCategory('diagnostic'),
+        e.binary('external_temperature_sensor', ea.STATE_SET, 'ON', 'OFF').withDescription('Enable use of the external room temperature input'),
+        e.numeric('external_temperature_input', ea.STATE_SET)
+            .withUnit('°C')
+            .withValueMin(0)
+            .withValueMax(70)
+            .withValueStep(0.1)
+            .withDescription('External room temperature supplied by the user or an automation'),
+        e.text('program_mode_raw', ea.STATE).withDescription('Raw program mode report (base64, if sent)').withCategory('diagnostic'),
+        ...historyFields.map(([, property, series, length]) =>
+            e.text(property, ea.STATE).withDescription(`Historical ${series}: ${length} raw bytes in base64`).withCategory('diagnostic'),
+        ),
     ],
     meta: {
         tuyaDatapoints: [
-            [3, "running_state", tuya.valueConverterBasic.lookup({idle: 0, heat: 1})],
-            [8, "window_detection", tuya.valueConverter.onOff],
-            [10, "frost_protection", tuya.valueConverter.onOff],
-            [27, "local_temperature_calibration", tuya.valueConverter.raw],
-            [40, "child_lock", tuya.valueConverter.lockUnlock],
-            [101, "system_mode", tuya.valueConverterBasic.lookup({off: false, heat: true})],
-            [102, "local_temperature", tuya.valueConverter.divideBy10],
-            [103, "current_heating_setpoint", tuya.valueConverter.divideBy10],
-            [104, "valve_opening", tuya.valueConverter.raw],
-            [105, "battery_low", tuya.valueConverter.errorOrBatteryLow],
-            [106, "away_mode", tuya.valueConverter.onOff],
-            [130, "scale_protection", tuya.valueConverter.onOff],
+            [3, 'running_state', tuya.valueConverterBasic.lookup({idle: 0, heat: 1})],
+            [8, 'window_detection', vc.onOff],
+            [10, 'frost_protection', vc.onOff],
+            // Scale 0. The regular Tuya numeric path handles signed 32-bit values.
+            [27, 'local_temperature_calibration', vc.raw],
+            [40, 'child_lock', vc.lockUnlock],
+            [101, 'system_mode', tuya.valueConverterBasic.lookup({off: false, heat: true})],
+            [102, 'local_temperature', vc.divideBy10],
+            [103, 'current_heating_setpoint', vc.divideBy10],
+            // The dump gives max=100 and scale=1, but only shows zero. Preserve the existing value until measured.
+            [104, 'valve_opening', vc.raw],
+            [105, 'battery_low', {from: (value) => (value & 1) !== 0}],
+            [106, 'away_mode', vc.onOff],
+            [107, 'program_mode_raw', rawBase64],
+            [108, 'schedule_mode', vc.onOff],
+            // DP 109 is obsolete; DP 111 is disabled. Neither is needed for the active schedule.
+            ...historyFields.map(([dp, property]) => [dp, property, rawBase64]),
+            ...weekdays.map((day, index) => {
+                const property = `schedule_${day}`;
+                return [123 + index, property, scheduleDay, {
+                    // Clearing the UI field is not a supported device command. Skip both sending
+                    // and the Tuya converter's optimistic state update for this property.
+                    skip: (meta) => {
+                        const value = meta.message[property];
+                        return typeof value === 'string' && value.trim() === '';
+                    },
+                }];
+            }),
+            [130, 'scale_protection', vc.onOff],
+            [131, 'auto_time', vc.onOff],
+            [132, 'device_time', deviceTime],
+            [133, 'external_temperature_sensor', vc.onOff],
+            [134, 'external_temperature_input', vc.divideBy10],
+            // DP 135 (linkage_temperatures) is a Tuya Cloud-only control; use DP 133/134 locally.
         ],
     },
 };
