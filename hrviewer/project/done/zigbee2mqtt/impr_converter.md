@@ -4499,3 +4499,1040 @@ Damit ist auch klar: **Bei aktiver externer Temperaturquelle ist `local_temperat
 Bei allen drei Tagesverläufen sind um 13:01 die ersten 13 Bytes befüllt und die übrigen null. Das spricht für abgeschlossene Stunden; die Temperaturwerte passen zu **ganzen Grad**. Wie das Gerät rundet oder mittelt, ist aber noch offen. Ich würde die Verläufe daher vorerst weiterhin unverändert als Base64 ausgeben.
 
 **Am Converter ist anhand dieser Frames keine Korrektur nötig.** Für einen sauberen Wochenplantest würde ich zuerst `away_mode` ausschalten: Der Mitschnitt zeigt, dass **DP 108 und DP 106 gleichzeitig an** sein können und das Gerät dabei **16 °C** meldet. Einen Tagesplan-Report (**DP 123–129**) oder eine aktuelle Ventilstellung (**DP 104**) enthält auch dieser Ausschnitt nicht.
+
+Dec 10 13:20:21 DietPi node[552]: [2026-12-10 13:20:21] debug:         zh:zstack:znp: <-- AREQ: AF - incomingMsg - {"groupid":0,"clusterid":61184,"srcaddr":514,"srcendpoint":1,"dstendpoint":1,"wasbroadcast":0,"linkquality":58,"securityuse":0,"timestamp":4321952,"transseqnumber":0,"len":10,"data":{"type":"Buffer","data":[25,104,1,0,0,101,1,0,1,1]}}
+Dec 10 13:20:21 DietPi node[552]: [2026-12-10 13:20:21] debug:         zh:zstack:znp: <-- AREQ: AF - incomingMsg - {"groupid":0,"clusterid":61184,"srcaddr":514,"srcendpoint":1,"dstendpoint":1,"wasbroadcast":0,"linkquality":61,"securityuse":0,"timestamp":4335538,"transseqnumber":0,"len":5,"data":{"type":"Buffer","data":[24,3,11,36,0]}}
+Dec 10 13:20:21 DietPi node[552]: [2026-12-10 13:20:21] debug:         zh:zstack:znp: <-- AREQ: AF - incomingMsg - {"groupid":0,"clusterid":61184,"srcaddr":514,"srcendpoint":1,"dstendpoint":1,"wasbroadcast":0,"linkquality":61,"securityuse":0,"timestamp":4340095,"transseqnumber":0,"len":17,"data":{"type":"Buffer","data":[9,105,2,0,30,132,0,0,8,1,26,12,10,13,20,21,4]}}
+Result Stats: id=1530712656, total: 87778, in: 3051, out: 375, reason: 98, read: 84352, total: 0
+Thinking:
+**Decoding DP101 confirmation frames.**
+Thinking Meta: {"type":"reasoning","id":"rs_08656868c60c325f016b1a994edc0087d285b086967e9f1f3f","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"}],"content":[],"encrypted_content":"gAAAAABrGplXdrp0IzPyCNzqKJhkt_hP4Rf7xTivpDiPgcFv5iy0pR1lhq-Z6YnaNHdzvnt1554zNAQRXwsS7bV8YUhZXBg2iM6jxt-RaZ90aS1WBuB2y_epipIrysSS14fzTMzSNt8WM_CUpSzN4-YhdMBMW9nVUiusiEE3gnuiecWn5P03TGAjrChnp7KVsfPh__tClnMFGjNRSSNC8rtIapHObdoRWk7Z2ePJW_3oiSKSqMH_yInZJ7n6wGrWyetYXTdEpg6Rx_wFLVxQyiZZmqs6Hp9ttdcgifRGNda6HUHbsbcd_oui5L7tOEVHgrl_MA09kLHCpjDKB5APpmZ7BGVHPU5zO3Z9ao93dd7H37D_UZ75T6NTHjcoMhohrw0XeS1VN0OW_IFeYyUCUzN3040jLjIgyk5DQVaUIKhSXQVxWTYgelNXlyL3Y0eTnO1kFuxLypayCoPTmfQzq1c8yV8dus2BvmhRbuPbKfhUyrIFqjFJIFqGscCTc-ekz6GktjMMNkTgOpOscKt0qryOd9iI8IDwetvVQ-etXIyofBRbw86zH2yppfChNoyb3PSz0tkTnJJfzHqPEaWzB-IiSTGYR1wiVN_wYJVxu9KGezZS0OUGrXPa8r3_vMp-6VtJdWYYROcIKXVUpFDgnxE1euwcv4BPyUUnHjk3fQRL_FXm_T-bTqw1pG8nqddm4iX9JQ6ItbUFXFTsAFPnxonwZKosK76P-x41uBrUIzvD9viYADsVA-3yQMDS7JG3h-8YYHXN-b4-1q-vurvnMs3CCp8darisAGz8lUhiuaSfeHvocUJYTmZZ4Mo7X1jT5maDW7J1k59xq--2JHZfDzWrzJRh8_bnI-0fLKEbq8aFArHUeMbPVQHjvPzZBqPNUpRC_X-pmuOsIGV6FmNhvCvB69Dqglz04y0F00Nd1G-xzwvKJF9Yf7s-IwshEfSvDzEctPuttgmz2FJ5M-NqGzCXz1JGq8OymEjnj2T9_xk1EbDlk6KmqI1fXFHgiDIagcK6W5b8zFPG2CWP5mE5wB_BR34Ban99thHSJMYGqBvWj6zSiQJQ-PjITur7KWRPzkLCR_KVRRkstDccqFr9Ccnb7-xn_cEPqXiIMwS1q2QLykc4crvJu5M3eEiC_gGQkN-z2a4VZtJDLsG1e8IZgNDwjMyaWtq6MOmhkDgmNs5CHNZKAPaotRADzvHLJRUatSjtw_1htNEd0775Ud1gSSXIw5fMRQMJUaVPJtqwxtpxA1yoSTnA3Soe-yjwt-93JRaTvWDdwfqFCNnzd5BCS3EQGU0oQpFPtlKe3h7SWP39dnOv0SdQvZS-j6kgN3F6oQZ17tUFi8LMp0sQuZjb9bJHCL5ytywh1wdK5zSVn-Brl8rQT_NVgOChpr1N5hbKheJ6U13m8SCKMQsSpUuEnozQJtySkxWn2TyqNXwQXjsS5ExImXBvwbGpyCcYtkvVeV5IbUNImkH4A5VM-_lY87NVhMCIKYhWjiJQlDkrIt1KR3s9X9IXibrE8LVzmU8jtWZBSHxUkUe1xVkM176B3TFYGRqzbKBWYE2ENwwHKV62hPNswEpDz_-vm2CoUFu9IkoZHH3j9wUBp9cd6LT1PAsVIE9_0itT4CUUz2VfpQQ6XqBaUGGKc4Thc1bM74i5bqVq9EtS1L75jBIvSp3UbcVb049eHdItQsaK5wcCaJG9uAA2zBNoI2PpzUdnIhGYlCXoOVM7PfGeF8-KwFxw8Bly9VO7fcbBLEejqBbJ42LFsm1SSxmXBRqxSbXjwDg6Sig6AupGIuSGAOVytrJ1pa99KW-BnvEjHN4VInuDcWknHKBrCLvQyAtY_m7f-DfoyEpaJ62YOc2DTy2x8v82tA1_072HDSN2UbCty82QxqVvhMaCuDKIhk6ANMZRi42XWcVCDozwffWfgF5_RNNdI6FkHNzvRPAm9Kwce-JV6irTWYRi04ZeHTbHOrIkE92qL2X0hPHZniW8gFgsupcceVbFg6ZUcS6xzK3s4nTJWKhn2lRkIa-nfmBQ0pok8g8n4aB3-Z-utIXgRNlHyQly3qMZzzVl_Hi_Xok7r5JYvYBzg8a6DhNsaorF2QIhHKs19F7k1WYi6BOshz2Y48tKtiwVC7CfY4xJBMaNUqT-HYZEO_s1IOpMPk0-dBCY5ukkB_U0WxtP1tvEGFCv8jJAsqqWvDUTs_HJmphTNiv-FiFaGVNz0PZ5AIpsvG6zWkZi2KrjIEHuBilZhK8P9k1YeDmfyIaVdqzfBHABI3lKxpDZ6gc1Y9aoDvtJqo2feIVMYhz5g2CbSzLmuls0ZucfRsn22ZNonHbGJi7UEirvPgOz4TzFUU6TtswNVok7I4cSOVWgWTbOYrtmMdXCvnPhvW5cM78Lk78sB-FD42g69r-vrA0EUlvgc7nmmNuZtSAnWlGud1jitUli1OXAuRb3BUGi4HAnPbpbysTDwPI_s8DYDZ2OmRC2nxe2-gzVSN4W8Qaedf3apUAALeuqNY2lKquSFl7WIkA5tmohabirEyi7L1wT9-qk1dGwuA4OnEkzw1vhNSaYhWoE3r31GxuWjZJYol7Pz3rh6DnfRHLSCuVoJvGHXuYD1mHlmQMZ6sjXc5fc5vZuT6L1TdkCqXSaGxVYnnBs9VARxXzdZia-E1Bb2Uxjvz2M4_c_0c-AkOAR2kAk4c2ttZ72kJ-zal-2EugUbhNL2kyZocpIvHHhK4l1-nMm7h9zb1PFCciVyDKOKBHKx63vkCcfenTNlaBBb4BsudYhUb6nNqVw8nLKgHUrxz3v9KjAHXB7MupeuuWAuDcr96NPW1T63dc76OakVXMrT1OJ0z_a8a02VJI8p6O9cykrcrmN_hP6yM4HfRZnoIdOsTPooSSyOIM7aRkxPAxpSTKAJZ3u_9ymcSEY2I6aH5GBCFeH9gpREz1OTLzTRfO_5HJFUec_2XV_ST4kajiCeu571WagdA53lzbzoJzm9CntRXjyX52MbqrqHW3EeJvh8Th6txkIrmoEzjuLN9WHQGG0bZKoyxdc56AJXZIi-EjZmw_sn3dcUVYMwh9bToiWSjlU2YrrTTSVouHZkzdCCtYwJttHlY-bWU9nQtZUW5WVBD_kUw7OXfPxP0m1NvseIoVvtgLMEpRa4FdBJ2zE9FNf-s2z0O_aC77IHtGYKm_WKoprJzyz49mRR9M_xwkFA_J8pKLn73rHIPCu8c7_X9T6uZLmytfzfX_H4jiORqMQUoBtMVtIV2XgUVla2k_t3mEBEIEMs62sfYRUj31FjcANVWe6ZRKsbJTczO0OiAJWLMLggA-PVBnHTr8BZbJsEt4rWBaE6qHr0WYRgqhUQbqcmTrzT5kPFQ6XNXWwJQMVTEAdSgzU0pY56Jgj-xyhoFGqc52EtnxvNL8-EaeUvPItzV0khGdkPWvr4k8wPrNvstl8SHnrbZDNrsg63Fyh96sJe0peHzpfcf-V8LDj-Re5iQRD0ctHn5Oe7hc9lc23xtQ87o6x21mZKuxTCYBZiDIjG0UGZkiF-BebVQYixoGVa0N8ZPrLSLCubs94TGCOiVNRmxAiNCq_QFUJFM-lhS_BKgqcjPclz_BkenbxOO2eMDPBEsxZgcKfMz1eXzQt6GsIxxdAmuJzizIi19SrrOED74p0Ss_pbv2biyj-t-CKRjbD8nlJJ29eMkzxArP_09QtTljQhcOsF83uOCmi2cujGh4tXmalZXASB-gk4uQ3nDa6yez2HrJVvV0R8VuWFT5_DB9zIVmSpfG5_I1ar_nh7fjvcTgHOkQsb9qMQEbJFV2cxlJfOYLpyi1cuVJKVSB37xqVcZBU0GKvXOqLLByruNpkPw3r8Ie_nksurDifXduVuCSeAWrbVCoxQjTi6M_Xz4aMX7mH_N1mhxxEmykI0DvZd_GC4A85ObAPJ18XxykWEJSaO-5-ZD2K-rdiSPBHWR3H8a-LynotOq0M7JsPntAyanpQil0Qe2_eES4JwHjSYLWDFKZDVReqUhr2Ja8MZx_FdiwZIhAW2_Lmr1vfEXW0l92Uo-hBYJeSdyxHui6dBXMCkYZPiiVYLC0jOU6M9C70Y6aKGvkgbgoIjxEhmdXjFyEy_y2W0fiUerRwYSI47GbUdvBsAn2zBMQxkF9ZyMKRnrlB9qAt4OB2LInZ41SPqDzAkQFeAS7GeP7FBq26vcNvK1dQiZF610mLLsDHmoBaGs-7qRwqQ0kXxLHnBU-opaDd951XGa8rfvWwdJYOI-Keb7-J6GMZdE7wuXwJgNaUFBPALECNWup_S3o_dFY0PpzNJy3AkxhviEysHLdA7E6HjaOz5f-wdpyIFjmeOy6dN9Hs8bxvBR21wgq657HU1jFv37jU5qC2h651guLT59AwVt1K_DWKgF3pOXplH-ctmP5We3cztL9gdmBERRvg4su2nI8Sdy5U2rtezXksH15swW7mUhTouA72ozr1kff1CPSOmj14lcXFMteC9gxkRUxNQ_c9WX2Atc2M6RYKG9CFmyHJobTj_0evpsRGVaS3l8-Ek7XqznfcmYA32YqqCiTCSD3jbSMKFELg9O5rbrt9GuwZGHtQRITxxyO_rjgWvrNt55aTCZKQ5S-VLCcozLfytvH5UDVDKu6t3Yav4BIYfWqjm1u06nBX2P3HDGoOifr5GMQrRtqluW8j5fdV1qgxaPz__7KrqDoUBygC0XyK6zZvIPZxNmsKCnYVNejeT9_-iWuLMnzZnuX57uGHRriEyDih3XS1Ae-VyMQ-0PMhvXhgiusavglVps9kT0C85eB-lusVWWgOc1iKbFl8_zTWnwa3QWPdgUImP9U7HF3DdziAyEsnnh5RMULCY8lw2AiKTEjNcOc5Emw3uCm9fmKDns2slu-yuODarfS16tWLo5FeodXS1kdPc80DyGiZv8xlVlZ_ZiinAdPLNh6R7IETAkBxIEYjsxxG7xDY3GXdZIkWJAXFFbQrAfPrC4AqO1NPL1m4AyS0DZFVAGPNbj3uJdrlH-SmNgUgoWUFpvUHSMarBlJYVpAFtX62vUASR3HXnQP2LpqqfXIR2HhnQKQ3-C6L5EcqjG-pJtgJIott6walYzNViCJazSGvZmCwMm_icdVmoFnMWKtU2m7EbjDv1PzFwmCioXcwkGJXSQjgeFqeZqDa2isg_DjdyT2AaCDz6OKt5qK8OlUY9n6vFyck7AXEYiNjtZIYTDod9OqjzWAQ4H-OGFWY5knt4AKMjHT5jKT5arbCrPNkQu9LKe8IsPGMY9B_HGGXLS_qek8aCi6yMVdm805rztZvC9WnqIcpTlNMLKmxtiwEGjkr"}
+Die drei Frames um **13:20:21** bestätigen Heizfreigabe und Zeitsynchronisierung:
+
+| Frame | Bedeutung |
+|---|---|
+| `dataResponse`, DP **101**, Bool `1` | Das Thermostat bestätigt `system_mode: "heat"`. Heizen ist freigegeben; das sagt noch nichts über die Ventilstellung. |
+| `defaultRsp` für Kommando **`0x24`**, Status `0` | Das Thermostat quittiert das Zeitsync-Kommando erfolgreich. |
+| `dataReport`, DP **132** | `[1,26,12,10,13,20,21,4]` ergibt **2026-12-10 13:20:21**, sekundengenau passend zum Log. |
+
+**Für den Wochenplantest fehlt noch der Nachweis, dass der Plan aktiv und der Abwesenheitsmodus aus ist.** Diese drei Frames enthalten weder DP **108 = `1`** (`schedule_mode: "ON"`) noch DP **106 = `0`** (`away_mode: "OFF"`). Sind beide Zustände vom Gerät bestätigt, ist der entscheidende Nachweis ein neuer **DP-103-Report mit dem programmierten Sollwert zur Schaltzeit**, ohne dass dazwischen jemand den Sollwert verstellt hat.
+
+wenn ich zigbee2mqtt starte sind alle Statusinformationen über das Gerät zunächst leer.
+Result Stats: id=1401049727, total: 88104, in: 627, out: 309, reason: 196, read: 87168, total: 0
+Thinking:
+**Checking cache settings**
+Thinking:
+**Inspecting tuyaBase details**
+Thinking Meta: {"type":"reasoning","id":"rs_08656868c60c325f016b1a99985fdc87d2aed839a8437efccb","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"},{"type":"summary_text","text":"{{reasoning-text-1}}"}],"content":[],"encrypted_content":"gAAAAABrGpmhOFUGcZd6_gwUBk-8EzNhPAmLMen1lU1HqyWK96KJ6mQrJ61dpbvKV32inXzai4v1tqsa-Ex-EU6_z9Iyz1sDZ_-QhtGb_VV109QKXH4iufeOl7H2W2zkbnC3WgyJPMhW-ZkHVlM_bWDrsSytDpaTt5eUKcqd6ONfNPmmDxF-9mDQwWU9eVdQPzhxNdsecOxgVdBkX7B4QSOpaYIydwkXBnB7WTAvgO3kPvaExp4OoYrSflFc2alxOzNbiOWro26HvZx7zdb2cLx9k45tCOUmhSEokIpzo9UWkjIVOPjgYnrTO6SB1YgNi-LNiexI-dt_7x0R3gDevAVLA7-HJiEncKuTvtMXfHB1d-pBcWEWp3EksD9PW7Sr7p7TpPfmqEYaa8K55Hau05DoZ6vTuC_VTVAoy_3BEXEEOcTTkvK_fFZIn4LcHV19lmpLlR6OJmgUwJSwK4S3-n1rdTGlab21v5fKG5W3Tct2ioAbMFI3MPFVSjPVjpJXY8S3Qg1n9fDhnpOosheMTRBvqRBt0Z_nEcmBpag_ft_2AZvsG555VNs756stET3lsLO6wa8-Cu_NqTXbdSnJC5ZAu2NqpXt6Ex-hGn1kbbL0SVu1qUOGDU6hstEk-Unfg6RMzL_U2GGKW3XRsQpADSCWTZmQ-FuXZTnMCAdG2cjsjxABYKj2vc4Ym3f6aaRq2MvLtRME80XbSJgVctpOn6wwPvQ3lVThbhlscmQsxnQL92dUFK627peDfM2NFTndcyQyuDMQOmysqrSebbI2SZ8-bwNVKvQWxuq4ljQh7sxFe1tQUsJmpeXQ30MOFFVXYNZ2WkMlCifz4gpZr9IgdqjWo7xM_M5kXyaxeCpvK07q2V93kRXzuoXJVxOrdQYtOSpOdV7O9nDqi6-7YntS1M0PBXxYKTDi-b9ooP7hiRhQ3Z7zA2iyVyDBg1ZU-C1UKHTIHu-B-CmzmtGR0j1rgn_GuZjPjoEk3TIKHCjTouNf0c09iKhX28N9s8nUdsuvRqhDQjQA-FzgPdIXNh-SViyYg-T7hQdlFkclja-AXBSlgEn5-mXPSzc6IwP08SzBcd6o5yjpMhkkcmeqHMPA2-fB20OGPmS2h0Mj5QAhIyl90OOUFfYpoIxP3-pnr7rQBt9r5l4cPXQqhRuWof-ocAzqA6buwDoiMW6WFTD9FFxFXFXCYAhMtGsaxhi3Xfox2_z8r375T53_lJbSmMEcezZaPoZ0akwaVJBwKj3gnoeX8P5rcUixxLkek1dBy1A3BEfnsJ8Vi5jSrygpHt3DOwUpww4kcr9E4HHjidtz6hebs6NNfLVDJrPevUuhtc8n6m4F8QQcZC7JjZlrfmodiGlvzMG04rqIp3OEBY9-E8GcZhmABAvxSluFECCxp7Ks2_pbH2FgQGTbHex1ok-cFgSGp0v5PhQrKM_S9mxtq4ZvrRRmm9u69UcCLcUpu3qSv2eaR-lf1VSaT9joB9MsGIXSZ1jDBOwVgzZakgIdQp_Z2qx0oNDnBP3veVHbeuGbhIO4sw7RnFKT6SlB6yJkN-35DFTGYbvI--lXk0jDEFrDUpPPq5ckiRnODtkQxF62R0jh-BZl3eFSmXON5aK3fjd9UuYxCmZ6YIEReKN6uxavWpeiNjEVilK5TysSwP9DWTzCkKDC99e3VxwDIRanBA_6J33RTnEogSIu-oj1zLK_ctvHXrY6HVL23wrDR74lgf6EFvvLLaNVSfwsZzdOIt-8gbRVzbJNwiDC9eW1mO6f_Q_0srhhBFgaGHtJxjOeBVlrrCAV0kNnbvNUP4qx85Pb5SES6bw-ZVzdHCbE0MCDygjmjm93icI9QTc41NDpBcqukDQknJmzMFaAS4sQLAJY-4gS2M6FmPmYKBLf0vyeF9mICNojTjlmKSd_mHWyo3lO8xKcUBBBr5b0zY0YsHMEu2TbD6n7lNKx-7WfkTOFTfwLmKJx6Hl5Mt44AyTEpc8fjfJAKWg2Gg5uEnPaVlcb53QmrmVhOIl9cGtgdTE4L-FKHn43yCVwhj0ckN-ItmoG2HKNzZNne-uGcPlz8GFZ-acMLlP6dLqe2hnX5iQQlw8Cl2Z9rsU1hztjUtFQEvQAI4Hv2jzcNqLZUJZ10K3kqlTQwZNCx9QPudWCMnkgK3iAjGK9jlhkAnUuY-9yYMjDZHwTYUPpNWNeEKYhgqT7_K9BRMc1qBNWYwfqKea9YtEtt0eqw9A5lwPocYj7iYGA9y4Bvq2thv2LJvrS32wNWyxMDVNnrthYjSLsY51EQaJrgqXOAOzALhxtS4ycBSZ-43YY2TfaaQaCkUUnwVZ-yl-ZR5B3pNY_xXi57QRq-uC2LM77Koa07ND0FwnvWoDU3MZQLzMeknx9Zf85XJzPV2sIi5Vf4Psl5n1U5N_PLONt5YUWXdSKt1OsyeCQKbnnRF9IkOAltz0MGYjOCX51iBMAbxwnJJd64gPuvy1uh0peLxv4XW3tMzxHYeHWNbeGfZP7XXJPBHN4j6l6MdznaSKVcxrbylUAzZRnjhgK-P3oWzmAS0XL-ondG5Ulhxn5L9xBGDAn2eybVcYiJ1UhlxwnsNVbDrFuoSuedkD2tMTiDaQz_6U8f2F9sA4quW4qOe-Hvyg7DkVpxM_w1wzU8TOuikOi6Q2Q69dFYrYX0fkf6kqhKajO4d9nWNEJETYPYQ7uRdi5DNIHaCeV2rF50ZjhDGNb4kBHl5MzYArsZBmMEDNZRWCea13G-1HbXVV4vupFXEqkutZ2zFNr7FW72KwxHQQ3GvVnuu5CW1dPkksiha5KRo-ZiAF3DHZweSarjrbtHVQXuIwsXXPQgGdeCc6QZ9PSa3JjgIU1OdOlfDgIlTsPwg90gIJ35Yn0-hBRmpyU2rcDwImdntfsx1WCMsvqeBdeOpByT9VhFPNfe8esq3Swx039qZVbQ3YDvY4-u-MGAMGVCX-b2Ca4Fh36K4ZFBq1eSz09MY44_jHlb-9AqtRaM_GrXu8n-MqYMGx7yxpL0Ue4egG6IV9we9ggHpYeCtZc-e0hDn__RwbfT_4fAaGXypHFlx0iOSpRLRR5er1F6t0438NUtpV2_VM691i6ElzsEyDzHj70rCc1-t9aP9pUTZRdwjx0i93rqmUx45VkTPNMjB2y_nXBn9ruIg_tjXACCm-Az51Xcs5Xs-8o037QXte1YJPz8ScQ-rKZ9QM-JocRxS3nIoSJlV8FPa6ZGOvZSw-pmXTxKzHwvDIFSskK70-fpReo9yRu1vqApFwZYJC10dkMpX_mckkxUBo8cqc1jZ_Z5XC6znqXLVsvM9xAet6Se8qIyXxu6fM_dYQkxTKh7ND9Kzc4vRMpEBjSlEdrYmKNZxKd2p9MvR1IEStTMR_1hev6nORJd9RQbr58xm7xIEC5eM-YyOOI-gpitntcoMuO_8c2c7y-qqiMKAzibXvEo7ZF0_pmEOf0rIyFSbFfT33cZ2W_j12EYEItspsZd0HXpO4ZLMKIsd5MLSXHZce18Hk-YhcOnRCS7LFh2Ogasd6UNbnih9oBwiFlsjMHnclgF1E9tb4o8m6mIbop_bKOzqRflvnUWypPyviluI1ys7L5sZFMvBrOiY_DOWDXLip9WAckrD6GOfSkomRdvd1t4IikmvcwjImuVGKMBrIRObxdYcHyw0J_VMSopOprmM2dCOTULeO14EEC0Ggl7Dakc30yH-02KvNnqW_5krV3nzMhORQjcfaZJTbIlfHph9ClTn_YE_1YgDGuY5NmsdH0NrHYbK__AxuCvIGyO6-KRsjOcoLIsupSIvsnztzbtA2bYfFdn_jx0DooEh7-rQexxf5DakvEhwMj9n4nurHwpMOIUEFGp-gdhm_BFhfN9ObKHdtZMPjofFFMWyR_zD_OThR_x2Km-cZBRo4TUvBfinZprDwMCqKrxOMupKM9YdqCXcbVTJRujqpkPigxd8hL7_wYsx3rXpaJNDsi5LrrPO7cUFbygzuZ7RPK46qVBUe2Rw9LVFXTBdhoZVUwEiSU3GG0R2Ssw3p_13I2aCbQ9vC7-NTN_Hn-jsgqc1tksPmg3erhH8EvyJEhvDzOUjp7XQFQ9qlnEW9a4dKSxyrYdbycUjutqMVo-AsyWRq2GVV0VZswxSQCJBVW_bIBC2h6ciK6GLmlrF46nPXR0QTcVKdtwwK3G_ruYDmA8-Q1_4ZYpnNQ1JcLc7bzI4qiZD-kn9LmKN_qj6OGXIGiuckseYw8-JWmXZKzyNW12yxKG-AhsEe1YDXL9my-GjvjRqVcVa56zfFGYDNIxEHb8tmm2ekPbhYC0mqGcBg_sQrqMUT4hOJtNAw0WMWIUZfQepiBSEXvv9Iruc4TCqPYwToKXT8BJVynGAFr3-8v_TPxfAnT8IbRenwxO4vzwNFfTDtvuCQj5uHf31ubhTKeGdVRoCRmSGjimz4tl1sUgHq5sFheBB2C9heLKvzKzd3mwbgxDmlYLbaROZGuIOFP2LYX7LWBt7fv5txia-vWGb3f1-ZCnyVdP6FJMbOOKUuvyRrHo0HFAmYEz_BKfsPsZPPQvqy_d-FJFvTDhgsUCS1IwQDsYDpLYnkrZPgdjoQ9ul7H0yNjNPuewWZwsVxlqP1x6biyPuK-6ezsSwpYCE5f-UID2sC6uvSjREmtYWRqE-FKDGfzc0XPxUaJZTp-ASIaDiOKAoKG_7Ks9BbHJQQHQb8j37apy8lObmy3Iy1bjLXBXwL0j70yrwygCbMmt1N7jMiE1dLeMOuh0Eppv1KJGUbyffA5cww5NkUYWSSNf4E_Gp6CK9B21JWiaoppmi3iAMQNPRFyjAOtLbJIraBT9Oe_uS-Ev1WPJoGKObMToRNKoKRHjRyuhuW4FGrE6bfTSUkQZzwXZNyGq3sCK3ZSlFxVx2lrb5jaUOaR8LAkHwfzUaGHdPNmnPuRfqQrS6d3eKJl3gMmsecoctuOs6F9KmAKVR9b6Cg20iqaWuxznrRohaDG4Lf6mwH8UdjehF1vB_eWgo9i4VtvIS56xmhQevHrlYI6mQ-CSrN0rfB0L3OoycTHpwU46M9VKk8SCk5RYsPsF18rYn9zwPnnIhlmfQ6fmjRzAbwIfkg_TroYTR-gQ5JSY1Pw7oDqW_YKKUqvBUBu6lSgxoy7ypi6C12jLLxSPA-WoxURZpbEOmt_wq27snCWMmuEsEAAec4zltsJrt-GmiJNeWAlrAP_oNZkW9p99I8M6HX58EHp7NmD_W0eYQqbarYjMzca2CQ5yFVB7aIR4IEOn7BP-p2opot26MPq_l6SvpoH1iyU3p0O-GlCPOlikvqjbzvQFQcA2XiXoxTUNChGDmyaM-zFW42BeVLIeDXR3wmThok3o0lia2ftWuWa4iXLQgblNToY-359Pv2LknzvOYioV6mh7XkBUthQlF3WdWwNUzLpaEo9UT4vyLMMgKkbFrNLrN4pH3Tw_7CTR75IJe6v_rgLLcSePWbIt2gNCZr8v5uuw34L4RWwbitdNTvdCb95oaV3FhfXA1k7zfDrU504tT5QRJZ-ScnoY8TYwpoGOTEubOqlAjGpulV8YMSOO-22fej4WxNbVeqUzistXhnOC78BwjDVgMc8_Ko_4cZOOb84n0NKuIZrImXWCmAhO0aIUuWLi_5omyCkO_LqPILiyd2JCecVDhIedx9ePeCkZaRRPN2cqI8BIjCOGNwcq-bqYizFAyXjiQ34sHMH-DQpi8UI4nobBTXwSdlIFLZNaUd449uXcx_ImKjIAI1tz6yw3zaY2TU0n9mT1-PCjLUdO4jJ55JEK23PwHrY4FLb8f2pLRfMdB8MhlTCANanXFZg8WTc74m6biu4PGAy1lsR8DUFSFvVUgab58zWrudb-E147TzuwBpSVo5PQzKPMXAbMjSvJza073WVir6hCmPoDZDE0r2Uhp6JoziZR8NQKfXlkxk1Aiy0JbWSL-_kGAWDhUx52DgI4weGr1N4oZaEzja7lzJEPSPz22b4DgEjPMKJRRUR2Ta7q8ZhZUSzgAnIR7wNOTOdt31aQYL3ckre-rvL37ZLhWW1hTaEWnkAwDw51gHJm9dEwcohni0-86WU7_tl7s2mdxTSoqRU6YVUgTYIXj2huOPiE7dHoC6Rpv0hNULCRCJWPcc4SMck1jEmVnoJoDE-IwL-ABgw0ZTQ-euSahpoQ5dH2aNMEhxdaWFvYQ1E04zmmwnmo_bEhjO87R7AFJ8xdXysMEWqLPCJnEGQ-npHVE8flAP3-mXhKmlcOSSY9BbjlHAtjX0BEVDYF-FdjdXZXNvKxFl5Hj2Z9Vt9_yZhrbnMSSBVfUQ5ne6SgLJi4t9gTJ_XffmXJ56f436ZnmAfI7FyZoMTbLK_8sIvqg6O8rH7EI6rRF0DTSFZrlWVq8tE23R0Gg7fJSUJ8WH3M8p1KlpkBaEQRBYx4jrLX9JaCHaiQdIes1DoUxopKsGgf-76zf9_bBBNsU5-UyhJXXXeRfcoezZkoZrYafMvCpXuxCbv8JYL3heN2GSRbL9Y1xJzqIu_h0RiBYq025NGMTAK"}
+Tool:
+```yaml
+id: call_0348b0ec98d74b50b564fd24d34e5a57
+tool: read_file
+arguments:
+  items:
+  - path: /home/user/xyan/XY.Archiv/hrviewer/project/done/zigbee2mqtt/zigbee-herdsman-converters/src/lib/tuya.ts
+    start: "if (queryOnDeviceAnnounce) {"
+    end: // End of query polling interval
+  reason: "Nachsehen, wann der Tuya-Converter automatisch eine Zustandsabfrage auslösen kann und ob sie beim Zigbee2MQTT-Start erfolgt."
+```
+/call call_0348b0ec98d74b50b564fd24d34e5a57
+ToolResult:
+```yaml
+id: call_0348b0ec98d74b50b564fd24d34e5a57
+result:
+  errors:
+  - path: /home/user/xyan/XY.Archiv/hrviewer/project/done/zigbee2mqtt/zigbee-herdsman-converters/src/lib/tuya.ts
+    error: End marker not found in file.
+```
+Result Stats: id=1647289073, total: 88335, in: 489, out: 166, read: 87680, total: 0
+Tool:
+```yaml
+id: call_3715f0f31269448294096efe0e109b39
+tool: read_file
+arguments:
+  items:
+  - path: /home/user/xyan/XY.Archiv/hrviewer/project/done/zigbee2mqtt/zigbee-herdsman-converters/src/lib/tuya.ts
+    start: "if (queryOnDeviceAnnounce) {"
+    end: "if (queryOnDeviceAnnounce) {"
+  - path: /home/user/xyan/XY.Archiv/hrviewer/project/done/zigbee2mqtt/zigbee-herdsman-converters/src/lib/tuya.ts
+    start: "if (queryOnDeviceAnnounce) {"
+    end: |-
+      return result;
+          },
+  reason: "Die verfügbaren Abfrageoptionen abgleichen, damit Cache und tatsächliche Geräte-Reports nicht verwechselt werden."
+```
+/call call_3715f0f31269448294096efe0e109b39
+ToolResult:
+```yaml
+id: call_3715f0f31269448294096efe0e109b39
+result:
+  results:
+  - path: /home/user/xyan/XY.Archiv/hrviewer/project/done/zigbee2mqtt/zigbee-herdsman-converters/src/lib/tuya.ts
+    checksum: b28bb4fbe4a1a84f2658a25c61c8fab0eea7c334cf7ecbbf9109af70403325e2
+    content: "if (queryOnDeviceAnnounce) {"
+  errors:
+  - path: /home/user/xyan/XY.Archiv/hrviewer/project/done/zigbee2mqtt/zigbee-herdsman-converters/src/lib/tuya.ts
+    error: End marker is ambiguous – found 3 occurrences in file.
+```
+Result Stats: id=1068530756, total: 88599, in: 566, out: 97, read: 87936, total: 0
+Tool:
+```yaml
+id: call_179d3888cba04466a6f1bf6cfc67dbea
+tool: read_file
+arguments:
+  items:
+  - path: /home/user/xyan/XY.Archiv/hrviewer/project/done/zigbee2mqtt/zigbee-herdsman-converters/src/lib/tuya.ts
+    start: "if (queryOnDeviceAnnounce) {"
+    end: export const configureQuery =
+  reason: Die genaue Behandlung von Device Announce und Startintervallen im Tuya-Helper lesen.
+```
+/call call_179d3888cba04466a6f1bf6cfc67dbea
+ToolResult:
+```yaml
+id: call_179d3888cba04466a6f1bf6cfc67dbea
+result:
+  errors:
+  - path: /home/user/xyan/XY.Archiv/hrviewer/project/done/zigbee2mqtt/zigbee-herdsman-converters/src/lib/tuya.ts
+    error: Resolved end position must not lie before the resolved start position.
+```
+Result Stats: id=1420876224, total: 88815, in: 221, out: 146, read: 88448, total: 0
+Tool:
+```yaml
+id: call_5473e04e32ff4fc38ac89a3831417cc1
+tool: search
+arguments:
+  items:
+  - directory:
+    - /home/user/xyan/XY.Archiv/hrviewer/project/done/zigbee2mqtt/zigbee-herdsman-converters/src/lib
+    pattern: queryIntervalSeconds|queryOnDeviceAnnounce|dataQuery|globalStore.*query
+    file_include_mask:
+    - tuya.ts
+    file_exclude_mask:
+    - '*.min.*'
+    - '*.generated.*'
+    dir_exclude_mask:
+    - node_modules
+    - dist
+    - build
+    - coverage
+    - .git
+    limit: 25
+  reason: Die vom Checkout unterstützten automatischen Statusabfragen und ihre Auslöser anhand gezielter Quellcode-Treffer prüfen.
+```
+/call call_5473e04e32ff4fc38ac89a3831417cc1
+ToolResult:
+```yaml
+id: call_5473e04e32ff4fc38ac89a3831417cc1
+result:
+  results:
+  - directory:
+    - /home/user/xyan/XY.Archiv/hrviewer/project/done/zigbee2mqtt/zigbee-herdsman-converters/src/lib
+    matches:
+    - path: tuya.ts
+      matches:
+      - "dataQueryInterval: (defaultSeconds = 0) =>"
+      - "await device.getEndpoint(1).command(\"manuSpecificTuya\", \"dataQuery\", {});"
+      - "queryOnDeviceAnnounce?: true | ((device: Zh.Device) => boolean);"
+      - "queryIntervalSeconds?: number;"
+      - "queryOnDeviceAnnounce = false,"
+      - "queryIntervalSeconds = 0,"
+      - "if (queryOnDeviceAnnounce) {"
+      - "// Some devices require a dataQuery on deviceAnnounce, otherwise they don't report any data"
+      - "typeof queryOnDeviceAnnounce === \"function\" ? queryOnDeviceAnnounce(event.data.device) : queryOnDeviceAnnounce;"
+      - ".command(\"manuSpecificTuya\", \"dataQuery\", {})"
+      - "if (args.queryIntervalSeconds !== undefined) {"
+      - "defaultIntervalSeconds: queryIntervalSeconds,"
+      - "option: dp ? tuyaOptions.dataQueryInterval(queryIntervalSeconds) : undefined,"
+      - "poll: async (device) => await device.endpoints[0].command(\"manuSpecificTuya\", \"dataQuery\", {}),"
+```
+Result Stats: id=166485368, total: 89215, in: 390, out: 121, read: 88704, total: 0
+Tool:
+```yaml
+id: call_dee2b7658db3412b80d97648f1003e44
+tool: read_file
+arguments:
+  items:
+  - path: /home/user/xyan/XY.Archiv/hrviewer/project/done/zigbee2mqtt/zigbee-herdsman-converters/src/lib/tuya.ts
+    start: "if (queryOnDeviceAnnounce) {"
+    end: "option: dp ? tuyaOptions.dataQueryInterval(queryIntervalSeconds) : undefined,"
+  reason: "Bestätigen, ob ein Neustart allein eine Statusabfrage auslöst oder dafür eine zusätzliche Geräteankündigung beziehungsweise Abfrage nötig ist."
+```
+/call call_dee2b7658db3412b80d97648f1003e44
+ToolResult:
+```yaml
+id: call_dee2b7658db3412b80d97648f1003e44
+result:
+  results:
+  - path: /home/user/xyan/XY.Archiv/hrviewer/project/done/zigbee2mqtt/zigbee-herdsman-converters/src/lib/tuya.ts
+    checksum: 1c75a2980e7765fd98e285927c985f773f6a5a50ae7fc5abbcfeb34e26564e0f
+    content: |-
+      if (queryOnDeviceAnnounce) {
+                  result.onEvent.push((event) => {
+                      // Some devices require a dataQuery on deviceAnnounce, otherwise they don't report any data
+                      if (event.type === "deviceAnnounce") {
+                          const shouldQuery =
+                              typeof queryOnDeviceAnnounce === "function" ? queryOnDeviceAnnounce(event.data.device) : queryOnDeviceAnnounce;
+                          if (shouldQuery) {
+                              event.data.device.endpoints[0]
+                                  .command("manuSpecificTuya", "dataQuery", {})
+                                  .catch((error) => logger.error(`Failed to query '${event.data.device.ieeeAddr}' on device announce (${error})`, NS));
+                          }
+                      }
+                  });
+              }
+
+              const tuyaGenBasic = tuyaClusters.addTuyaGenBasicCluster();
+              const tuyaGenGroups = tuyaClusters.addTuyaGenGroupsCluster();
+              const tuyaGenOnOff = tuyaClusters.addTuyaGenOnOffCluster();
+              const tuyaGenLevelCtrl = tuyaClusters.addTuyaGenLevelCtrlCluster();
+              const customCluster2 = tuyaClusters.addManuSpecificTuya2Cluster();
+              const customCluster3 = tuyaClusters.addManuSpecificTuya3Cluster();
+              result.onEvent = [
+                  ...(tuyaGenBasic.onEvent ?? []),
+                  ...(tuyaGenGroups.onEvent ?? []),
+                  ...(tuyaGenOnOff.onEvent ?? []),
+                  ...(tuyaGenLevelCtrl.onEvent ?? []),
+                  ...(customCluster2.onEvent ?? []),
+                  ...(customCluster3.onEvent ?? []),
+                  ...(result.onEvent ?? []),
+              ];
+              result.configure = [
+                  ...(tuyaGenBasic.configure ?? []),
+                  ...(tuyaGenGroups.configure ?? []),
+                  ...(tuyaGenOnOff.configure ?? []),
+                  ...(tuyaGenLevelCtrl.configure ?? []),
+                  ...(customCluster2.configure ?? []),
+                  ...(customCluster3.configure ?? []),
+                  ...(result.configure ?? []),
+              ];
+
+              if (args.queryIntervalSeconds !== undefined) {
+                  const queryPoll = modernExtend.poll({
+                      key: "data_query",
+                      optionKey: "data_query_interval",
+                      defaultIntervalSeconds: queryIntervalSeconds,
+                      option: dp ? tuyaOptions.dataQueryInterval(queryIntervalSeconds) : undefined,
+```
+Result Stats: id=1539827187, total: 90557, in: 907, out: 690, reason: 324, read: 88960, total: 0
+Thinking:
+**Checking state.json path**
+Thinking:
+**Checking startup cache**
+Thinking Meta: {"type":"reasoning","id":"rs_08656868c60c325f016b1a99ecc03087d2a4ac39d1946473b7","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"},{"type":"summary_text","text":"{{reasoning-text-1}}"}],"content":[],"encrypted_content":"gAAAAABrGpn27clHjUPI5kL5qWjZdZv4pD1LboBPsNImCsDCI076LYC8NJtkaxO_T8hDDABGubj0_YPzxaUN9fyaf8ROHqzwKDMrkNFzaUFXX2EaYqljooB3Lwu67QaJFDuXtjFPklvseGXS5VIITMB7lrWiKhy_CbuxDWYpTE4egKHkF_oqgylHi5McBE-CH_Vc0IFoB7RJOMNroHI6t5DZh-3DJ_6AHzuTSxWUgMjh9DGXz9j2oQpKZ0kostFSX_yCeH1iTiQFiuDyShYJ8LusSvOAg202YHuQEa8eUhTX8bAizVgIkGowDVqXmaaB5e-fFGMx2ngmasYXiX64xTL8bJbSa4wvgrsXI0KCv3HRXNX5tKy2X20fVCFuXhOpeHppzHIjgX-MJLcsmcU2DEDURoDuaekYBWpi9CccZsbGQxK3gvGpFJMlijh9oMkBzPnXew8kmeM3Zg04qPjyCAz95ofVNEF_z90Nn4oWn3iBOFAZUe1zNh67KeGAURg-UtN-oPLPDbxKwzR0DqVODMViY80U6iSDKwyZnGfQTxckkFpD4x9nsYZkYUtdpe3NUFDnnWNfN-9DSNP0CtuNjDB2e0OdFH1gtBYZdEf9Tlz4d7LoGk_wAr20OBp8VBuNu9tbHGUbVDeV0r3ELCsD9rK0FI_zLf0-yCBroyKGrh9sRdVOvxiyCsm63S9akhyAcd0MO6ll_UzE-Po_u8ygBpS1AlAbFTGgmRq8BBVWOfYvojoHfF2ZV5b2aJwZdA2ygU3tE1YRHclhzxn7hyWuBAT7WVnBmVcBVMp_2QEO4ltNJhncYg6XXufxjM2TQ7PQIb7-zL0VYw8bgiw7RjTzNXKJtjf1mQX-sibLxAU92jTPzVQT9k1Wdi5cTnCIBFeo8OTTG8ssHg0Bs0JGp2NP5yDgyLIChCZWanNA_CPwu6sf-LlMsCVHuJlUhHVnXMV-Are7qBAoeRq7VA9zQZAcfGWfS-R-20w2W_3DmoTx_VxDLttzbUhmLF54uZSWlr4Kn0ufvFCmKN5FpuZgqTbWoxtce02hkDsPVfQAwJQtGEIbxZnL6VwRH1HKH2t66vV6IsWcZ7sEcxeZTA4ZVjToGa40TJaB7RBNQM2RrwipLVi5zHQyhPHyEKLm3xTPLlJpsna7BBXpWbU70y-rD-cb367KrhIWgI4B-U7C50Sx4nZgVUQERJunBfirLuFV_Yq0sW-2jBEYLgcn9qaVSWks29uk9B6m5ipv8snhzT32pL64vkxPxZvNzBwvYvCRUw5FRO8kPuQm_766_3ysK7gL86wFXEd-4DKUk_IblcWFVN0XWiUJrKNY1asTqJ1SUu69YQWRKXinI3GU3LtkdJ9Von-3UIY2mqHetJig6apvLXRUttlVhq1bGNGWcbwFtygOZKDEXCyUeGpirJbxtZbE0L0Q8FLJj-Y8wAJtjmpu-sJKVEfhj6kFtGQF0MuYEYCjMfkxoPRPxtt4uDBDfQwLYiKF5vKrjICEEWmAb0LxpZGs7tbJg2RC9w6rhtyfQCOlKeY1EUl_5qa9IqnYsyaqZPg6hpHpoTnqkLLDIfE50YNulEeJp6oeW-w8z3kMSZ7vqoI3x3Bmh6SUt9vz5tVYZVoVmCEUzhAr0VKd5cH_jtonUD9FoOED-pGGASp9WBMrmnZjL4GLhZCWnk6Pvrvx31tMsfCqAwT9KaSxvdurJJZWbjfsj8VA0DbE2zIO74XO5rZiFZwS2OwLEQcthZH8mC3wPpb8tivu4Sc_YN4r13G7qduXfZmCPGmXTztzlDOm5RvSRMELgN8qK95x9VO-_eQr78lEQpGPdujggh5Xhg4_A0mskSncc9Tz7UVsvv5uqzoyY8QMM_AOqVRPtOn61e4wKtjxqzLh5IlWLCvOlWCpsHN82cxUtnX7SyhsC3c-wcKVg8bco4l5B34kP1uSj_lWXZw0rvhYp5dp5y7Fmbh6Ej6qzUY1q7gDrNgTKe6qA3ubGVEeRL-8qA70ZmOfBZV9Prn0bZQUlevy6uwLOZnyWRTIJUvEp8L_W03rOHAK6f3N9Q3OxQ90GmEHLI3csNtcvMBBdLZXCTv_8NSHUhFMsjI_Qz0AcGt7FAN9MAf_PdDPT9L-yY-2U7egjjo3DT5LF1fOZFsShyeJhSGcux47o7KgMHCMD5ZuFpCAqeD4gx-f75N54aOGfjSeeWDO5CWydHQSxShaxpZ47Pawd41DVG7DoIym1hCFf5XByyDOZqLuMASoJj9m-ygYCQaBuBpCNMTkomY0M4rV9xcdgFLhAAjK3yFxB4UZ_gOC7OOCIlTT1Nw6kDyS-Q8AC_lXrxRYwQ8rnb6kVutkvcSKVjfQaBoAkgKa5rZwvh74k1p7KfoN_JZWCV0wa0bcNg1NQvoJvcaXyOm7jwnKWjrpiapijQw2jcboPGWOzDFpdQlQ20AoDPO8f1NRq7kDINcsehPrHAgcASY3vS_7kXdskFJkdBt_ia3chNCJ0tOPzuQXZDTEOEYQaSoL_Jnrhn29QL1oGc4zmlsdb8t5vs4WQtq0DDTwRelUZmusXcEiMh9f03uGOiTKAKaIKm7ViHvmN1pcDao6NZoMDXfZELJYB5RTdJosQiiATINZqwLncQ59xCQuXG9ki099xlVEqjRVW5rq7ynqZLsGYDZ4OFq_6PIu6xYvz1YDdU9tvYqESg7m5EJYWvlJavE2kUh9_gw7v5bEGLm0lN0P-HviquqCmEjphm-Y7oifDIBejZdA02ujieUX7i32YT-JXKEl07saS-Fgtu9Oi5Q_l6EgbldKSIUWYCIdRE0mSpKi_rYcB0CGRAVbBtZtVfJUGpLAEiDbbtpdBrdNMPyHnlblyqscuvO5K1EsmTaXcrR8n7vzQ9FKsXuTKd2sAyRTHf4_oB_Nu9rQL83m25GHgdsW-Dmgyu01KaJJvkNu2pyE-FyZyaPR9Fz1dHEFNzpDgVd0iaHESp0AYQ28d0Vml_Aq1hBhxUPjp6Yzaz8rz0JDQ-xeu-L0Y8Q0D_0e9m3w2zhAu9qiix8C5c_68SrRzqsef3Jqmq1swYNzqiQq5gaFnbbe1Oc4o6ngIIUbn-HGE0RZf1NNi_zK9fHg0UEyDiPf5RW-HGkuJtT4Kv_TjoFWpuxU9EaEfCKjvqmVGn0n4QqTU8Iz-qkGmTJ5cTHaML9FNfjDMF1y00eZL-05raLOsNbTOXI5nXGyh_QoPRN-CaX_eMZbnNHfFlNEtBmZpit3Z7owHZnBSD-p_pTbkX8zjPLzZaP-zaOyUtOTqgmnV5GtBD3Jb4Fk9G0vJGWZyk9gRZ-MJQcpu8_lAv_bwk1e4rUTnc9v2uhC9S7yqsw108zvdrStn_aMG2gyxnyzZeM3d6X_gOgxevHX_z4zNLnaUIUDghk0qAMv_TtgMzJIabBlnt_UulZydLCa9l-_YsD9HrWvvKIrtROZrO48aLM6JJ5fNXPCXl20FxTIdBSa5gTyaWYQDIrbgWUFPDugVFr5ZN_kAj6qci860JGDOM10R7onb_-dMry5LzRXxYI0zsdy-j6tVtIXwyMO8dfifEyIt5DY18xiQ8RCCILhSw4gr90aO7eazBZUXbzIlVeug4Eh-1TdvA3L2IAcS9QThwtZTAq_0XTKQE57VhZ5LwqjiiDR979vFPzdIyNM48-rIbMt1Cglbm160skdktal8M3X2Ch5UX7U2jOTyoKBwwzxzdqv4ziytbYVmQPYyx47gvn0OBJwOTMHfyoXSkdZ364l84JxbUGS3Rkk5dPKQZi6MO44e-0oZ_-QZKu5nQfLQUoH4-YSDKUnAw7B5X-GTG238VrEiiMECDy6MrUDjCukUtcfsKuZdtR_z0RPxMJLgraGOMhm7EDKlCVFarvwmGgELd9HDVi7mF2WW_fVaG6g7CDHWbrCw6mTHHhMbMz7ht9cchlIJ0ebbi6-EWWm0rpUhsi3W3nFodZFWcBSd0TFB0LBZZDP4xp5Dm_57E82PNvD63nD1zhcJzcKhir2x_c015UX6YN4lw-jCIj1AMMHWDOg1ICiwSbQPqBGzcFNj2nd7HItVU5q_XPvGDarLj3xBGFhSrl1Tnbtj1WMMRybcCxdn3Y07lF0ZN3UH2imS1CP4jMa2MOnYUuosfRO9aVFcckncGPcDUbYcenOBaeFyI4TEkR6-xHG1ixKI2P2oD7NhbACjRVn2czgZn-Mg373pyCGPVP6oxejoVwBZEbPiEWa2WmVI9VRJLDGbwKhsp9B3T4dY6cn40AUTEpTD3j6dBxKJGC8WxNYJFGOwQg5WZ1W-4CTltK_beeuyWMSt4N3r_INYqZDgTMEjlNUea5ISx9yfm7BwXF6WfBnztuX3NQoP-vtTKfTXesKmSOF7W5-_47Thl1sLdtU9s16LmySU8Gfv-P82Hqjv4Bbp2pbUCy2k0dg7ePNLHf4kODc_7aAwUhh-cWsGOmX43AvsSyx-rj1NGYfUcQHqEdJO9bdCAN5Lv3niRtTIyFhil9rjmWhwqyBd2yK7absESVvPvNTp0A7ePJsM_RZD-wxqslyGi5ckn-Y4Ybenv8zr8z4XhX_EayDRV_HxtCdcEwSISH6M7V5qBwqa7D0c67AG9kYxlZkxbl7W8idgtD8b6sMY2kH5oSC348juuPNIe7DNtMVhdZMBhul7E1vCC8dkoeFu8_y7ndyMozDUUaPQqnam9Jeby-0xzh-nngMyQ6KXeb3DMwhI15vHqLjfI-O2v54jZvDMVC0nCmYrrPa3FoCFY8AANEcvfRy8tcViVXJdbEvqRkD_tsS6nhtWFzOkYRvLUc4NXl7rMUVoO-nqWjCMLneLThKMnRAaQsXY1r4S0J5-ckz-g05SgNE7SneJEW1uJXLmSP4N-zC8mxaw6_5cukLGw1We4Xtyj2TLK4WLaMueXxnWdEtAlKJhoYrDADbRmUlkC68zOYXB0X84ohEzaPYqOw4AB_G4bfy3mIKuK_gzhpRw4DW8cjJtTP6JTWpaD3-Ljowh0C0GAwWiNQiBJXwmwT6eQxqFWIQOu6YRnSYmGf1LX_XcdPlPzdOQ8cMRtWETwRC7PYbDes1zvsHyy0MGpqvwPq_GbXzLR9JaPSMtm92MANg_IGdIfQG4LIG4Am77N8qgUI6LPTwX7r4YzQ1HXuNdcGykxh4z3mSVSK_EL-eaaLZOnizLXfrwd_HJndxJdMK8BlVUYpPHoBogWs2nABJokKXJtAR5ZKgTArEnFyOnwvsuDUyPGpn8JY-f1OKq-BtZumgwzkvCG7eRVyQ7z1_bxeHUNoWnUR_SkyyComxYVpExqHckJbmkj69eOQ7G2blBpPSoIJBrt8gJK9qLeLhzuD6ExELIQADuxqHXcIaLjp2tLwD8lzd89PPjW83y2_CYTxoWaSIIkcPkOU4Zbqz4n-cV7qse2bcGC_P06GOfRbDtw8ocd_xQm6ZLkYnBDSrjYyFsafJjQ4dpXSQ3ebrDY-OnmO87-HPdnmlI5H4PyzOSGFlhY08YOtS_2wyKltcpRIkAWuA7QmV_tOcLwhav70Z2DRVR6ZEhoDNnvpUHEexjYEyrK0egQClPy9MICreCEiDlcec5QgfZZzpnXcT42tVJ4NCcrekA76vr3Knhl3zkZwdtA1lkwFDFmyXX3y_eyp_-f46HINl7Qiu-y-ebbsHHM8AdPApk4qZnWwGI3dpfbG6uqVWcqqaKPhAGTYo_faDlbXvq6q7vlLxCuOXi6eSvlPKvZ3YHhHy9z5ITm2zRQjMDKqpL10dSAIId7YEfsye5H1wBlyGTeFz-w2cDi26rzYVUAihkIjiRkA0efyy86ceidX1LUYwBbPd0vbXL-grG6CB23DP7bej4bn1ZNANAxY_4PAkTWNDXLvRtPwoMS7ere0IyUZL0g3aFkYyeDvWnl_F5_mAHV5UeYOE6sJ10n8G2S13R6dlhWfCfjMxk_gHXuP5MT8Ssjk3pRWWvmpe2E8lQHK36Qme5OHkwCPTlIRTgmOTWMINiuJfE8Jhoyf6yUlFmwIhs3whf0rqbfdP0VTW57szo8cQ6AUmjQyl6nguarVcieCgVNSqphZ-zMn8smm-OSEiTnU1H_phDzeAfgLYwXgRT3LZwP9S09YowwHCxILD2xxIyjoKADyD8WcelIIv4Az2vlLAPKEq9GrUbg-9NREx1mkiaQh5KmMT1PLKlJ-ch2l9RR8MbK3a_qVgVgWZ3SdJSFOMZlAGwR-C0UrCsP03ZvmcYrC4-XBiISImGssWVw5MXJodhep9JG3t_QNLFfDxprpb3ixP3xWPdc7ek0pIuQ4CniTJ_ocpuJyBmN5e01kGljKEKcSrYzp_Y_cSMf_QLo6H_6_Pz_QTkPBhs5kwxRMrhjzdTkn-ya3iuehkbgfEWgYUDiweUJ4bGoTJTL-xRnJp-nKTW9yXuW5jRmZdSST-QiRHslpHUtM9JMLD4RSKHwA5Kic7SM2R3_Hd1uC0C1CYoFVBBrARbKREQzgkIclkc7cxEgj_hqTPTBrGbIeAm1doulGbKIgpZZ23AU-Cg22g2PHL-jf5PHQESWw0mt03rBAye7B3sKQV3NelVmBw6PwULe_8m1CBZz36tcQZwHuOEC8OoBBJ_dRl11C4nJcGiuMPnOOX48ixj_jtVI2GeO5tuTcsDR88LCc2WXhFpeC-viBegV5HGqfBUxZp8g5YIquN9DeMyOYfnVqztvWfS8ltMNewK9dGsOEPQOMtZRElZ5b7Ul4qE2ZZ9AWfABQsBIJgWJv53QYAfVicpZMkfu2yxSqkGaPz8GhXJUwIyH4OHbyDzObfB3sJcEFCiOB7N2x3sBJL8Jall8TAFdBjDNZnaI6hKm4UvW5Rn7f6dq67rfM5fMzE_1OeIWHflWPVEYl48Lz7miHiDSBcR23w2i7SuJWO7u77YG6BtOU7wUnL2TeERuMYf10PL-obg1L6jDAwSQPNIBPnu1-RQRHFfrs7rrwlm3PxPVosh8uXl4FAyUNFmscZlbl2OU-VJkkjJLQJCgtoTSAMxFa_p3jRZei3KXOjieLiWATc8M_qRvsg2fG49ayf9k1hNhijF0T-LGXXDb3RCEDTIH-bZvEUNnxl40fedJN1wD6GG9NjpXTgMhjY--sdLm_gFy0_fyC0AaAAXv_vaa_BpO4y4vN_cF14tNWPQa3QgjemognyjP4nwwruinA3pm2HhymcKk83ahQ8kV2wEgjIa2tAg4R7r8jaBlnlokekBxY2Bzy2hNWOGbwgJKA_c6_VMb01LHwYsxwRrRa0CfD3oAQyd1tiWWo8U8lbOPkjTCO_RJxuYisyU8o6QClIeGL-SzrJeJTPduH4wwu3wIrOAra4NsIsE-b72n_HD7elxScdEhcIKqZmYE5nl3cYMFPnkRZYADk96abaLLdjOMVzzMnFjugk8Pz1g_Etu8ycUpgUr-1XL4m3h1A7tPOmX-IJ0WVL1bxfRZ-nSOpZKfu7yCFhRklrF3-9oTqhHK_DTRUyThSjjYgY6618bKKzTChSRyHWAtx4fuiyNEy1v4TX8qEhClTMVm-G-6cfGKHSzujmx6U4Xlhw07rpLapvcN8rkTEJdvxXSZSiVrLBfIZT87eKAo3giJZnDg2qUWdWloKnstAGn7Y-laN_-NEQ18IM7NAdp1ige4BvcAmYStlFzfNpmup9832RVy693nMGVcW16dshySDPgwmyqWwntX2ZFcq5kQs2q4ZUi8GkccYIS1xQqvAvliZalNaLScJo6QDG8Llzu4dPccDDloVUl1fP0ZTuBmw0YNExBKonbt5T82G3sDuKN8q04HnKTacgj_imllQJSM7RKHOeh_-C6XlVo_2ZjH5dgpZNsciRKT17zeV9E39vs2LaTv7WgZqFns5oe0Ihk7AJsHrxHfibwu8THm92X2anKL6Rlo7tqqQaFyP26EPULwAmkbBzpMo8KDLohgWVFcc1HBIDO4abD8r-E-YvCAKr1xwMQ3MlWWrqodLBXhma9Mm7K_jBC0lifkVbOcOrVJ_WP67noWxEhle8TJMeOj75js-n5COo_dtw_GH_iKlYKKSZNW4jy4r4bH5cedeRDOm6CWiH17p5dRZOfhxIWNADhTDB5qTFz5u5vhYRlFJGlj6NdVMiYRasigNn-vM73K61Cu1_NlzL7QcWlgqeIH4gnfu2-THMKvwgwrPZXIBhw5nU2Ov46qXISAPXvXDD9gwxD_8deINljQfL9JenVp7iIeZiaa1zjOL9xAWCiqx-R2VGkVc1lx0PF_rJ2E10WB2ToUXvRxvKvM2awwovGsjK1EY-OVUYheRKF16FwCiRzE8l9TR_dcwjuo3DCc42uHIcH4LGJo_wNWOch_zNGN8S71K6XUb1f1h4XwusyJN8vY_vCFNGvKH7amwTY4GufvtgDT45krs1FOJURHGPurwLUuxU0xv1fgH2rwXAJi6Nf4z0zYvff6lUQDXyfL3kWQ0jlJE5Qyb_q7Xp4FURDs3_HDvAdtP-30-1LUV5TocoaTLWRscvH_jMvWZXtk3Rbz1ZX4ESANvVHzbP7Qag8JJ0WBUlNEkvvhXPPI-oJVgI09FNNpEvvbMDZEfJtzvoAGG0cEvnN_L2h3R6iO7tEIINgxUv2jA8CAQ3_OywDPDCXzz62e3KsN61pF8MZVOiHYBXrpUJCKif3WstWSOloyOcGi46-wvB_fBoG6c5RHaliCeOMl36k0tVoTdaiD1mwyx9xucYkAwYnhi_-OD9-Q3DK2BaZPtGIZ4sXYjQx8MesaOHUMn_DBDGWa3cW3xZyAsAbgGPerIbN-Xm-ohM"}
+Wenn die Werte **nach jedem Neustart** leer sind, würde ich zuerst den **Zigbee2MQTT-Zustandscache** prüfen, nicht den Converter ändern. Der Converter kann nach dem Start nur Werte anzeigen, die Zigbee2MQTT aus dem Cache wiederherstellt oder die das Thermostat neu meldet. Unsere `dataQuery`-Abfrage wurde zwar quittiert, lieferte aber keinen vollständigen Gerätezustand.
+
+Prüfe in der `configuration.yaml`, ob diese Optionen aktiv sind. Ergänze sie im vorhandenen `advanced:`-Block, falls nötig:
+
+```yaml
+advanced:
+  cache_state: true
+  cache_state_persistent: true
+  cache_state_send_on_startup: true
+```
+
+**Der schnellste Check:** Sobald die Werte in der Oberfläche wieder sichtbar sind, prüfe, ob sie auch in der Cache-Datei stehen:
+
+```bash
+jq '."0xa4c138001e294e5c"' ~/zigbee2mqtt/data/state.json
+```
+
+- **`null` oder Datei fehlt:** Für das Thermostat ist dort noch kein Zustand gespeichert. Prüfe, ob du das aktive Datenverzeichnis ansiehst und ob Zigbee2MQTT die Datei schreiben kann.
+- **Die Werte stehen in der Datei, aber die Oberfläche bleibt leer:** Dann ist der nächste Prüfpunkt, ob Zigbee2MQTT die Werte beim Start auf `zigbee2mqtt/0xa4c138001e294e5c` erneut publiziert.
+
+Wiederhergestellte Werte sind **der letzte bekannte Stand**, keine frische Gerätebestätigung. Das ist besonders beim Wochenplan wichtig: Ein wieder angezeigter Tagesplan beweist weiterhin nicht, dass das Thermostat ihn übernommen hat.
+Der Cache ist mir egal. Die DP scheinen zwar zu funktioneiren aber das ganze macht einen Unzuverlässigen eindruck. Hast du dir mal andere Tuya Converter angeschaut und geprüft was die so implementieren?
+Result Stats: id=1650888283, total: 91078, in: 874, out: 476, reason: 45, read: 89728, total: 0
+Thinking:
+**Reviewing comparable repositories**
+Thinking Meta: {"type":"reasoning","id":"rs_08656868c60c325f016b1a9a70348887d2972680ddd2a10ed9","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"}],"content":[],"encrypted_content":"gAAAAABrGpp0S27nVgm3gctoY2raEqEeuTeZye9BMOFq_3KqFHVTdIJACrv0_QDjxz0GPpo8DLhYDHBpd5_SwImr7JFp9QOzqgxdOO6_m9-laA0LURqkgB5dnZxLw3WgIJ1lfWiJg6_FZdFkp_vZrr2erUwl0643QzmyPgWXBrD_cm59X-kf-3316k9UHl8xElQYOJPSI2rk_6vx9gM4u2lje4tPItW6trClKJ4vFU-pZ1A2QqCjL6p76FxkK29rtkCEfo8isrw9SVx94tHjzxB4MboanQXRpTg6lg1BxkuFomjYCwIgNeV7iGpng-5R_sJYM0cvVFqr67hOH_psTzCswvjxg52nHmiS7xFmd1rKqCgy7OMx0ArIlWaH0mI-h3gmkV3yw3IPStumwV4-krNKncwV40xqPtQHXUGTL7dO0lN1NBuQhfydrfLJU8YeSzgcLurrywd0fqdhI6xPf19nLbfH7HX7P9SJej9zsgStsgKLP34YKn_y5nhJ0TbxrHETH_ciV-t0gau3IAJEI0Hy3la9_l1e5__CYQB0ReXKJJGs5MuPD6XkIqXCqZK6iNEz-5h8m3Q3EmRiWSzvlqnV3_t_GM351lsrZeKJKP2Hw_gDW0s4x9ktaxw2X4SrjQi7MHfgMZW32oE57Qxf-JUclZm1CaO_ULgO205rvvhzgq6tXHcOVQL773WUMuXz6sU_dgbKq-8AXQsk9DDXzl-YRpLm8bwfHIfcFKfBfDqot182k0Nrqh0ig9G0Xlu0wyIRGVG9_N_tdUhEwAJEdoyIDKJGNNJzeTamNYP61pSQ2uZqd4zUiBTh2mllHDh1xVg459-ae7LKSNRESypFIKHqpJtPevndd77_QoCR3e70fhdpRDzn7nUmt4QQRhoJHHAOPgjyRpE99MBll5Q8DvsswQqhz_nFydbBHM4Ju5SyHRiaFdvimoiKWpi2EmruclhaW7P8OWQs_xwWsvcL3cvTQNL-ELrfjjHfnc7CiiumrBC5kJQQHjQjNEKCUt5GuXLY4nvuc9XE-0eLbN69TFzKbHkQTpgJ60lwt45Bzey7ljmvZm7LwvjVWJ23Ye73AX3fXqGoFN3SOKdc56SS1PUZXvXmK5-ydkgKLrthujRz9Y_V04p9mdRCtLZpNczzg4XEWkrB-JwMYzW7L6mRF25rXp-zaDbSHXaniO_m27iQ9rV9GkuobH2sT8BB0fUoFOGUGO2aDAs6lNOSa3ojJwUFFGDYKaiAIaezC3ld2XszFxxpLevCgA1MYDGfW_7JdT8b3v9lkCIHWF3iqbzvgN0MkilsKqoPtrzzWhTLOpZ4ol7_wGlzYt3FSeR9wiQbirEkCZzVzR7wlKZLz9x31YLyU82qGqhGV-elnGZW_OXkKXPU2GoV_eMF0oHMKhDJUOKrRwB_O2EbDKL3V0cRiaUDEYTPNURelGZ-HX_jx9sk9loSWmux-3JxiqJgQKyR-WjZVdbiXNvgfmCW9Nl5gV05MwcbgC76BeVhY9uUFKouVbSMhbO6-wHsc649CHsaxqAJG9CI5ojG8UIrlFVKPvAIo2g3fHdzD2GRLK7CUhMuaZ8Qu59N0V9i0TlfHNo_5FttYSbtQs3Ac7p0zGnHCktvNq5TE0uLlwtWBKduNdpG2aScnynZbvx_t3bhmspcNWOi0QPhWw82lyaYJqj7wBtpAGB2FuOTleDirXM4YEm4DTV0Gwb1HPTlKFHxVumnsoqr4qf5SLmoQCeWZIYQ8QHCx5A-fwdYy4ah0sWCEDe0GJfxmWgSDpx32LT4-O0jAj47loOA-0exj8j6u7RVwGHu8_K5_v_d2B5kmvL3PjXaKqUQYaacfg7x1kj7abkL2AUTRBzzOz9A4RWOnj9-gcQzmWlJVgwEi-069JnqgwJ61Y5eqj0JbyBMfQbV4zLrEq7uWmGJgtsnLI5vbK3yAqvSl0pVGhXjmgUGv60msVuWGVPR6gb0MrbVtkChwQuUxtvBf66wm-Oet9oKtnAj64D0AEYRl7DBpAViPgd2bf6YwSGDDCWZnmegSbfs91x-6AdNMu1U2ktcGY5Ea9On3D5qLgJ9d_kwd_PRLmIqTb-ydVZbnCylUJpeOwTUex0jQWpin7Y_A0wUcQNMiktWwgSQfUKQbTgVYT-DulvLEX1VJqi3lYIDYDuc6I5IdYlAOILiaKNSjOn-jKOZtE60gr4RV9P6py2ZnjpmWBjpoGIXl5TecL3cIDLL_Yc6eLrQ_bNErpsTdfciG2J68ggx029MS4l-s6VhoSWkybHkXqA0Kps52qCTB-hxJV_UCmV1RKQIvGaWU1lSw3UPrhNh-Ta6k3veLHDt4ahLvmIUbt1z3aNryoP2KAPaTZZIPeXCrWf3x_Fphzaw9Tq54G_pIPlOU93e2VyzurE1DVK7SJH7Oljd_gA316hTAgavc6qg2i5uFRVwOGSjq_bZtJWpn1WTn-RtNou2xgZM1LRcMZ-V13nc3RiuTNNkoe2XqBcKF1MGsPmakPX0q43Uh2oLr7nRcNcFbDOv0hge0TdZUzvuXfvUPDl9BCjEVkKulIPwKC1wL1nM8xb8AdFywUqAa8UUOBtVYyqAwc600ZT7BJ9tuPI0uhMtkCmu8_0OOKG79Ea4f18UobpOUBI0XGjCOM0aI_raveEvZsZrnRmAOQtSqEqFFCMsn_RFtKhGAQQyqSn0Z0P__dpilYFmrS8NpIZP9EHTCBF4WjA2P1EGBYh4SUdmmjPPH-Q0xAAMdhdtPlyhSzKGVlCVtcPdzlVwVnQ_0Arw-D1jRFb7qvUtQrpMvwjX7Bv-1a8zDdjbShMbccco3786xp0CZnluxp-9DEaAesQZxDxgbIZs0lin_5G5eC8Bp1u00knmvWnFruZR4pWqdlAEz0nGln4Ojz0mEvjpkUHQljikEchyx03KcR5bhBN57cBsnXyliMGODnaTR7AY52BHgTJvOzFphdtFCdUSlvydgZr0ESdAtE-KO1Rhy1CLN01RtWF7XgfwMvnXiMZV9ADMxUbdyidyrQTrRjlhfzqXRQD8DA8TB_ACLMV8VQvoBX-cMnzfHBwRVVAVVxon9FYW_N6XQAeWxTC6zGij5QvX3tSnVvMSQUrOTQKBTUYNDaWU5Y8aqpjJX4Ag_6-vETsG_tHTSZW6N9pzJRcCsORQAUBrs_YOC07_ZEeSrgK_xqvxCMDnL8IBWfsZycAtXs7MfrN0fZapO5q6h2GOl1FdxoRFzsINXgVFh-P9OPhFM15GtrrLX4gbyd-wkeVe5cADwahb5KbdYt54l0rvPhSOqYZpjWh0QErbKZYso9qvsc3ofq304ZZtM9xUNLK-jqHo_XCtR9Ndq1-IZJbIRufUJ7EwBSC6ncSDQ067Ihe6G91S7CXD94Kqx-B1uiDAlQmTJ5FnXXzn7-Q1MCXMy2VrLVQWimhkaZ4C0zbsOWAIxPWiPyLQ3U8lxdE2OsvtTanIeQT3z1qmpd0G9_SFmIWVkWD4t1u7NU9DoBvsCuH00yQsF77_uDJx1r2lLZSQSHt59dzIt4HUHHjVjlIkQJU3p_NAsRyuPFTo1h7J4KWv3JM7REJ7RhF6-DKG2YuH9t677X8-wgGN0p4Ni_TnIQugeG36SMiiIBxdYGSOjx8f2spfcrpZ0Y2eJB9iLj9rfYLnlCzCq-T01OuDZ_fGKhP8ca3ajIM7k8P_YBPo514VFT8LA9O4CgZk38Gq9ms7GZmeoDwRn_P5MjZsygplcbqDUBGvnRqS_6DnTMnQLckJxMfYYp3KdNP51CqIbQ9Urc90SkQ-0Ss4JMkNhKcHzTk8s2ZLLJJh9vVKrj2ZsWpMBKivXS_CLHTW4VfHycEkGqrjSk-pkWnf7C_IQc5Ms9Itf62u0z4x0_ftWoHNKrWJ3R5aoTqxiDUYvskfzI28NVfvzVhSHV1SIxqKtAmdRuXnw6G1Tpx7DmKeNyQQnlrlvTGfZPgJs0syU6jVykuIurNvuxxpxr1oC8v7cts1xTAnUPUkzmjKuRlvAaNtzbWebD2zx0qKlKeqzrLHAqh7f1zp1AkmulTqFTXfpA-9RGl9CkhWXuBQXb9dT3A1BRuz4X8OP3oCaBviIf-ri2WdJyubfo_625Frta4veHADtAu10CbJCKDJikP91Mz7yxFfx-IcaVv7yiNY7u0gfYULCEISXv3kajQgAPcbCEBQ1KxvGWxoI-MvGCSy0Ykoop4pixOZW2k2mitUwYvRN9PWctwL-cP_hFJwV1u4Gvz2ECNpufZ5sEzCxRn-sFFsPN362K_ja7mS4BxMa9Xj_o8zQNTbnutQPTC-LR_82yPnliNk1hYynxOARoTmIswLv4bsSOo7e0JgIv64-uM_a4zlJldmw763IrhwVWSpDvZ8c074IFisv6Q5w3e1Q52COOHsqAYo_TcwHaQfijKfz6MczBPoX3BYcDJDanUmt8WEClpWzpAbDl5xhpzgUmfviz3apviT59R3AmPa_djs6YdPrsEtZXSdH0qAL99uE3O1BMaUGNty31-Cizr7rUNf-EjPO3qTyym2oxFB8r-mhNZI15PsI7KsHCVYWjX8-p7LiNCIeNRbq5STRQPeTepRRoKBUz9ocpwPz88IWMhCIqS3peF_u14tarMB31OrCr0FTANlFJmKXg=="}
+Tool:
+```yaml
+id: call_036126b91a1b445c9585e57682e1321f
+tool: search
+arguments:
+  items:
+  - directory:
+    - /home/user/xyan/XY.Archiv/hrviewer/project/done/zigbee2mqtt/zigbee-herdsman-converters/src/devices
+    pattern: "\\[123, \"schedule_monday\"|\\[108, \"schedule_mode\"|_TZE284_aboo5u7o|\\blinkage_temperatures\\b"
+    file_include_mask:
+    - '*.ts'
+    file_exclude_mask:
+    - '*.min.*'
+    - '*.generated.*'
+    dir_exclude_mask:
+    - node_modules
+    - dist
+    - build
+    - coverage
+    - .git
+    limit: 30
+  - directory:
+    - /home/user/xyan/XY.Archiv/hrviewer/project/done/zigbee2mqtt/zigbee-herdsman-converters/src/devices
+    pattern: "tuyaSendCommand:|queryOnDeviceAnnounce: true|queryOnConfigure: true|optimistic: false"
+    file_include_mask:
+    - fontastic.ts
+    - avatto.ts
+    - moes.ts
+    - saswell.ts
+    - nous.ts
+    - tuya.ts
+    - sonoff.ts
+    file_exclude_mask:
+    - '*.min.*'
+    - '*.generated.*'
+    dir_exclude_mask:
+    - node_modules
+    - dist
+    - build
+    - coverage
+    - .git
+    limit: 50
+  - directory:
+    - /home/user/xyan/XY.Archiv/hrviewer/project/done/zigbee2mqtt/zigbee-herdsman-converters/src
+    pattern: useGlobalSequence|dpValueFromRaw\(|scheduleAllDays\(ea.STATE_SET
+    file_include_mask:
+    - tuya.ts
+    - fontastic.ts
+    - avatto.ts
+    - moes.ts
+    - saswell.ts
+    - nous.ts
+    file_exclude_mask:
+    - '*.min.*'
+    - '*.generated.*'
+    dir_exclude_mask:
+    - node_modules
+    - dist
+    - build
+    - coverage
+    - .git
+    limit: 45
+  reason: "Den Ecobay-Converter systematisch mit anderen Tuya-Thermostaten vergleichen: passende Datenpunkte, aktive Abfragen, konkrete Zeitplan-Schreibwege und Umgang mit nicht bestätigten Zuständen."
+```
+/call call_036126b91a1b445c9585e57682e1321f
+ToolResult:
+```yaml
+id: call_036126b91a1b445c9585e57682e1321f
+result:
+  results:
+  - directory:
+    - /home/user/xyan/XY.Archiv/hrviewer/project/done/zigbee2mqtt/zigbee-herdsman-converters/src/devices
+    matches:
+    - path: fontastic.ts
+      matches:
+      - "[108, \"schedule_mode\", tuya.valueConverter.raw],"
+      - "[123, \"schedule_monday\", scheduleDay],"
+    - path: nedis.ts
+      matches:
+      - "[108, \"schedule_mode\", tuya.valueConverter.onOff],"
+  - directory:
+    - /home/user/xyan/XY.Archiv/hrviewer/project/done/zigbee2mqtt/zigbee-herdsman-converters/src/devices
+    matches:
+    - path: moes.ts
+      notice: 7 additional matches hidden
+      matches:
+      - "return [17, name, {to: (value, meta) => moesMeterEncodeThreshold(value, meta, name, range)}, {optimistic: false}];"
+      - "queryOnConfigure: true,"
+      - "queryOnDeviceAnnounce: true,"
+    - path: nous.ts
+      notice: 2 additional matches hidden
+      matches:
+      - "extend: [tuya.modernExtend.tuyaBase({dp: true, queryOnConfigure: true})],"
+    - path: tuya.ts
+      notice: 7 additional matches hidden
+      matches:
+      - "extend: [tuya.modernExtend.tuyaBase({dp: true, queryOnConfigure: true, queryOnDeviceAnnounce: true})],"
+      - "extend: [tuya.modernExtend.tuyaBase({dp: true, queryOnDeviceAnnounce: true, queryOnConfigure: true})],"
+      - "queryOnDeviceAnnounce: true,"
+      - "queryOnConfigure: true,"
+      - "extend: [tuya.modernExtend.tuyaBase({dp: true, forceTimeUpdates: true, queryOnConfigure: true, timeStart: \"1970\"})],"
+      - "extend: [tuya.modernExtend.tuyaBase({dp: true, forceTimeUpdates: true, queryOnConfigure: true})],"
+      - "{optimistic: false},"
+      - "[101, \"position_bottom\", {to: tuya.valueConverter.coverPositionInverted.to}, {optimistic: false}],"
+      - "[2, \"position_top\", {to: tuya.valueConverter.coverPosition.to}, {optimistic: false}],"
+      - "tuyaSendCommand: \"sendData\","
+      - "tuya.modernExtend.tuyaBase({dp: true, forceTimeUpdates: true, queryOnConfigure: true}),"
+      - "[106, \"schedule_sunday\", hhst001Schedule(7), {optimistic: false}],"
+      - "[107, \"schedule_saturday\", hhst001Schedule(6), {optimistic: false}],"
+      - "[108, \"schedule_friday\", hhst001Schedule(5), {optimistic: false}],"
+      - "[109, \"schedule_thursday\", hhst001Schedule(4), {optimistic: false}],"
+      - "[110, \"schedule_wednesday\", hhst001Schedule(3), {optimistic: false}],"
+      - "[111, \"schedule_tuesday\", hhst001Schedule(2), {optimistic: false}],"
+      - "[112, \"schedule_monday\", hhst001Schedule(1), {optimistic: false}],"
+      - "extend: [tuya.modernExtend.tuyaBase({dp: true, queryOnConfigure: true})],"
+    warnings:
+    - "Limit of 50 matches reached (total 66); narrow pattern, directory or the file/dir masks."
+  - directory:
+    - /home/user/xyan/XY.Archiv/hrviewer/project/done/zigbee2mqtt/zigbee-herdsman-converters/src
+    matches:
+    - path: devices/avatto.ts
+      matches:
+      - ".scheduleAllDays(ea.STATE_SET, \"06:00/21.0 08:00/16.0 12:00/21.0 14:00/16.0 18:00/21.0 22:00/16.0\")"
+      - "...tuya.exposes.scheduleAllDays(ea.STATE_SET, \"06:00/21.5 17:20/26 20:00/21 24:00/18\").map((text) => text.withCategory(\"config\")),"
+    - path: devices/moes.ts
+      matches:
+      - "...tuya.exposes.scheduleAllDays(ea.STATE_SET, \"HH:MM/C HH:MM/C HH:MM/C HH:MM/C\"),"
+    - path: devices/tuya.ts
+      matches:
+      - "...tuya.exposes.scheduleAllDays(ea.STATE_SET, \"HH:MM/C HH:MM/C HH:MM/C HH:MM/C\"),"
+      - "...tuya.exposes.scheduleAllDays(ea.STATE_SET, \"00:00/16.0 06:00/20.5 09:00/18.0 12:00/21.0 14:00/18.0 17:00/21.0 22:00/16.0 23:00/16.0\"),"
+      - "...tuya.exposes.scheduleAllDays(ea.STATE_SET, \"06:00/21.5 17:20/26 20:00/21 24:00/18\").map((text) => text.withCategory(\"config\")),"
+      - "...tuya.exposes.scheduleAllDays(ea.STATE_SET, \"HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C\"),"
+      - "...tuya.exposes.scheduleAllDays(ea.STATE_SET, \"HH:MM/C/P HH:MM/C/P HH:MM/C/P HH:MM/C/P HH:MM/C/P HH:MM/C/P\"),"
+      - "...tuya.exposes.scheduleAllDays(ea.STATE_SET, \"06:00/19.0 09:00/16.0 16:00/25.0 23:30/16.0\"),"
+      - "...tuya.exposes.scheduleAllDays(ea.STATE_SET, \"06:00/20.0 12:00/20.0 18:00/20.0 22:00/20.0\"),"
+    - path: lib/tuya.ts
+      matches:
+      - "export function dpValueFromRaw(dp: number, rawBuffer: Buffer) {"
+      - "return await sendDataPoints(entity, [dpValueFromRaw(dp, value)], cmd, seq);"
+      - "useGlobalSequence?: boolean,"
+      - "const seq = useGlobalSequence ? undefined : 1;"
+```
+Result Stats: id=1159939780, total: 92611, in: 1431, out: 172, read: 91008, total: 0
+Tool:
+```yaml
+id: call_aaec62824a2e4c18a499f3c9c03af29d
+tool: read_file
+arguments:
+  items:
+  - path: /home/user/xyan/XY.Archiv/hrviewer/project/done/zigbee2mqtt/zigbee-herdsman-converters/src/devices/nedis.ts
+    start: "[108, \"schedule_mode\", tuya.valueConverter.onOff],"
+    end: "[108, \"schedule_mode\", tuya.valueConverter.onOff],"
+  - path: /home/user/xyan/XY.Archiv/hrviewer/project/done/zigbee2mqtt/zigbee-herdsman-converters/src/devices/tuya.ts
+    start: const hhst001Schedule
+    end: const hhst001Schedule
+  reason: Die engsten Vergleichstreffer für DP 108 und den nicht-optimistischen Wochenplan-Konverter lokalisieren.
+```
+/call call_aaec62824a2e4c18a499f3c9c03af29d
+ToolResult:
+```yaml
+id: call_aaec62824a2e4c18a499f3c9c03af29d
+result:
+  results:
+  - path: /home/user/xyan/XY.Archiv/hrviewer/project/done/zigbee2mqtt/zigbee-herdsman-converters/src/devices/nedis.ts
+    checksum: 28e899c65b6e20c9fa670d161b364ce7662bac482815848ee7bf9836d5cc7832
+    content: "[108, \"schedule_mode\", tuya.valueConverter.onOff],"
+  errors:
+  - path: /home/user/xyan/XY.Archiv/hrviewer/project/done/zigbee2mqtt/zigbee-herdsman-converters/src/devices/tuya.ts
+    error: Start marker not found in file.
+```
+Result Stats: id=1572661980, total: 92945, in: 229, out: 172, read: 92544, total: 0
+Tool:
+```yaml
+id: call_ae0c4155c0bc4c7da6b9b1734a33f069
+tool: search
+arguments:
+  items:
+  - directory:
+    - /home/user/xyan/XY.Archiv/hrviewer/project/done/zigbee2mqtt/zigbee-herdsman-converters/src/devices
+    pattern: "hhst001Schedule|HHST001|schedule_mode|\\[123, \"|\\[129, \""
+    file_include_mask:
+    - nedis.ts
+    - tuya.ts
+    - avatto.ts
+    - fontastic.ts
+    file_exclude_mask:
+    - '*.min.*'
+    - '*.generated.*'
+    dir_exclude_mask:
+    - node_modules
+    - dist
+    - build
+    - coverage
+    - .git
+    limit: 40
+  reason: "Modellnamen und Konverter für Nedis sowie HHST001 finden, um gleiche Feldnummern nicht mit gleichem Protokollformat zu verwechseln."
+```
+/call call_ae0c4155c0bc4c7da6b9b1734a33f069
+hast malü berlegt mit Zeilennummer zu arbeiten, mir scheint als bedienst du die Tools nicht richtig?!
+ToolResult:
+```yaml
+id: call_ae0c4155c0bc4c7da6b9b1734a33f069
+result:
+  results:
+  - directory:
+    - /home/user/xyan/XY.Archiv/hrviewer/project/done/zigbee2mqtt/zigbee-herdsman-converters/src/devices
+    matches:
+    - path: avatto.ts
+      matches:
+      - "[123, \"current_heating_setpoint\", tuya.valueConverter.divideBy10],"
+    - path: fontastic.ts
+      notice: 1 additional matches hidden
+      matches:
+      - "e.binary(\"schedule_mode\", ea.STATE_SET, true, false).withDescription(\"Enable/disable the heating schedule\"),"
+      - "[108, \"schedule_mode\", tuya.valueConverter.raw],"
+      - "[123, \"schedule_monday\", scheduleDay],"
+    - path: nedis.ts
+      notice: 1 additional matches hidden
+      matches:
+      - "e.binary(\"schedule_mode\", ea.STATE_SET, \"ON\", \"OFF\").withDescription(\"Should the device be on the heating schedule\"),"
+    - path: tuya.ts
+      notice: 2 additional matches hidden
+      matches:
+      - "function hhst001Schedule(day: number): Tuya.ValueConverterSingle {"
+      - "e.enum(\"schedule_mode\", ea.STATE_SET, [\"manual\", \"auto\"]).withDescription(\"Manual = Manual or Schedule = Auto\"),"
+      - "\"schedule_mode\","
+      - "// On the device last 2 periods are ignored if schedule_mode is 7day. When schedule_mode is disabled,"
+      - "// For example, if schedule_mode is weekday/sat+sun and this byte array is received:"
+      - "[123, \"calibration_voltage\", tuya.valueConverter.divideBy1000],"
+      - "[123, \"power_c\", tuya.valueConverter.raw],"
+      - "[123, \"power_c\", sdm01V2Only(tuya.valueConverter.raw)],"
+      - "[129, \"energy_c\", tuya.valueConverter.divideBy100],"
+      - "[123, \"light_mode_l2\", tuya.valueConverter.lightMode],"
+      - "[129, \"light_mode_l8\", tuya.valueConverter.lightMode],"
+      - "[123, \"noise_collect_status\", tuya.valueConverterBasic.lookup({start: tuya.enum(0), ongoing: tuya.enum(1), complete: tuya.enum(2)})], // status reporting, this line MUST above button to work properly"
+      - "[129, \"illuminance_report\", tuya.valueConverterBasic.lookup({off: tuya.enum(0), on: tuya.enum(1)})],"
+      - "[129, \"update_frequency\", tuya.valueConverter.raw],"
+      - "[129, \"child_lock\", tuya.valueConverter.lockUnlock],"
+      - "model: \"HHST001\","
+      - "[106, \"schedule_sunday\", hhst001Schedule(7), {optimistic: false}],"
+      - "[107, \"schedule_saturday\", hhst001Schedule(6), {optimistic: false}],"
+      - "[108, \"schedule_friday\", hhst001Schedule(5), {optimistic: false}],"
+      - "[109, \"schedule_thursday\", hhst001Schedule(4), {optimistic: false}],"
+      - "[110, \"schedule_wednesday\", hhst001Schedule(3), {optimistic: false}],"
+      - "[111, \"schedule_tuesday\", hhst001Schedule(2), {optimistic: false}],"
+      - "[112, \"schedule_monday\", hhst001Schedule(1), {optimistic: false}],"
+      - "[123, \"boost_timeset_countdown\", tuya.valueConverter.raw],"
+      - "[123, \"detection_sensitivity\", tuya.valueConverter.raw],"
+      - "[123, \"led_switch_l1\", tuya.valueConverter.onOff],"
+      - "[129, \"led_bright_l3\", tuya.valueConverter.raw],"
+      - "[123, \"state_l3\", tuya.valueConverter.onOff],"
+      - "[129, \"cover_name_l1\", tuya.valueConverter.utf16BEHexString],"
+      - "[123, \"dimmer_switch_l1\", tuya.valueConverter.onOff],"
+      - "[123, \"absence_circling_report\", tuya.valueConverter.onOff],"
+      - "[129, \"ec_v1_set\", tuya.valueConverter.raw],"
+      - "[129, \"pressure_tend\", tuya.valueConverterBasic.lookup({normal: tuya.enum(0), rise: tuya.enum(1), fall: tuya.enum(2)})],"
+      - "[129, \"moisture_v0_set\", tuya.valueConverter.raw],"
+    warnings:
+    - "Limit of 40 matches reached (total 44); narrow pattern, directory or the file/dir masks, or raise limit (max 50)."
+```
+Result Stats: id=498415657, total: 94298, in: 1375, out: 379, reason: 228, read: 92544, total: 0
+Thinking:
+**Checking file line locations**
+Thinking:
+**Checking numbered file ranges**
+Thinking Meta: {"type":"reasoning","id":"rs_08656868c60c325f016b1a9ad1902487d29e078b1eae72852c","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"},{"type":"summary_text","text":"{{reasoning-text-1}}"}],"content":[],"encrypted_content":"gAAAAABrGpra4gQjh3L1ZlZmnG3ikdeK1mpLMts-UpEmhiCOjkTpcUP-V_QYIJJLFLWHD8kO3N65smbKFUz5uzLsFLCPqb1_VYOPsxSJYRgU9iwkQWk6pd4SFQwaOC67bneWYLVUxTQyqvODUIBfk0DEBHml7uxBjWkjT26wdUxP9NrWuBc8f87sma96e0AvES7KADDsbOpUwOB0uqt4BchItXIvMPddlCC1pfGnrx6DcUpOkSIwcu-OF2rD4y25CIy3DDh4cugcGf5JVGCQ-mNgxT12zXdp3Rd9NCqO0ggrFAJAo3_tdH7IphB-QkAnVsax1pvsdK1KtpxrfWQBBk809QHJPJp6sPvviLFEJEOqVc3Uz9JXdwPMXb_pl3NOu3liaOfk6EiMl5nxYRP1ds0RBigY_tQ2m9t99Wn0pi1RsNtJWuQrgYvAyMTACU_ScYu8dmi0Ah5ct1tYkK5FL5jps3dKbbhoUOqSQ_t0UqllyqNXGhm_xwRFc66ESsNKeXrkX3XYQ3yqGFLyEnP8cZ7zir_1k52tyMaIBsVc-Rts8QKxZSvQ6sDjTcr8cijs0zF0RWs88H_a0NoKDN9jDy40Q1qodofKFSaISBqYqvf5HUYak8ON2RcKxEIiqvrmN3xO7a6GTHV1ljTFPQk7aGIR0cPFKnHn6OGpd4nYwcKrZD6pgr36IbBGYKCplPUK0SWYhoDBnw9JQXhlGaRhFcI43h1farbxU9zHUTXdc6iJCMNlusPil9Pn2bq7CaRvHE2OH24l5mCzfT0NfdUhF91KaW_FchoXr59T8yZSWP2aew27k3pIq70VINaBjFsrEoNEFE-q8JA4W6pnfrnkH1qtdpifPfytx94Jtm3G3O5D10eHkzAS2yQ-QXmN599i8Lvwwv5XlO2tX90w6EG_cb7uKHqBcXWy70-U-sgpzSPSOmjKsMqDLXWiQ1hMDv5YYx7izZaKznaxknd0TzeAr0m41fURi5qb5pv1smEtsD85Yk32g8tU0B-4wRfret0xglLrNaFKKh5EmlMfAFy1bMlEr2AnNELgNKihE9Uise19k85aTJGzd_QV34VhhAjPZb3COXc3dbfujV27jzF5U4kBSadZ5_BtG2__r95x8mM4T76bJegCvuLfUxKhB0E4_4LHYrD3w2w-FP0D30YD3WcZUiA33_1NElPzODu22s6jv5pgxMvfSZzq2j7NHVjCV6nwWb2lCd9JBmnBiSmh4rKhRnp4PzO4WgX4chCaNj96jMIuKp8lRm3eKzxsgdY2E2JvKYmoDLFnpTs0hSTRjicbK1D_hCGVFoHuKhI8jnph9lsqKnvbAZO76qwr9rgxoVG6b3Pyfd1Xp66YgwRBPKKDiCmjkUbMt1yYc1p0PWM-pA140JT7iqGOyftDhxD43US5E3c_zwymdueFaggw90qlXSd093Zeo-fux-K_UPeDBqxQSJV_s3gqcnBhwrb565vVHpFjdAujRw2Sy36WUoW95d8-FcMg3B8dKsukxtXNtc6Q_NBi5qCjv2P4ZKGSAtY1a_sCyepGUN6n3JIDr55DVYY1qG7kMRN-f-0wSxTIyj5jXnLyu7OvOUaqyMPfWTInhm5WFiEDS5t-exJ4CC2sCaMA2Ms4n-t7qK917_XM29uViGmY2b0vxCgHdP7gP8NOXQUXuk2mu1Q1l3VUo1u7e2YnHGyC5l24ZzOUC9JAXkbfVUfTsGUki74m1chwrSvVslmVp8D2w4IhdcKJ0xpwvYZ-CFM7HdNGxSrLjbQlIRgC0vs1TOpFGqvI3G1kZ6N5rXam0Q95HLcb3-cch76_MowbwaBUjVHf3ddoiEtp0t34GcjMQBfbL1qaSraB3p1Khk4iy9Kfm4pXPoGFV9nZDDiZ4cux8VWSLDBi0IpI1g1fxaorvykNtNEaMLeafi7LMLHeKNxcJRtWjXbzU1qDZXlYXnEXVqNIbPeB7Y58H4y9KLelT7RUbRtgkYmBYgVKZGQk78laYNwkCRxBusdzrk7nm59jAbdw7PpjEeTYJJHLEtl9OGz9OTqM2jDjEKHv6ViDSTeJtw_Z-xvvC4MBwo_G3tm9MGenUVV6Z_s8w8FhxoUX8hPc0R6gUlRDaLbdbVZgKnbzXcUA3A7RYtVqWh6tocxPrF1oC5bsRh1hocGFk93L_4hYQZYkg6Y-Hg4I0-1Qt0F61YTFKpcc12tYW7nFPp8Y6TylWnw7xmB9Y5n11j9yBAJnjJHUdTsI0qVUFEFJdEJhLUDGv6cV15AzXVSKuwVPtFfEy8bw8RP3VaIFhaBPZXxOZV7e56vqNGO-9YKkzqS787HUk9suF3SiNBsX-DBXi6_KyzYb2TbaTsRY4_o2l8T-I0as--OmniGoqnqT15gwvJhj-bdQ0GFMcs9BfiIASQMM3XCWxBQW2AoS2ZVi7cDjLcfi7MkPHii5WlxLmFCksMoW7i_cJhCnkAZRNi6WbgwBWShft3xCeXtPhg4cuS9ZwTux4CgRjYw3h4mPi1tmDGOIw9N7sqs_MlveAKpL70HGa_ftI7zs7yqDL8SglFHV6DG2OB1z6TgfkgulWb4wfT84cAmljA_waNdwuDa25MEYN2PLEs3iJ56lElO_lTBFxwD3YlfVnT33fY9kNwPSpZ1yG2MFN1BAryN5348YPfCk_NaO2cf086xE0USm6a6Zs4_ayBF6coDAeUsJFZfRMeG8-j35TmNpmfQQta2BwL1I55hoY67bZKPqySqZ9wVCSfYY9IPKDo8MXZ24ZMbpa1wF7Rk5gvjNmQxdLGQqqhxn2rj5sQ0lGx-tJ1KsZwJ6Zw06uLNv32TicFDXBsFqnFbjHsXG4zhhYwDvPkD2Un6f1mu1CQpjRHeAPeaNHJplgqrWfjvwdZbBloIfntrINiUFThDxaPhjou748js0e14_aDd2YoacyeLueeivADGxjCD06f6tQLdIVPVQYWL8s6wb_95L46AT7GE5zr1wJeK_em4LFqt8C463m_eLzvPGG4q4632OmDJDkh7dHCKQvQd9Bgy2nOGInM3yBNmtXwUvxBVjAxvVcjiiUkaMX-1JhpWkL8NS7KEO-sO0zIu0_9xdyNGN6RVatkj5loGTsD3vivC78u-8T2FZSg9oMTv_T17sSZHBz2D77OJGclkHG7j1uHcvnserg5QMzLglVX04C_Sq5B4XeinLZ_br5Zc5K1mCSBgM1ZLx8TC2gPSfDKFPKe563LbbmBzuqakfGS9PnLgCL9GOfY5AcAX8L0Rch4mPIwDQfShO4XGT454kNIKTzriOVb0lNhohAJEgDAMpiDc7aKnEzVOE7fnsuov7cpn1R9rlKpQqwAtrz4IwBdsOzJkGZ7uViMfgJkhvaLCxU8_kKElXf3ZxB-ltXcMe-a6LKmP5vXtbHkkC6jN05FkyDLTRhGYegICmIQkibAjoveT7dT7rWLVxhYnuqTsXGeCppcoONbwelOxJy7d3yhwnua-3jWn_oG2uVdJnGNjB_ID9jKuZMnQ46upvrVYr0BXvCu4fiFkHhr8qGYRZBcFclshKdKAoP95KDwEFd8JRxdPlnrG8Gh5UAW3Q2YIFeFh2PtkzRbRJYMcJBisV0i8rFdmxN7LNF52pjOzJenHjO7oEP9_LmWh9ZdafGFyFrYibG4QZmvrH3LuhwkRnlqZREjefj-VzuDdbLlK7tlQChcvHUT6iu8QjyPaPooacomJO__an-s7-wSvOoPkEVKvQW4K7zQ_p2c-gWTHzQqkR8GMhD8JHgKdEhAOKD0NhCGYj7Ahz0_rKW2CEWwi6wrelCkwn04Z0Izap2NR7jF7iMJ8BmVhD4mJelK9hReNwKY621cgcOaT8QvDPdk64RYKzKpYdKiHuucSlhvpYBBAIqe5FPKtfCve4CZTjRlXiOR57-nY59rkRTnW0hltYwejf88S4TFSqNeBnaCu1x2tS9eKIGehDNJVmpVnC4jYqhssPvgjWJVcWSUqyfpnSZ3z8spch586Fxi8IIL8HB_nWNPRgOaqtbBZJBKzmxNaK13IrqFjXdWSqPCltHAAlXCCoy9Z_Ibp8sLBa8ZSgj3CtSaeBclIFdsxrxFd_8opJ-ZQiuaAl6cO9OBU6i4G1J4zMBRR0lmK_w4eDF3usszl8oGWADNiWIh1L7Bc18L72ezpiiBm0UIs9wL1l-JiwlhzAra-DF_AChoH7LcCI8nauOI3EBP1CCgUL-s1vaVq1p3vFDrXxM-w_aR8wsfv4Iraber-YU1M7N3KFd_jyv2EYV3qfJWbYXwRtyVbcrd4IwAUyG4VwasU8SPVyGdRIUUP7DwuhulLrzRa136uP7k-1SKPDTGawC7voHUbwcWMmuaBSc3uwbJb7uL9W__CWpoUG2U-KDzV13JDE6z08LooLKMS1rZ-DUEryX6faeb28nc4IpzS5Ra-glH8CTQq0Un974t6-U5B3zdwFkuSTTdcvZxn5P9t-FR08DI17yMCmai2FByXKSFSx7dStZykNV2gYIzrFZmJekgMWCFuV35IuHEEwg6rq8SJz0D0Q5Re25OTWn_HiaSX5CijSqTzz88aC_hdSeMdfSm6Da-lwOLsHMH_0q0NPDFoagrNrp2z8xwsTog6biBbYg3pd8K-e3Gq6SOAXZPc9yV7SxVj0MkEHoi1ReQTKJ1B6mVqnQt5Z9X9dG_nYSrfBTik4YiDH9Kluj4Gz11BcsAKfvK0k8n7guRfAJVyNBDdwb31zck3ZikBy3UHdU6a-LTWZQp3hxKk1VbAWi2mwuc25i7AGUZeWSlP5nqDXEVoRnQreIY_YrMtIriG3Gb7X5Jx4ZQ7frzUh6Tz0NITtyzd44o9pZRJfNilzEssjko27WUq2woU0fFpmSjW3suDKzICCp5ENGR9Ch1ES20tzD1ul7fOvoUMS0KwGEdlwMa8jYBXbtj9pHgFLnlP34Vv0HCCh8C2Gj4cbndT1-Udp4STKUophwi8OnYpNxCRRv6qesXsAiRsibYh4-dTelSXY28AfJSPL66j4Vk5X4Z7iFbme-qj7n6Ut5BhuqMIatJ8fXv6ShVhMQ4WqUN4y3yYxZbJ7MvULn5_1tlmiY8hVSmZ79FYbjO0c47d7TAUPt1GhvQ-W900c35y1lEKoASWfOQjI3geZImgeCnRw8LiJ_N2JpzDSFrXvQQa4L2sWg1ehPrCRmv6KztICbnEYUYkFtI5MrjjDCvH7cMaXPXhl2Ftopn3shj9RG-f_gl1HuX9B_ISW-hUN459b2BQtVzxSZCbX-8IQoDui64TVS9EWplz8ye9TaLNquD7uMBvkBv_6mf6C5VTYVGcgtZWs7QDpfNXgO-vJPbqyIowIuL9UxpAQBngcLRcO_7mQASlKlcwpyH6w1p5zItn8eD2-kz4Tl4ZIdgB-t12JSl5W2X4mcA6mL2H2lA48mT6uJi6BgV9UggCqIFLdZWaV42RoCijB8PWk9OFWzgEzhVyiqR_6Hjzqc6lt6hf2XNC7Dtvj7Zk6pA0IBInwsE9xWvUp0nIegXfvgnaGf_pI1pbkYzdLMXeMSRekcIna-Niq2VySELQ-g65lMjEZIk0obmZyqmPFyUsCHQpwyLP4Y-iZFsa35wyQzAWVFoBgn6gq1uh0o8xzDHQNrLLK_x9VaBI_yhkh53aWH8yONnZq01uV2Dzhdr56oemoSYZbUFE4gwOhk-yIjf0gTSWP1d7MzEVDfP73udERGPE59YfCCz969Lyh-ivITRPKl0azoRHi5pWzsgXZC8iT5bPybD3BFRs3CV0FDz98-beJJgyNJvsWREl7K1nmI5dwnA85M_9Z4iHJU1Z4y74-tcOSZyvSWsRuYTqXpo271jFKaGdq6GX8jFT0PuezVqr8Dv6ZlaMlVz74TSIDihLPvESKgAtWZcXurByUlfZ3sknIdWb4WjiKAkr1g5vMPmjW9kwYVgb5epRyEHH2CjiOcnMhhq7ae9kw4nT0B5d4KZxjj_5zvxAVUu1getNdu-jOQsIatTP8x98lH_JHLa0QzpM7DitQGNb4mV7l_qJZZY-8ZFrDSlYbV8JQ3q90ly4CL41zcFpNbU8GPhBwkNFUVU21oOGBU9SFxENPWR8CIqe86cEynTXYXhSGj1Kb85WVkXF1_07MsQYiVXW5Hy6jVKWcXo39Wx7H7rzPFQfTgVepPWseugIE00ME2HUE4TUQ7cxQ54L6YkKIXVNwhgHr3SmLnznEMt-zYZx6bc_hupyNQtVaYCrJ_vy5WpWdCkwNrXrq9kXqxc-B7SmCKFfxUADdvEM7EYd0NwSatwcfx_6_CRVfugnnz498YQV1fimov15670enikAzxUkzdMo9B_s_fSJx2UOeJb2KljT9DylCG7gre_MrrsJ3FaBz0urCq_qRP3gGYmTzx98PLhQuHc-S8JkhIo74VSgqhbLUL5_71hzThH3KYkRRMC8Q-eItcNY83f9AnD9NdK9y9eM-d0MUY2oh6HG1D77YQf44LfkmjXEyNeE-ZN4AauU79mvDkmUcLcKgXZ3QwLnGl4hmq3KB5SAl_g9LM0xhIBQEqWqxX38MsvOBgDRZtDkP9uPmo9Zfe2yA3sbLfFhO2jZPQQ2rYsORlXTDCugxV64lqSGb2CvSKavcl4161q0Gbafo7f6drwofsL0gAbYWkx6bdvZpxe62cLLAxQez3vGXQ7NRWFk0RZ9GurcoTd5NOF0afzpY28tot74bG5E7vBVLZCAe0ehh0LehsngGyPSXrGtsA1k0nN5IEa7agb79MVrMZMU46FOoDX5dv_Z48tnFE8rYEXDZBBMj-Z8nkqyqkFz_a2i0-oBsrEuCjwKZyvSGvqnlKSkGaOpAc5OmqdRZwlyEF1TBiZn1fwu20gY5T6nbL-unWG9ssZq8h9TJtNxvMIujSlZeZxk21tHahvJqgNhFefmZRfQR93iTXz4lGuhNQkHaVujlKAiUqiRVuqrxFH3r5bhvRWv0FCs4iW1a524o3GEooaxPVjyp90Qp5o0cIFv1r0qm_el5Gg99LZQEYUfpvkpdGsWc4a1EXBf-Jscew81z97iMwHLTCQV5AEwsWbmtlgJSVr7O-nFy31m1f4EdTUUBz5yg3hNFX3AIeUaanH_zaAiJHG03oXEX9a1psy1wQD4xHYQn_0U7XKIm0tQHcnJKGwUyO_CtwIsih5YxvWCyOszR1tvMiLTDtTSKF0bGEGBPIyezzQi97qpYrRdPzIqGGIYiz895oiwlopXCn_HmqSD59vyESBGE9ORBbB_7LwCeOr9lD7M5H97ZmCGJKTX_kG0BF8yVZCESyxoWDO8PAP9SFks_cLduyNKvgvAbqYDkX7sgufAAcFoCwkW8Y0Hvp9a58T19Nqi5oqa_55s2nrpm5liiqG6-_Dx7tvDmRsn1-Zd8LwpOR4MuZg=="}
+Tool:
+```yaml
+id: call_10e90a7f26ab44c9b497cf338b38ad6c
+tool: read_file
+arguments:
+  items:
+  - path: /home/user/xyan/XY.Archiv/hrviewer/project/done/zigbee2mqtt/zigbee-herdsman-converters/src/devices/fontastic.ts
+    min_line: 7
+    max_line: 72
+  - path: /home/user/xyan/XY.Archiv/hrviewer/project/done/zigbee2mqtt/zigbee-herdsman-converters/src/devices/nedis.ts
+    min_line: 1
+    max_line: 240
+  reason: "Die beiden überschaubaren Referenzdateien in festen Zeilenbereichen lesen und deren Exposes, Init-Optionen und Datenpunkte direkt vergleichen."
+```
+/call call_10e90a7f26ab44c9b497cf338b38ad6c
+ToolResult:
+```yaml
+id: call_10e90a7f26ab44c9b497cf338b38ad6c
+result:
+  results:
+  - path: /home/user/xyan/XY.Archiv/hrviewer/project/done/zigbee2mqtt/zigbee-herdsman-converters/src/devices/fontastic.ts
+    checksum: 1e94a23fe0860cfd217cbadd3b65e2889c72a50aa24289623d2b9a4a93652db7
+    content: |
+      import * as exposes from "../lib/exposes";
+      import * as tuya from "../lib/tuya";
+      import type {DefinitionWithExtend, Tuya} from "../lib/types";
+
+      const e = exposes.presets;
+      const ea = exposes.access;
+
+      /**
+       * Decodes the weekly schedule datapoints (DP 123-129): the first byte holds the number of
+       * transitions, each transition consists of 2 byte minutes since midnight (BE) followed by
+       * 2 byte temperature * 10 (BE).
+       */
+      const scheduleDay: Tuya.ValueConverterSingle = {
+          from: (v: number[]) => {
+              const transitions: string[] = [];
+              for (let i = 1; i < 1 + v[0] * 4; i += 4) {
+                  const minutes = (v[i] << 8) | v[i + 1];
+                  const temperature = (((v[i + 2] << 8) | v[i + 3]) / 10).toFixed(1);
+                  transitions.push(`${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}/${temperature}`);
+              }
+              return transitions.join(" ");
+          },
+      };
+
+      export const definitions: DefinitionWithExtend[] = [
+          {
+              fingerprint: tuya.fingerprint("fmeg60f\u0000", ["_TYST11_yfmeg60f"]),
+              model: "_TYST11_yfmeg60f",
+              vendor: "Fontastic",
+              description: "Thermostat radiator valve",
+              extend: [tuya.modernExtend.tuyaBase({bindBasicOnConfigure: true, dp: true, timeStart: "2000"})],
+              ota: false,
+              exposes: [
+                  e.battery_low(),
+                  e
+                      .binary("anti_scaling", ea.STATE_SET, "ON", "OFF")
+                      .withDescription("Enables/disables bi-weekly anti-scaling feature")
+                      .withCategory("config"),
+                  e.child_lock(),
+                  e.away_mode().withDescription("Temperature drops to 16 °C when activated and restores when off"),
+                  e.binary("schedule_mode", ea.STATE_SET, true, false).withDescription("Enable/disable the heating schedule"),
+                  e.binary("window_detection", ea.STATE_SET, "ON", "OFF").withDescription("Enables/disables window detection").withCategory("config"),
+                  e
+                      .climate()
+                      .withLocalTemperatureCalibration(-6, 6, 1, ea.STATE_SET)
+                      .withLocalTemperature(ea.STATE)
+                      .withSetpoint("current_heating_setpoint", 5, 30, 0.5, ea.STATE_SET)
+                      // No "auto": DP 101 only supports heat (1) and off (0).
+                      .withSystemMode(["off", "heat"], ea.STATE_SET),
+                  tuya.exposes.frostProtection(
+                      'When anti-freezing is active, the temperature is kept at 8 °C and the display shows "AF". Press the pair button to cancel.',
+                  ),
+                  ...tuya.exposes.scheduleAllDays(ea.STATE, "00:00/20.0 08:00/16.0 18:00/20.0 22:00/16.0"),
+              ],
+              meta: {
+                  tuyaDatapoints: [
+                      // Only one entry per DP: the from converter uses `find()` and
+                      // therefore only processes the first entry for each DP.
+                      [8, "window_detection", tuya.valueConverter.onOff],
+                      [10, "frost_protection", tuya.valueConverter.onOff],
+                      [27, "local_temperature_calibration", tuya.valueConverter.raw],
+                      [40, "child_lock", tuya.valueConverter.lockUnlock],
+                      // DP 101/106/108 are bool datapoints (values arrive as true/false).
+                      [101, "system_mode", tuya.valueConverterBasic.lookup({heat: true, off: false})],
+                      [102, "local_temperature", tuya.valueConverter.divideBy10],
+                      [103, "current_heating_setpoint", tuya.valueConverter.divideBy10],
+                      // Bitmap; bit 0 is assumed to indicate low battery, not yet verified with an empty battery.
+                      [105, "battery_low", {from: (v: number) => (v & 1) === 1}],
+                      [106, "away_mode", tuya.valueConverter.raw],
+                      [108, "schedule_mode", tuya.valueConverter.raw],
+                      // Weekly program, one DP per weekday, read-only for now.
+                      [123, "schedule_monday", scheduleDay],
+                      [124, "schedule_tuesday", scheduleDay],
+                      [125, "schedule_wednesday", scheduleDay],
+                      [126, "schedule_thursday", scheduleDay],
+                      [127, "schedule_friday", scheduleDay],
+                      [128, "schedule_saturday", scheduleDay],
+                      [129, "schedule_sunday", scheduleDay],
+                      [130, "anti_scaling", tuya.valueConverter.onOff],
+                      // DPs 110-122 carry statistics buffers (hourly/weekly/monthly/yearly), they are not mapped.
+                  ],
+              },
+          },
+      ];
+  - path: /home/user/xyan/XY.Archiv/hrviewer/project/done/zigbee2mqtt/zigbee-herdsman-converters/src/devices/nedis.ts
+    checksum: ca8ea2572c742bf44e6472735c603d9a7acf657d25d98751d8356956c887f375
+    content: |
+      import * as exposes from "../lib/exposes";
+      import * as tuya from "../lib/tuya";
+      import type {DefinitionWithExtend} from "../lib/types";
+
+      const e = exposes.presets;
+      const ea = exposes.access;
+
+      export const definitions: DefinitionWithExtend[] = [
+          {
+              fingerprint: tuya.fingerprint("TS0601", ["_TZE200_ne4pikwm", "_TZE284_ne4pikwm", "_TZE284_hcs66axl"]),
+              model: "ZBHTR20WT",
+              vendor: "Nedis",
+              description: "Thermostat radiator valve",
+              extend: [tuya.modernExtend.tuyaBase({dp: true, timeStart: "1970"})],
+              exposes: [
+                  e.battery_low(),
+                  e.child_lock(),
+                  e.open_window(),
+                  e
+                      .climate()
+                      .withLocalTemperatureCalibration(-6, 6, 1, ea.STATE_SET)
+                      .withRunningState(["idle", "heat"], ea.STATE)
+                      .withSystemMode(["off", "heat"], ea.STATE_SET)
+                      .withLocalTemperature(ea.STATE)
+                      .withSetpoint("current_heating_setpoint", 5, 30, 0.5, ea.STATE_SET),
+                  e
+                      .binary("frost_protection", ea.STATE_SET, "ON", "OFF")
+                      .withDescription("This function prevents freezing of the radiator. It automatically switches on the thermostat between 5°C and 8°C."),
+                  e.binary("schedule_mode", ea.STATE_SET, "ON", "OFF").withDescription("Should the device be on the heating schedule"),
+                  e
+                      .binary("scale_protection", ea.STATE_SET, "ON", "OFF")
+                      .withDescription(
+                          "The radiator can scale and become clogged if the valve is not opened regularly. This function opens the valve for 30 seconds every two weeks. The display shows “Rd” during this procedure.",
+                      ),
+                  e.binary("leave_home", ea.STATE_SET, "ON", "OFF").withDescription("Temperature drops to 16°C when activated and restores when off"),
+                  tuya.exposes.errorStatus(),
+              ],
+              meta: {
+                  tuyaDatapoints: [
+                      [3, "running_state", tuya.valueConverterBasic.lookup({heat: tuya.enum(1), idle: tuya.enum(0)})],
+                      [8, "open_window", tuya.valueConverter.onOff],
+                      [10, "frost_protection", tuya.valueConverter.onOff],
+                      [27, "local_temperature_calibration", tuya.valueConverter.raw],
+                      [40, "child_lock", tuya.valueConverter.lockUnlock],
+                      [101, "system_mode", tuya.valueConverterBasic.lookup({heat: true, off: false})],
+                      [102, "local_temperature", tuya.valueConverter.divideBy10],
+                      [103, "current_heating_setpoint", tuya.valueConverter.divideBy10],
+                      [105, "battery_low", tuya.valueConverter.trueFalse1], // Not sure if works but no null atm. DP is bitmap?
+                      [106, "leave_home", tuya.valueConverter.onOff],
+                      [108, "schedule_mode", tuya.valueConverter.onOff],
+                      [130, "scale_protection", tuya.valueConverter.onOff], // Not verified, but DP should match
+                  ],
+              },
+          },
+      ];
+```
+Result Stats: id=827447613, total: 96727, in: 2723, out: 180, read: 93824, total: 0
+Tool:
+```yaml
+id: call_7a52210a141b4ecaac1b53be8dfdfefd
+tool: read_file
+arguments:
+  items:
+  - path: /home/user/xyan/XY.Archiv/hrviewer/project/done/zigbee2mqtt/zigbee-herdsman-converters/src/devices/tuya.ts
+    start: "function hhst001Schedule(day: number)"
+    end: "export const definitions:"
+  - path: /home/user/xyan/XY.Archiv/hrviewer/project/done/zigbee2mqtt/zigbee-herdsman-converters/src/devices/tuya.ts
+    start: "model: \"HHST001\","
+    end: "[112, \"schedule_monday\", hhst001Schedule(1), {optimistic: false}],"
+  reason: Den konkreten HHST001-Encoder und seine Wochenplan-Metadaten als Vergleich für bestätigte statt optimistische Zustände lesen.
+```
+/call call_7a52210a141b4ecaac1b53be8dfdfefd deny hier schon wieder, dieser Tool Call ist falsch. Du suchst nicht per Zeile aber 112 aus dem Treffer ist die Zeilennummer.
+ToolResult:
+```yaml
+id: call_7a52210a141b4ecaac1b53be8dfdfefd
+result: "hier schon wieder, dieser Tool Call ist falsch. Du suchst nicht per Zeile aber 112 aus dem Treffer ist die Zeilennummer."
+```
+Result Stats: id=1174207918, total: 97208, in: 129, out: 439, reason: 237, read: 96640, total: 0
+Thinking:
+**Checking schedule format**
+Thinking:
+**Retrying line 112 lookup**
+Thinking Meta: {"type":"reasoning","id":"rs_08656868c60c325f016b1a9b28206887d2a51bbf376265c5a0","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"},{"type":"summary_text","text":"{{reasoning-text-1}}"}],"content":[],"encrypted_content":"gAAAAABrGpsx1oF_-63kVre6vtGCYxq7DNGAdij7IeYaik2-NXtuiNbOQ3V9ePEh51xhA00Fnm32sjcO8EHlX1EqTyt426_dTdCglS7lLkNuS3NC5RUX19vTWFjcOdwmGfQIZdwV1i5OqknKUV3aT0ZGGtp5lLlktC91DoIlcV1-SJm8BuIVZ1iAeM8KlA2-gedlCMOEwjYyhB0GAALmBVSYYAtP94XucoPhSQYf_7ywKPbXsXD_Dee4xUrtIsrg_IIZBuukhruRrzzrHHpPOC8lw5DGMysytOSK8fn_wrVKesvy1YE6vw-9KiVu6wjJw2TWhAfYyHyPWcbpF49DMdJD-dZ3CIXacaKWGjG6-uEA_a3dJ8-6RI9NUGOytC-RT1ieWaVYjOhCoYd255OMwuFYIwzWonO4e6YTMHSSr3l5IQxMuSxuQ9DbVN80MhOi6iOhW3ZKbcF4TQ8_il8vqmp5muIbt-nmVWXhKmNNUXWNEMfx5vjG184O3Q948nmdFA_KqD5kPuHF5eRA4Lswzk8yNxvoFHPywjr1ehcIJgDaiE_PTktP6Pg3ItW2UFtcJ5dDgJ9z8vtngJzaBJLXLmucOh_qbz7PnWNNfSWreMV7DqNwxiMy2blI3JPaXydhnLBHH9JIu_EUZwc3dKYmE_Ut53mdnTrn4gXhVVdmWxv79I6NmnzAK7IYQ38bw1768lJixFEEEQaA7tQsuZXaprFPwqyi0p3W5DKhQvI2QYFZdUpuBKHZPAXv3sbr9iy9M3nMIwDtJCibWVP5usGFeX66t8FK54G8NUE7XtqWspIfNlD6WQmX6uDbED8gu1lpw230gfGfhsWJsyClGUj5WzFHRnXArpHDPH4wFb7gcnUrQvk-ntpa1mHso0lSdsjyyQtZyKGIGD9Qlk-owztNrdk49-plpTzY3R9_O8RBASLfqGqJFyfAQyZUgjRmgsBOxcIiKH6-gZrRhw6wWUWyashQFlsWVR2jmV9mlyR-8sRx9aeA_P-Wkp_-d2PEXOYXJJpNobBbdlPLlKrRg_vTlTyIuVll8_Y6wXTTAFcF3IHUTfBoxOTm91mKuQvTr7yIaa15bulBAGuhchgufnbPobsVEEEoEWm9WWMR_hfljH9LUht49RdujRWgr7akfnWQf7o5MZymymqE5IU7tKlsI7t7ozL3yPSOLNfXJ9L3BPIhPr0X3rk2IFX8go6Jr1ze3Scfny1GykZlmaUaOnIvNeschBrR-pk4IyRVZ7rHvp9p7wx_3wccq6eGq-ryelpKFQ3L3-IG1W2UJZyWmfHSlRHhLHEeib5tVIRdaw1gNhm-bIaQXeRTQ-vZ6AfZlDelgwkp4xf6R6wSHJSDxvu1tG-WuSjsM65XDgpQ-yk536clk_lRNQODVhXYuqoDTEvzlEJwV-eqBsA9g7IGo_8bUUJihQGqoQsHZQE8--DHOQ9tfSrKWFwCFMo6Z24NQG-A342jmBz5iTjn3eBjC1t40SlVBHnUqfzST7d3xfEkIe8evyXtPaUA_BxSL74JzK-MM-w8oZYWSchDVS_GgFO4E_Tf3CN2rbDWKmldy4wPOL08NWgVw6bLWHO1oxPZ5bninzvNqFx5N0t5UxBIypV9OZhmzN9DxZuVrvl9j2lRt-qsTzZe_ZgXi-cfgPkriQuoNAyPUuR-qE6UaGzRCNBS5S2-SkToLvP9Q56IHXUVyCpfjkhbUd7wKbRuBh4hjeabTWIJXCfLnj3xonUs0Qg8kRFceE5IBElWQ7JgQw1Ml7u0_d_0xE6VlmwHZ0hBLD4ohhOXoI2X7E3wKQhhzdiN7ZalOVnJrT3jKoWq-6mwCsJvwbbasbQV6vhKoGhZGefTsj0egxD8CaFCeaWELaMjYsvOBr85FdrLqlHZAGQbddDGTerLxKmof3Nzu5LQDQ2Y70r53FF8VdDyK9AaFu_t8CPwovyX0fM0C68KbM0L_aSNZeKz-c24Z8C5JfD-lqblkjrL6wA40z60kVuwPZgTp2cO6dzR0VISR9Ax9L9WM5ssBWMMj4WJ7ah_rkGNn0Xb9lMKD-Dz8xO_EtN05AYa_VgAMN5wBJne-dAsIt8nPUjdTf2_c8VtG7EcBR5Nwzqv34vBMQJUsGE3B-JurTJx7c5pc4KZ0NtvRqa9m7fCa1k5OSCnBbFnHVR0O-UOtp0eOdqrWneDHVlTPSo3NpS7ttcw20HU7NsJ0JfavVy4B1ufJxYaytDyA3hZgEUJGccHbbH-G0Nt4AGusRmlsD2s8bt9bNGkFGlzJRkBoBo-uqfgTsETSLcu7FreuVhHt40lgXgfE-4D-o9Gczhf8SMv6fcer2wy1oATjxS6kEiPF2inwIeFGUhOdJzQfbSkxpyJTTWdEk5WvxVQ7imWf-t3WNz0xH4OFneqp8qMKN5tz67_gZ911AOCuXrcBm53mhhlu_NR7e78nmB32i0O5jbEnJpvPPSZM7GfcNWawT1aJDyzABqN_7Izj48xNkhUW36MGlMydxLR8yUjyiUM0sFsLa45oTdqLhnf1tz2oLyutGQMAA93-TLvCCE5BfEJ1bqsuQvNc74IKoq8Q5vNxrQy7YddIUsC-PTx-XazhVk_tOsqdd0Pw8yu3VRTeT7hQQ9V8hisLjyu1YdlkSwZnIHhqXsII7noflAH6YDXDGoAi5ZPDD_MIAR5YebY6LHviakfZbQQT0fOfU5I2y6Sy1fqIYSO_FgCtxHXeP6I6_2bd8jU98s6CpVCbwmSsIqa94XPnyNVqzEjmU5-CHrqNvHq9sz1tnRvE6pGZGaorbYqcQ8Uy-NfLRBQd_bwIq90QTzTMAJCx5yPyXypjSvVK56b3n3pqGAkNThp1TyQW4XsTIWYpypVm4r3dRmQzS2xNhBQxBwbNek3Nv9osZ9PFAmdmFveG-qSiwSgVImtI4KCkf4optuC2pOWJYnKiPOQPVm0nzAeuZ1FSeOZOtGPXopxMYS7Ukmx5XCywVxsE0sBFvtTydPRPAsRbUQZuxdxHnRWGhOqSYUI3odkhOpf3hRkJoM6PXHMdi1nzkMMAWu0cOHZj-8Crg2F_TGrNu_IbcLnhjAf-_eBFnNDJqQx6gj4a-UG2EidEIOLKR4lapFaz-3trE2--QyYFMDslm1u18b6XberGaocfcHvG1IkGvRG3LSjbBwJuIzawFc-mOQo6RbM7JsTeJjvp5R8k6pCXbwFtDYVCdzJPpYN88fZ5WyO1cA-giPMrf4Ij1fITvgkkerAqIvk3I7bGRNdPk1yVN8pn93Y-HLh4F0JTeyy-f9WQ7gMfTUKPupLgGWubdWU14WMJNDuHpyUl7GwJHySbCo1JLcBPAAmL3N45vbN7UUPjbJEHQ0hkJzAGZxOOc04p4fK5AjO9QCQYttQUJvvdY99R3Z2xfOlOmzrdPqAn2zxxZ_LVqbnAetpVwGmC0Vpz3-gnGHcCdlVzQ31wVXXNu3lmUq1IP0ijRbSWDPCgfGSHP5celiFKs21C0Qa1STBCIPjcnDT1iBXi4im4T7HqG7gqolWvKN4G3AQf8j5DhHILdXn8mrvSzYqo9W9af71dCVvFwzViSGufUhiDPPeibwgxxV2nHjrTsy7ZYOcpU0HjKg9mkll_FKjRHTRkrvX88WHHnfsC-NaX5_Lq46ryYo4bf_SR-2PPUouX8CLTuCC15iLzGr77QSMK9eDfy6QyD9NMQmWS0teBiwlzcsY9YGqBZn5xfCPsA3OpYvSl1_Is4BYe1AKH22y1DDD0NXcwnAhecx_yV0kH2c577KrpizHSMSzOX2qIWTUGcs3jOXFlEnMh9Sh31PrBJW3I7owEzKWxw-zqffZutdI6ZlKqMDD7fXL7B1yCTmkWl2MW0zDpHpejY_JL2PDTQWcdluegFPoIapwyhC9aNUh9-iPJdrrWgFjjok3gz_bB392rBu3-DqgN8P2UeC701PT9MAuT59UGQa8sH01oHDIa-IxN_O0gamDL9nrILah9QUJ2-xpHYhSg8k_WBAC_4Yq-nUruJ14u9TPisYJZwUMS3VxACq_K1jJm1uTiR49pKpEWn6D8oDOhGJ_GiBZ3S9Ynfv8EiCn1dfIMJ_3ZGH0vud3FKxx8nUXZiVe7cJGts6gs_n2QsfMejZ_R7Mwip20iNleYbcY82uNy-2IeDlUNrIRY6965S0eSrDwuoBl6J_jP_CFyjoZwpKoX3n7B9zPBza7SsEh9-7d9EcPe4WHuYlijrDihxNfHfQtceEz7Q7j_2XRycVtCVih_8jv85Miqwu76YQ4KB7p1BfFjdp-i1m33UR1zMwE-jIA-n9ssNunnBm-z4src4TgC-RlEobnnBV2YVQ7oDmxAAu4UiT3i0a4HFsygiGSHdcKgFVtuXpxJuHULd-JGyCDV8-5bGU4v_xKj3-gNhgWqxYrghmoz42ICTCQT12u88M06Hs4hx78IqwwpsSmQSOC26MfnrreID6nAAz1tTi7RZNbL9Nk-Karrk1RMkb3Vh41-_oOfGLPDJSLTjbmrGdpWS7JrHVPsr3oR2Zq0oeQ5ptDK7_o5CeZCvGUFXpRVRY0zEHzQClOQ2mHu2zZAqk25yz8Ck6Ag1uXC-HWW_55QlwK4Jk1RSYpB5WJQuvBZ7DRzNHK6wUAg9jeBs1ErqakvCa9aT4e163GfKnIStbpKFk3dKvE3Jsz1eRVHDUEWnRD1XhI2F7zS9I4u9BFK6q7AlpnvWBcF5-5pcJZSRPTFCYFrLekWhT_xexPJo21O-O-YGHy-uL9xJThQVZcUmCmTR6ISwHM9bI04G1J0V5SaKrO3o8CSkEL_eCDL9z2-UB15vLtvrC3GKI9nQf_bW7T427D9eq0UYOz7Dz1mcpgQS8Eq-mkyKDhIsUax6KXHVFTIBQDDzGhVjCY3zY06GFbc0gg4GtZaMOzwn4zXJSgWx5bEzmAf0jlQzy0AY3gehDnej7BeE5TH0dKTtByfAornjrWb2vEVcFewh94CSDj_7zv03CqOung3InP4Zt6d7SnJ3ZmEcWSbma35w0DfsOoEp1yDWAxpC9sBakzexu_m6o8G-4BRkuOMkpfRw3WTc5R6zZ-OavMMb7WOOWG_fYW0FRuGgLy_l07EmEKMSfbgGgUvriESo6J_uQldNhWAEkA_5AeLombIpKH2QoRCgu-THEJvYCCCBseug9ttAaXikiueiXzUrZMJh7uFdqD9NhdgmGO3gODcF5U7ylL2B97Lje_vOsrlV_IrAug_ejSMJcpEpQ6fy20HWoa9VvZBDe0lp4TU01ikHOk4fpHcDAz0nAq14E3_ogLneypSsosC_bFwBVvAXhqsE3biD68cmS8ehNRicKhPhD5cS5IKzvB1rY4UFgLvHqrbXCF8-YJ-TpRhZmFhhX6XCoSxkDsYPuqs_T3PDq5ZTht2272EDIdDeEZ61LFqUR1wlQh6Bn4lMqOLff_JZUgPXCBD51FvzPu4DTBfFqLeQKtPbxwlmgIYLQw-usoxbP4E0U1tUSDD3DftDjMM9rpNiys0Qiwd7XBF9wBSggDl9pSvlQL9Qps5L18dDGCNQTV36aYxg4Vm7mdm1PezKop1EKOt9fjh_Ms8BT94-jQPcgTxw4D5SKGe1ev-M1kzMNS1CzlNiWzXr7pOz9OI_T2kjuPHoHVFRr2Ly2nqPZaXQVLyeAJ9-9Jn7k3nzIJPF5jJdJNyH922YKetxuESs1GdsObSyE51i_O1_q6CQKWMB-YXimy6UCacZ4J-LlSRpfRRro5iG_-xPWom9HkZp8f49OI4a_82wv3dWu5PH1lKdoF_0WJB_tk16wcj6sLF6WbHflZgX6qCnbXo7J1fujQQVQPVrb8YboGbkDvfGWits9aNL0jURKd7n_XwJuLU-SDxgJw-1r31Ztt4aK7_UgkKc0VbHbe1jLG9yOstwjPYf7w5xKcX1_jI7IukniIPrXPkgJKMS4W8AqWpQSkOs1lJETBMYysxeHwfk7K94t0wQKlybvRIuwdfCAfG1HpqU46Bk9-zI-UPlxP_1_VPnGpDSGLRP884F3fW6SikOFNI7vgFHq_O3FeIUCV_Lw1Mp7esPiXYccg3HjhAS2Y5o4lukOahKWKgImbcer3_wElGkNnrv7hF-ysii2obZ-9S-fBs7U1x2Emeg4sbZ-OsLM6vRFzy6anytg5SY9NW86GPKqCT6RaaJp2BW9pRTEnvW2TtA9NE6PDLS26sK6-5WMDhpnsLrS86c2NN7g8nwVt3gb7Rm-g24IClA22SyUQuKLSfmjiM-lBeAVugMLx-oJzyXobk1OjWyutiBS11wINDv_sKTgo2fmpFUMmMVw8ILeKUtvt3RQE6Vz-WIz2zMTG8cS6AT7vIBwtQv-U92f9416ovJJhIXWbCr_of7XZmqSNEtEEtw_KIDJXJ9KcUzFejs-Gjrdoab9bRcB24BMLAIR4240HfIfCNUs5B7h2-0JjoiIw4aBhaeG9FOCJDV23Gpr54PN0CcuahRcdySo-FRXaaEurYbL56_oky0ZCz0f-x7apkZ80Ti3huLcoCDmSLRXgiWuqkj-NFvuUE4SpJaOASFHrIdm1kHa4i7eTrQTqcS3K3uDvCP9irhOBMGQ8mOvyXnUBOMOw902wwrv2aAiVyYulZlfw7yTUUyq_lwtvkXeXGLtPKncIv2q9W92E1yz-MQcnqnsiBMrIuWVcj0wMR1KmKUuh_muEizRWETyxCGRWyhi8sIxAX53HoLksyEnsflxDlAXlI9DBPJ1RhbiDPvWoOEonCQM6GupAjdlc9ocBoP5h5dGAuQ3qLuzk7HAr2rhP6nRRLrONUY9ijk20mhmLslOKsfdFpOBEAEXiwJ-U0rh2lG1AMl2-FKfoarxjIFa5-xbkyZkt9xWq5BXKV7zvHaTx883sQhIv_t-oTQDKlWmfAK8S6LiXmrNy2V8TWQvFQ9Q4c5oZE2-HJ2O6gRt6PnZXomWCShR5D-BiRUZr5nnJrdlGsBoovtKdoKVIGw3jArntgnSL0ddUWYbYDF_mXDiEVeDlwW4c6Rkm8XV9DSulpdJb1MSUoi6QG_cC0KQSANUuZGRUY-L0p5ia1kbhboc5UNdtMtNwHEl61W7mp1cPedlNdqXmM18GFNMxURHHdaP0e8X5vtOy3nUxMttRoTHCKOkJ_eBr3q731fSn316iKkwTOPvNwL0CnOY9Avm6xPMCNqKhniukGvDEwuMHN4w_XveYrCtB1polEyXNRGsitFndKDcto8oOCJ8XCmerDP-Y1Ud0"}
+Tool:
+```yaml
+id: call_65ed328d765a4d0c955c5eacb719408e
+tool: read_file
+arguments:
+  items:
+  - path: /home/user/xyan/XY.Archiv/hrviewer/project/done/zigbee2mqtt/zigbee-herdsman-converters/src/devices/tuya.ts
+    min_line: 107
+    max_line: 117
+  - path: /home/user/xyan/XY.Archiv/hrviewer/project/done/zigbee2mqtt/zigbee-herdsman-converters/src/devices/fontastic.ts
+    min_line: 55
+    max_line: 70
+  - path: /home/user/xyan/XY.Archiv/hrviewer/project/done/zigbee2mqtt/zigbee-herdsman-converters/src/devices/nedis.ts
+    min_line: 35
+    max_line: 50
+  reason: Die genannte Zeile 112 direkt nachschlagen und die DP-Zuordnungen der beiden nahen Vergleichsmodelle über feste Zeilenbereiche belegen.
+```
+/call call_65ed328d765a4d0c955c5eacb719408e
+ToolResult:
+```yaml
+id: call_65ed328d765a4d0c955c5eacb719408e
+result:
+  results:
+  - path: /home/user/xyan/XY.Archiv/hrviewer/project/done/zigbee2mqtt/zigbee-herdsman-converters/src/devices/tuya.ts
+    checksum: 02c203b676d0113e1a6d6b01f903b0cf5b71045064ca58b9d6d06d8741cfda80
+    content: |2
+                      current_b: null,
+                      power_factor_a: null,
+                      power_factor_b: null,
+                      timestamp_a: null,
+                      timestamp_b: null,
+                      // Used to detect missing or misordered messages.
+                      last_seq: -99999,
+                      // Do all PJ-1203A increment seq by 256? If not, then this is
+                      // the value that will have to be customized.
+                      seq_inc: 256,
+                      // Also need to save the last published SIGNED values of
+  - path: /home/user/xyan/XY.Archiv/hrviewer/project/done/zigbee2mqtt/zigbee-herdsman-converters/src/devices/fontastic.ts
+    checksum: df80ab5f47f4648063543a01f6882a947447828a9f66a510a5b9f2fa590d0e38
+    content: |2
+              meta: {
+                  tuyaDatapoints: [
+                      // Only one entry per DP: the from converter uses `find()` and
+                      // therefore only processes the first entry for each DP.
+                      [8, "window_detection", tuya.valueConverter.onOff],
+                      [10, "frost_protection", tuya.valueConverter.onOff],
+                      [27, "local_temperature_calibration", tuya.valueConverter.raw],
+                      [40, "child_lock", tuya.valueConverter.lockUnlock],
+                      // DP 101/106/108 are bool datapoints (values arrive as true/false).
+                      [101, "system_mode", tuya.valueConverterBasic.lookup({heat: true, off: false})],
+                      [102, "local_temperature", tuya.valueConverter.divideBy10],
+                      [103, "current_heating_setpoint", tuya.valueConverter.divideBy10],
+                      // Bitmap; bit 0 is assumed to indicate low battery, not yet verified with an empty battery.
+                      [105, "battery_low", {from: (v: number) => (v & 1) === 1}],
+                      [106, "away_mode", tuya.valueConverter.raw],
+                      [108, "schedule_mode", tuya.valueConverter.raw],
+  - path: /home/user/xyan/XY.Archiv/hrviewer/project/done/zigbee2mqtt/zigbee-herdsman-converters/src/devices/nedis.ts
+    checksum: 9e889f5b6bcf38da6ba76ec3ad9591fc85a03a09a08241142a29a749324f0512
+    content: |2
+                  e.binary("leave_home", ea.STATE_SET, "ON", "OFF").withDescription("Temperature drops to 16°C when activated and restores when off"),
+                  tuya.exposes.errorStatus(),
+              ],
+              meta: {
+                  tuyaDatapoints: [
+                      [3, "running_state", tuya.valueConverterBasic.lookup({heat: tuya.enum(1), idle: tuya.enum(0)})],
+                      [8, "open_window", tuya.valueConverter.onOff],
+                      [10, "frost_protection", tuya.valueConverter.onOff],
+                      [27, "local_temperature_calibration", tuya.valueConverter.raw],
+                      [40, "child_lock", tuya.valueConverter.lockUnlock],
+                      [101, "system_mode", tuya.valueConverterBasic.lookup({heat: true, off: false})],
+                      [102, "local_temperature", tuya.valueConverter.divideBy10],
+                      [103, "current_heating_setpoint", tuya.valueConverter.divideBy10],
+                      [105, "battery_low", tuya.valueConverter.trueFalse1], // Not sure if works but no null atm. DP is bitmap?
+                      [106, "leave_home", tuya.valueConverter.onOff],
+                      [108, "schedule_mode", tuya.valueConverter.onOff],
+```
+Result Stats: id=2095206951, total: 99075, in: 1024, out: 899, reason: 337, read: 97152, total: 0
+Thinking:
+**Checking reported line ranges**
+Thinking Meta: {"type":"reasoning","id":"rs_08656868c60c325f016b1a9b4b87a887d2b0d109fae5fef367","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"}],"content":[],"encrypted_content":"gAAAAABrGptUB_i_uELZjCPl97cmDujRUP04Cl9RdyIzdiUtxrfQ21Qf_I8q_zncgyqMD0qVFaLWGARNQ5BEPqBaXFJj-nPVoW7yUJos2xD0Zg80TbwYZ0_mgrntUL5Tj3PMCDlMaL1G_VAjOOFWqwAMnvBckgwAH6l4ZDYpbD3Fq3mCfzTMsN6hDF2o8CQZ1h6KextF2_9GhPiyLcmfLOVtcZ-b1GFy3l5meJ9F5xtm7LsowdUAaorzgNdukicHW4C_74hihNWYqxEuxrg-NMKJw0DSh63ImeSW8e-ivaJpASthj2Yzlk5v5S9-c9aWF04JD0KS5GpuSMTCv6UnjjB64DTiVW49GRbXykxpPNcmWyOxrGXcQU8PM5geqLbIHHF11HwPoZ9uspj3c_ejFR0Z9rnPkt9oOWCu-Z3JjJ4AgFqMA4lRWH9JJKalOT_HI9bNaUQpHFAYVLIn8ARjtYDi6_i6GjUqdWW_lEI7sf16X1_KCj5KGmpn31vTIArDxXgPLNmM8nxC-2fQlOX2MIUVAOOUgvDFueNIaq9p4OVxL2rMOq90OOErH4ttHsfyA5JulOMPq8Mkk8Ec3Xvh5JABYe8uUxf5CkIakwnthlGrrS7GmnNOY_-3NTbh2f9d3ECYXKof7UeMJIj4ajnw4bmHwD_U7LpFiMpQWnSKX9yusBtNhQmJc_oJbEO8i3S9fiGmAdndEG3HwKrdUWcw_SlaTd2e-rcptDjObZUPa1MXQi2J-ctXNYM-s3hVOHbx67pl20DnbTuWqeR8k8nfCnOEtJtnf9rYL-Hc8eP2eKVu71W6Fgo5wv30-lAkNm_C9frNh6fVK1pvNCI9cQKVJ65DE0Qp63sBI2-b1bbPuzzcpde_cIG8MKr7pTv9ifsGGTa0O8HNtWOX1ortwLyxGN_imcaJc2pOuDn1mkuVDjybh4FshGrSePaMPRPXPJOfA0I_kWkI11l9sY8QZ2aM4UUJkXW2SInGQXJzKrI9psaGOUtLAmkifVe7RBMrRzvp8Af54zMuE9pfu-GfFFiOpou7XVYnImbpXR-FdfiOWT7aqtLgNdPA8-cNXOK6LKqRxN_IrXnQZg-RSBzuGrh9h6WsJszYzPv5mPMvq0oonKWw7ap6LVI2Kz_QYIYjorpOMzeMDhtu8PYjH9k_xAEXrUYqFJJHB3_Z0ZDyVyQsoHWIg47zWahZhSliyio8FJ73iHKajAcTAZCtdONQoAQFETTZ-ZXuRfQBgkegzRDequlqFdFcxdr0DjHTxy1wC0nZBawKzfqzoJpYotyYox4DrQCT_amgkqE8XGkHuERlKGKOy0Qt4iaF83MjCfVODu4tmC5MXPst_l2jWbeZTQNT-GzUHUZ_sFpHyR9-3BW_ktAbxRHbelX1O2hVL1Sd2su8Rmw5C2sTsMyJxQxTk4hxxIphwD3hK7Sfpunm1tiwz-nOnlRsdVdy1LYbq3RT13ux2QMqrHFr-kvu7nsXmWhrZeFLa9ulDY9eaNmBRRiWvCPKIftzA1AH4AzByDcSTeXRJBrakv9gAOdQEuVG58kovdh6dRGhPTQ-llaN73NvDItPC2DXSXgl-R7U9ja2eiQoUajlvGeSS0-8Gv-qVUPNV9f6pUGHxXiV5g31AdVpVOSPgo9SrF4czZ5Asqx-dT94o6wPV_L5CkJEnpoNDbyPl4tjycmqF8w3Pe8EH_QBeclQ4QCDzdPgb5nv1zbj7nJO3XSwSohycDtUuqNLwFPoROqnR1UN8HTYZbGOXMlIPX-g3kO-uiYPKL7EK7mLCcqFaOxVMkCgi0R-eEArIv2Ap8eK9q5li_HcZHHYG-h1PczSuDF9A1EBifrX08JZ9iZsrf1dn7LDSRwqbxc7hX7rFfIWaOaOZSqCy3V1a51rDB_DNAgFkqvW1G9TI4F_xLQ5oSKoGBSJ4soIOKZMU8oTGVCtyGIJFbLoUxeqQTu_5gVEZc5EKGl3aGdjDQKJLjA-M5c2TC37Xt8GvHiYGHmmnq7VDSrUqMJe_dwcPBw57tD_dAeVhRKM6tHXtus37jxOtq2mSkzmncTejVmDeENGjJawuyqB0RG3iwcagH1pFZrwC4CQgKyeoG5Wo2HbK-Da-E3SsrHspKa-GqnJ3IdtCkEmNgg7JubKjYHEAsC6P-vaGVYzMx1j7RF3aSV-SQIGFtgwLp9y1lfIPKrzWrZV55qLwPSXePwmV99NAVaceIeef99l4wdxMAkMfe40lWZQlJLeBcVyEs4oLFydJmQTZ3EYScRfhkR6Y3hFM5FLpXVszu3KC1gFAMdRkxsVoiISwCQqGwu0t3DUeVyq0WRL-NLa-4wpuGm56P8danWZsH09nAAg8epa9hylOwbSpltcrD4-MZUyc2aytDyi2K6c6bngFUH-z80pHqqogZFc8ImIh9c5XMCoVMdvyro57Vwy9nMp4ds2CusXy7XVZ0JNpGapZOVFRiA2-bqoIXbz97qYQYtNf5MMRziPpAdLSNiSPJmw3Xi3AeC1eu1zCYTIr05v2ka8CzjT7GEcYIcIu7rbWRIOA01ZdgOEcdJzq6ypSCENElPcmYi1KpzDM7_viGU4uuvixza6dPDi1zjunnA_7x1oB51RNbHjD69OwGk4BU2yv3yZYw0-jZ0V82pe67MqBb6BLknbD0MXkawp-NwYRS2R7aOTVLQQNLpwagLOUQqjxYMbUhuk-hLj8Y4vNCRTAavxBw0Uduxxgf0S_2CTy3862SNYZyqjEsvLHLMaJOlK4Ih04btD2d5tBhQG4FQ_EuZFeLA1GE6hDcoLGkHzSgtV_zX_OPGwP2VduxvdtcSwv9AYQzpY2DwHv5tfYzGXwilyl6eME2-6-3UZYhZT-heNVwM7F_MK1Wh4gI6KG3bHOzzalB_S_S7su-kmRbhzMxWeCLIvT6FXwWzDn65hp9RsGChNOaiKyrYzeoUXPLQ3ecKMZAealbc6ItYP-NdDZl907qQHKpQ-1RR1gRUK4jij_JruesAkrOEYjWSmlOfJhlA2kiwCRhAhXf5EgF13a4cFBT1hiPSgEo8rMGundYbCNFAYJO_5zUH7MdVTg-4VwVtkz-AFNxAMqZp6E49-cQ54vQ2SMSkRG7S_lACLRgULeUqYbQYFPrm0OoHIXlYv5UFPeMCJNGE0olFmP6n3W72EK8NSXG3eIwiwVRyvgJ_b2ybMgx2AWDUNPvmsVHRb2BGVg6oKC36uNTHHRckHUNltLqXdg3jsjbTjZincrYztVRX_dVZKR9CE7raGM4zrc5D2B88SKyJmJON2CeUsYyJq6e-z86Z11jNsgRblmm0FNYsuqU6j4vKSLA0BJJzkOK5N8JmoXiEPigRheMokLKBQY_iv9iK299jWzvV0KveFsQJSMHM5d5wfAMP4A7SX1Ej3fb6iZMahkM9cF91Uqcb9PTougsp251H78rfZ5dZl8H3sHiFBaHwlB92_LhdASfYH5ZmSbfts1XtQmprFBQD_v3s9YaT5SUXEglZjLdX2IU_v8v9ONKZlUduJEMp50sKZTAlhnP-AX0we93yR0_cM961Vv2yqvuYL--G0YJBiugojkzRx1vGoyvHXOqoxjBmcUa03h5WSVeOfGi0WRT7L2h96yQXv7ltJ9Be-qyIWkKRd7xVYORBhiSUOvaqSAlxjgLIxZYmvo3pj_7Ej8UXzZHlKwAeA_kdKDjlftdjFbmxyJjNvm-NCnXgqoufxfiBxj5V1l7tzuFLTQ1udo2ySWcYitrKumBF9fdcRvzx4GuKoKFZ09Jo0Uv4RUQ56CiLeJPtgYMa9LwbtlCAW2PQBXcqIULZNg7k8aAjthH-UxIntYMjddWlX29n5PvPTHc5SZJsKKd7L2vIjQCtSIAgE8dEy0wLws275b0UpgNd6c10IIpWYimpVVHfwsScc8Ydl2x_w0hKXrAw9DMgedfRxaVC0wFzJOmwzcfAhhNjNnVbUR5uu_tN5SN53VL7NKyovl4DFatNme9RwxE3m3JCeEacBhPMHe5bN7uVmq2JiaMcAWQ7KgngbsivBL0FWv3CoPQXO7--acYKOSC6D7ENxHakjQEwEB_REB3je80P6DT7xnLvm_vJMTmRDejR91kySz40ApioJh44V-bW8V3xJgeV6JRWJ9T1BPJXGbm3NeK5cJcT4LcTGtyp7d1xl7arwKHfslFmlltQyZwmcOcU28M2QEmMJstm_sd3SsUPRVU0Kuhx2K-DXbx_HUoC7UQ6-I6ADtF5mZF9eB-fSRHwdGQdrthge__04hGhODbuJ_4rzmJ4WsD5LA-KT2kSHukSb6TMkI0nKkKsihFACjw7ePEYlZB8S-y0kpiuhW8BI5HcrzO24juQ6PxIDE2rB-rFV3cGoS7pKPt7OPV-Au7GCkZSBd3MySTTsVolm6iF5qIVHgzhfDsKW_f7GJQYanKhsCvT6hct0UosWdrmNS6aaX9cJo001okXq2kzq4XWGdlL-2I3fcJ_J00bbRMoOoPlqMWCruvZ8NYOLkFzJephfdzcAvFU3527lG3jDzvBKNlm9WaxrPs7cNBL0rD-NLl0s2KLaCwunEkDGhifPcOhqEKhFTXnPyYDj78qwiMYRAc20Y0arJin_AuboblhWBKCDKwUUSsKA0YS_Sy2xPx3T8jrkNbtDP8JttsVIuwDFdpYrwcYDsbz5dwDMdMDYr387k9rC9nUB243aO5gq28JR1D54TRSggykvWnF0dDuME6uhrLuwHRkrS9ANxH3hPwaKgK_K3g1EZJR3uku1N0HuxLtzvJ4rOBayOa4r4S7ZQoToCgi5-vbI-CdATXhkxi-E2ysWX-19UrFHY05IXvhszLLOfg1izo0jInZNXAAAByEgXzJqiEzxnfjDtpw66no2V0elpnpfuu6aKFR8wLiLnPJ1jUnp6Hmu6swM3PCDR4E0E-b-JOv2yhyWJHkRw9AcMEwyq7ce4kOZlUh9n3sy3DKHR33gqJQLJVemVRZzFr905ZZQ0dPYOnprOuhktAil5dLLnScm6oFadKuaxF13p0ARsdjIei3i60p8o4EUTM0ZDSww9DEFrFWjTFYhZ384OPE6xPveuiCrsSDhrzhP8n84vsQXPQskhtYfvX0FHqYiuawxqViRFJPO7AflB_-DdDIaMTwiKOrr56g_jXJC0I4hdSMRuT7SBmuyKb18wZv3hBG3Y5XW7Ptjm9yyDnxEFPeyFIL8q8J3wmDleERe1Qy1YuZycy8DgirCToujzX8v2FFNQKDH5fPA47iV3OQTNpcyPoPLK_1U-y3tnpJgTkm_CB_43AtZW9TV7Hn0ma_fgocvnKMTahG62VyMDZJiBlmCYw-vBA0-V-wYw-g2z3Ud1BtkGI8S99F6nyPKhgiCOTndejM3jqiexo5V2rIGL5u5ncPF804_vPbUuWAgEI-fuklCyrc1sZ5pywYi4RjE1lubY_UTQ1NRssz5dyU9ZHaX3GxfXRAKxbVD5cNgtoROkgGDZcW_U1yj__BnGMHiwbpz4q6eff29W-_xQmKoHMUmh_8cuDJLtzYL-oaGtQeybwVLUu3x_8lqPp1SpYFHqDN794FJR5uag1PVlkbFOP1Q1ieU1W6f91yYWFNrcNxMx5nG9G6a7aiBB2rlDSHSLVwz7ggAfR1oZhrUga7DmokU3zU37JUJSBBJ17RyVFc8AimRdkfJ5nyOyhmWlEpuni0S7kfV3o37ZWnx4NqJM44aWjzdlbrN7l8xTRjmJRqEoMljlglyPWrS0sMTuLbEuU1V5FYDkW1ylrwVPcKdVZg64tzT6giG4zSKz7ZMr8Gi2ePliFVJ0ouw3VDgD2cdd3XpeVzwB5d5p0lwaDd9p61NVzkpmD_PFO56R-I4nMY3-WtduH0bkuu9pt6f5Vpu5RLYAuPIKDzu322bL26YBT4aBNPEqwrulVySfU3l1aa_8WU_UTBuXR9Sb_LMf886fC731rw-6dNHUFr6SkPTch5W14XHwy4LMASyMzSVJYL9eTgnC7LeN16zKknnWZWI-uQtmOgpqP-DvyKwCa53Fjv4CLAqbFFPr41S_YlfZ1_CCUE93xUbCzsUFeOC6B5ysrvV5RU3K3WgirPGhDbh_uwBYFT1Ub1B5wqGjj_KTHyE_7xEyDPHzkxnv5Yp89BjRFWfKZ-BrXaQsMhiy2HL8QrYXS1DSEvqHakFaLdk66p_pBooLi37cyY84e9QskmgtpMnvGNnDLnra1q0GmRDruPqnd9tQrhn26Z5lizxfwc4qx9DHsXlkidmNOj3pHrgbCcDij7cr7Ar4SHp8WNvaLknZYLyt2fhmlNIvyGg54cJNeVu6bRh_zJPgKWUcJPSMq246ltoCojD8a3LKowxwn_BuDi5gNcdBE_N7E-fca6p6NlUqOmT6WZspyF7_DerSo72CeMacDHXja1hRhgkiTRoOv4u8AjliRB3m4wX1TzTCNVVuvl1aP54ShnnYuw-6pquMArSUudc-NXBfPF6vou72d4-H8roKGX4vfB2Bc0JxDsWgL1rkCJW6EFiO9Wh0HAQvWFyOUXivpaG4MpBooa0jqbJNsmwMRNMatcsff4ZElhQbPJDW2wBdJmh0LfOrvHwYqwqSPBESDJJd15c5U50eaxM2Zp9SB41WHZvfGNHVfuyc9xkqgIcckQAcoEWmav06vPL57aUQA-xWchCWPQU1LUzOuzALbngNXu9qJln3Kb_b9i9g0bI3Y709SKsJIbZm01vujaDX7YnHmsGbnUCYpzSheHaNC0Rx57eo_aSZ2grsnjpCj4Lmrv1U3u6uYgHVLAf_rcHl2eASZps62yu7xdlMkScC2i0nERd7hcZVksMplICKAdG-fe6ai-pbBwnNy76r5xbzSy3j_E7ky6WCnLGSUKE4kvAM5PBP-ESqJivde-t0a_BC1ucquCXwH0oDATqymYPdcAzk7KaifBcDZpYKcQNaMPD2fFDlCo5PUlNkQ0WAztS-KhcZIfkqnHgTMuC8elwny-iy7DOwg3YrogB1aND67wNMaI2H_deJ_kRYacHNt-ZEwagrSmcpG0Uo-b1RU7Ir6bRdzoXRYT5Fwd3JYxTnk-CG8U-UHCjCDbxVKCWlmstTq1gCi4CaBVUDt4ZLLy0aXh9n7_wC6Xl0kb4Z14TAYWihFgBbZhDGB3Q6Tc3ht_qkTn_N44-x9GFOGUYKVlxY3sbz2tnVU9tw-M_m5ZA2TkZllG4CpnwXsVDJsfaC_7Hp91vrVh5ervnVUWs02urAltXfutcU4yCa6pLQVhLJY3T1uE_vpbYtCyBXI3BTjMb42wRVTgKypjLstKszVYNbDslFUirhr-U2Dqq46XhOS1pgVMJPboyhZuK9PVapl3xpZK5whWaB_W-mr-fQ6yGiYYTOb2d_ZCLDwgBfJAQ6Y91B4Dx7Is7O6yvii5DjDi0Ci7QvvpbHV9-ltuBzkxtOtydYK2DUL1zVIRgxWc4OizjfyZgXK6sXRd1fEk1mGm_9_YUlxUnw_GLe6fPZU2Cban3PWoeHHhbM85j3-rmVbWSKNQRjvumyO2IUMvOsxTfAvVtrzdkT9sjfCtg2ycKfbdKfEdy5XkrmOrnePTBL-ArZ6Bci1wd7uC4JIf9bNIGyQMUNjHcLY3yf71bLyZ8i3J-kR9KotUOIvmAUNioAzjYw77DlFd86_YSjIFPtiNeDykd5cmb14OzQpUrEaQKjXOpdig38DqGBwrz-h0nU0XcroLQDL6GuuUC46evNvHYt-Vpcn6vZ-6KTMoCGfdLIGDy3ez4T4FxeMU6xjXUr8Af7xjaBtm5plRkMMBJ_oL-Yf7Jk1VVCOuuSKybAEIaqERZBS_zK5uCBebnM6tcCsMr4ZumMvnRb5UHGE_Hz7wU2SbV4BijX5un4zD88hfpb-Ie5YEQ4VCjfr23-iQRpe2_lttF0dIWupga1YckaIiKg3cOcSJJD9WUWykYnMWVqYUupj0-__PhO110nZUNS9e_vT_avnQ44K84e-C_cA9q35Q11vl0se8gkJw3O78V0GNafNpEBMdQo6qSboBmq-NIIz28XSoj3qtwSXHdM0n07Z0DQSDYVhMPNvKhrTSlVMEPX6vTnQUvMK4GSgxSVOwCzpgR9HBiPaKfLmVdNdxLj9sfCzhjJq-ZByt7BurfGrKnXYK2TooLKPh0GM-D1BP8nIC9adxkKwYnBBZCRwD0kU8FSeA0izRVIIfHmGr3VFTXsAWPagX_bApwzuxKRNiRg_CY7aRkS4R0mtXBYcd14yrJtpRNaTbvP-YDKdDl7g9hkjaZhvfSoOWWIA-CG0kFTA3AUSYnF9MEpCR6DBG2jFD1HmyWmE5cQCMuwMICgMe_rw17gD-m"}
+Ja. Der Vergleich mit anderen Tuya-Convertern zeigt: **Die Grundfunktionen des LYRA sind gut belegt. Der geräteinterne Wochenplan ist die Ausnahme – unser Converter zeigt einen gesendeten Plan als Zustand an, obwohl das Thermostat ihn bisher nicht bestätigt hat.**
+
+Beim Tool-Hinweis hast du recht: Für bekannte Stellen sind feste Zeilenbereiche zuverlässiger als die Marker-Versuche. `112` im konkreten Treffer ist allerdings die **DP-Nummer** in `[112, "schedule_monday", …]`. In der tatsächlichen Zeile 112 von `tuya.ts` steht `last_seq`.
+
+| Vergleichsgerät | Was der Converter macht |
+|---|---|
+| **Fontastic** | Der engste Treffer für den Wochenplan: dieselben **DP 123–129**, dasselbe Format „Minuten seit Mitternacht, dann Temperatur × 10“. Der Converter implementiert diese Pläne aber **nur lesend**. Er ist eine Referenz für das Format, nicht für das Schreiben. |
+| **Nedis ZBHTR20WT** | Ein ähnliches `TS0601`, auch mit `_TZE284`-Varianten. Es verwendet **DP 101** für `off`/`heat`, **DP 106** für Abwesenheit und **DP 108** für den Programm-Schalter. **Editierbare Tagespläne** bietet es nicht an. |
+| **Tuya HHST001** | Hat schreibbare Tagespläne auf **anderen DPs**. Der Converter setzt dafür `optimistic: false`: Ein gesendeter Plan wird nicht sofort als Gerätezustand veröffentlicht. |
+
+**Das würde ich beim LYRA übernehmen:** `optimistic: false` für die sieben Tagespläne. Dann bleibt das Feld nach einem Schreibversuch auf dem zuletzt **vom Gerät gemeldeten** Plan – oder leer, wenn noch nie einer gemeldet wurde. Das repariert nicht den Schreibweg, macht aber sichtbar, was wir tatsächlich wissen. Sollwert, Heizfreigabe und Programm-Schalter würde ich unverändert lassen: Dafür haben wir echte Geräteantworten.
+
+Ein automatisches `dataQuery` beim Start würde ich dagegen nicht als Zuverlässigkeitsfix einbauen. Dein Test hat gezeigt, dass das Gerät die Abfrage quittiert, aber keinen vollständigen Zustand und keinen Wochenplan zurückliefert. Für den Schreibweg wäre ein **Zigbee-Mitschnitt einer erfolgreichen Planänderung über das Original-Gateway** die belastbarste Referenz. Wenn du bis dahin einen verlässlichen Zeitplan brauchst, ist eine Automation, die den bestätigten **DP 103** setzt, die besser belegte Lösung.
+Muss man bei DataQuery etwas angeben?
+Result Stats: id=2123367559, total: 99319, in: 1165, out: 234, reason: 67, read: 97920, total: 0
+Thinking:
+**Checking the ZCL response**
+Thinking Meta: {"type":"reasoning","id":"rs_08656868c60c325f016b1a9cfe91f087d28cffd3807bbba71e","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"}],"content":[],"encrypted_content":"gAAAAABrGp0F9RDuYq3SSTTmL70vmUXxhzNah7rBxnfLBujBg-TE1r1ESojLwI1byQpQADbbW21CtVPi08zP1og7sz5zf3toOFozoUOf6MZQ-UWmAtrzgFqxQv8Acri5XutyVuMlJ2ulchw0N04cwSDKCTneEC5FO_9zCr9IGDqSOfDPSM0OAWSLcHe_R_1CsF_fIJ2ByO2zbHKhoNbPc0pBEAyYz0xlIzi5pKfQntTM2Hhj7afXHsZf6t2ChfaLJi1PMHTBpFhzRO1ZQCS-S9hCd1R1lf9Wmzp71Vol4jw7G-IT8G9HrCrKqIL07G2LXUT2aTTx6EofkzGw6bNBc1s0jbSVxzWsv-7kx0lPoAnGDnPc_UHJn1kd3udYFNBh2Wul4BrJ1_wLk_xuo_E6MSqulGzsUvTozXaUCNwq6428dxDNv49QL3maB_uqd_Y5QLYINI-l6syjzlxJhNmPdWOvs3vb1LYpjQObXA-60EFriyF7C23R60QK4UndD3bLe5DMruzrX86MsZ2ht1ckfFntdZkEDjRbsN3G_KZ7ir-sML7gbpI5fV_DFcRqZEVdT_VvM2EG76SV55PUKjMf3MYIrVd1dM545X0bUF72SGguAE5GzmB6Ljvy_aXdAjJdNEM4SFhqh56FMBzrqJ8qdui5E-7HnGR-8g_Dt94Qujp7w-3R-mKWA0l0WbQDPK1idCQNoX4c_Idob0P_0U5oVYuQM7M5M8cSffnN0o0RKmCD5qZVXj4Ly3TdD09oM2Eth-RNjMvGJOM3wq9CzS3oLeFMF_4-99wEAsUFEBFfkLPd59-H5G2prkkwvT8xwPi-VJPzk9NiugnVTUEtcI-8F8gBp45GAVsZzIgzs70gSnbmd8bPmINxSguTENBG4vNk1Ut1Dv582-pIzcCZnzLQJKjNpu6f_K6VxPxIXRBAHbKZHxoIl2AgZPQsDEmc14TVhiUypgVp-6q0xjwGzW4y05nglRQmBlHKOkbhrZSHvIHFtboLg4YfyJLWdTzRuCu2gBsq7JOvpRgHygCErTZ2-Hta6p1OKU11Zz2gHYu2u03n7ps2xDrt2wOcXvfRXPfs5Q87KYN2BWTw5cmCdBXFN6GKFhV_itiV-H8Yo8a3SSoXp57Og6A19AfGi3tod1N1Dz5LnSz0hkLYLxL_2nIA2pV7hY6UQwVUggLgi8Ee6Bied3XXfLKHqPcP0pJkdsUt8GuJ7Hc9juifithHjiakF91jXHNXT9j_ZeFOMUcutmMkKA2hbX8F5cpA-4MSoAcc3kWjV80SxXipiaW-_wvyLLfvIgq6E9xRM9VgOFEJclMqqAI2_KYY-er269n3vM_XnBuSMH1W-3Jg51bjtbx9PPBT8XVHadNfPLKsbPqcXUGilfAhOjHw9ImkyvbFpds7HaaOE2uZpwysHjRg7X875iOLyEmcV4-iqaAvtb_Ifeii7SesT_KyQmUPGew0ADaJI-cAlgTUd4ZCDBWBYfArYDgl5Jktdu4SSpntzCnvWcVcaULZaA-du0a2MtQ4unk_aQC_GuqCBWlbW3tJ_CCwqcwQMv06r_TvSs9FjnZaPNKvBxvASl5MA6NaKUAAdTvKyzIKQxQKWpT_M-3w51rA2riF1cai_czJxa-LgDxdMakRoZR9Jv_moxkI9atYdfpqTmulAx2gmWjtaNLMVZ5IKknlAEMoWe6D0yx1kmRz605vVK7Yl7bRLB7dcNKc9fnqG1_tzHKbNFF1IvHtgd6DmT-bVXhGc_uqjpBUcIO2rqa4dUd2_SadjoM2q-WkL-ZAN-SyU0Zury_UGJU4tt-5Ztd0Acp0EpZXN02W99Zqvfe37heYaHw9R1rq53R62Y3SMTJZ2iovPYnTf5d3qWxTS5AUczkeW6budg4zkCAQP3m1qMDL4Tb5XUl6f4MlNMR28PvHOKnFsTl8OyWXqiALZP0yBjND6vGkI78WFzC97vKV_xsORIzecezt_dQem0BzfmaC-i4xaXbZksOnC4DA4FAzgkpiEWZeFXh-vz83_dS_5qrhdSeMTqpqMHbj7tSv7eI2_jf8lW2KvONcOPPbK43jZe_EJqJQokGCTZNwmpsp0MnT_jD80IwOyiK_GgBkNot554aehQyknVN0kBkHu24j8fZp_mqcjbOu53bIt_JNT_NqjrNhiq78zKYflIfrrpN_29WfpspK0uSmQIXlWwvO6v3sCQDL5zJuvx3nsPWBKCZLEdKpVhk-oBMLkTkD4d7_rJ8pmDRQ-P-pqssv3YMW5hqGzvRwRWcXG0xIMoFRc5rkvEsQDQ2gBMAHmKivkhzXdIzv5zZ7VuM9QmZInAgqdfoH2hK2eL13EgaXxvOnK8MDhAnICTNoT2qnOh4IhfK1a6lEf_LbOLdCXsn7q-1b8t0NBUxohdnI9-F2GPtHonYm2kxDpP8o85pXzVjUgU3fDoV98BVTPQUb5_mdTWO7AgKJKbqNvbgc3zX9HH64z9RIwvM9jLx50hLU9QYLp5ywOPveto7FPeuIVtles1-kZu01vTf6k4XbeADLBqu4Tk8pMKz8jAk5nlonsg8fdMlsKRLPAqJPUuGG6Edj2nVBW4Rw8nh70bFJY2lPbwp3vVVYgm5iCttu0gIO1Pc6c1e5kuw04OVXP5Q3EObdkMn06CpnZjkfCFFZGhFzMMfxEHchtiGLAdi5zKI7SCS4f-6Ko75B681WAeRH1DNOPhnUV8VwecUbgsHTY-_yAP8R47659VbZRWPkmSdzbq7KRLe7MBEsTgRy8l3XBW_cp64WEGxP0P3G34dTAYglg6pjg86JP4GVvKPcezypXDYdUMIDOXKD_jTlNx32R3OWCmiodHbi2Yd5ufyPy73vI2zsNRZIzmdTBbfmozeWWLkZf9WRi7voEn_KOffldAAFmkxQKtzRpt0wXYznL62pN7Y0DjWs3mvEwan-KLdG8xovBr7MmVaE9guePt-420mPNSAGDzUOQKBET1CLbQUwezSCVgM7bvOeQW8ra6-BgM6jO-mWFsHGtO2JQnISobccM4DgTzi5MbrXaKq9reEkDTZPvwwXXrRO6TUxEWEUyf7BGTdp4kW71gQBv-EUkFfH9fOnY9nVG0HUEV4MIGZX1imvIWMXSKIZpVAGISRu0zM2V6OyLEbAF2jIGTliuq00-RRwheseg_r9rpo9HYSvcQ6bWbZAmXpk8cv4RNnRo3GzDbwOk6yeLNvHU7xn5TyyUbtSZJCb0naThTu69kWzPqb0nKNdGFu91_bY7-_0z84kUaxCxzLg63Ri8KRu3j-EjGFURpcsZQ9N8w0ZZeOhQA5htCYU8IYqKTpEvQ4DdviSslSNTcmND9RDRnfBcAJhuHODgL1y2iw6dqyCtMp9RAPL3EA2sA2pJKEHpyhfMTI7ZXsikgJ7aFTIA61b89YY7HlhwZyjoAJSfOiccqeYTaqdGOM9Y4HCnTB55duKM14rGwlhX0dLRlSa5GzwpLmFIV0dnIdQmH5NmzTKeGlkB6qBloTfwrh0Uksex7uZxD7tlFBTc3AQJ3y0px1axfJrzaj4jEWBCOcBuS08aDhRpkmNRMAcpL6sxUzzyYMJhEyDcI-LyLO74IIYp0XwxhCIUq0jIe2fTZ3RKv8TPprUiN_8F3SJRm3MdIdbZeIwZL1noKMGBVkPcFQQhQVnKdTiJ9-hX_uF0zz5Z_vLTaJXLzHJSRIOeoUWV2Ral88npkKr1tPeZ6Sv6PG6MAyxZIsiQEqO2pKCszznCiW8p6QM2fm_7Jw1JqX55YdvkEM66iCp7UYDOjEXzTg40zibLAGTy7PVGvXeZuWRjFf50lZK77u01a-3alThlp9jM-XuqGdih5uED0-MoHuaxo2704w3uLwL9D_TWu1-hUB6VQhmR-TD3v223-nYx2fSdI7j0w8wp5f0I8yk1OpSo9fa67zuIqegL73HHNfLKk4Fyq623lxRlCKGFGlRHi6qZASO2H-Hg5VsPUYfJ1Y1iKL4buEDJUpbzyB1_IcgyhL62aAhDDybqDp0wjJFadSdAva4nkeyLspnUgzJJJTSmRPmMHhYmvxBdlHtK6VwElo1OHQcW8pd5x996OU4MDyxCjTZLQL10nbNH4t_lyowO7uFr4dSihmNHNDB7xKU3OZYBujbnejQOtQcYp0DjRj2awN-F-woR5SneGU6Kto5eHcPoIqy_TFiCyigWdJ8N_1oEoLi0RLuHtiGg-A9XEWstfdILRc5YtDYEhmOwaVcnfzYUPK1x-bJB4uzMFpTRTeYmCab0-aUelfPLzBxdKM-RSU-CpWDuIpa4J9itrrphCjP88L_oBmH04vl9sFuTEW1YYrLTs_-N1jatSgONQxICsxD3uG0jxZEfQoantrbaxa1WrREct9Wt4YBZ_wMFZ8WvowQPuJ98htQ8k3lhCFrJRtCndePb7SxoH4COiry4zL_KpU4F9kFPiekY8FgjG6lqGhNffwmo1vfSckRsezL-v9FaE6ZHZ3G2uc8wt2i_htuIT3ftKxoqezJSmFyxAu9YzsbwM_bYoRKNDwkzctw2SDVKNj3tjWZ4KaYnLX2Ocv0zkD7NJZq-mIpSHjAnEGv4Q0fmwrLs9qeYEW5_mlhEz0m72Y0u_uqjl6wIPqlWvvudXeL6ypkEgIyRADpzlihk1GtSx0hVV34J2fcizZZbLPccPFPubPRVLXNhY6Fy0miG0gyNQAmzBpipKwaKscxaYmJBvBiD3zDDY9kPOOn2gPO-yRH5LEFb1CmduyYNh8smyGqgJCEV6DuG6B7yxkE0hsJo0RZZkLSouyp7LlEQazEKrnPE8u1uVQXTJV2kxl-Adz6BvjjWxXVSgG63xnXW-UecnUYjVZwvoz0S14="}
+Nein. **`manuSpecificTuya.dataQuery` erwartet einen leeren Payload `{}`.** Der Tuya-Helper im Repo ruft den Befehl genauso auf. Dein Aufruf an Endpoint 1 war also korrekt:
+
+```json
+{"command":{"cluster":"manuSpecificTuya","command":"dataQuery","payload":{}}}
+```
+
+Mit `dataQuery` kannst du **keinen einzelnen Datenpunkt** wie DP 128 anfordern. Das Thermostat entscheidet, welche Daten es daraufhin meldet. Das `defaultRsp` mit `statusCode: 0` bestätigt nur den Empfang des Befehls; ein zurückgelesener Samstagsplan müsste als eigener eingehender Frame mit **DP 128** erscheinen. In deinem Log fehlt also kein Parameter.
+Das ist nicht die Frage. Was ist ein Endpoint, Was Cluster Gruppiert sehe ich halbwegs, was ist Server 60622. Was ist sendData und wieso kann ich DataQuery einen Payload mitgeben? 
+Result Stats: id=1143001674, total: 99939, in: 418, out: 577, reason: 414, read: 98944, total: 0
+Thinking:
+**Locating 60622 references**
+Thinking:
+**Checking sendData IDs**
+Thinking Meta: {"type":"reasoning","id":"rs_08656868c60c325f016b1a9d98c59887d28c9a24653f269935","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"},{"type":"summary_text","text":"{{reasoning-text-1}}"}],"content":[],"encrypted_content":"gAAAAABrGp2jBRYLZ0cjaGSQ7Tgrpz9MQrnZPN8zyrmnSKoCuUkejKp5yjowjO2c48xoW7qoWzbQ7ManaShy6VwOBVrjRGrnjj9_IP5yOK-0Vrx-lew5mrxnpX8RCP0CZl42vLZTbFBu8r_6-jjc9C8Nbz_iyz_7XtfdvOtV1DwvSoWDZWeWMN6fWZWWPlGFBdpOaAR62Rb0dk33m29hkoFavf2UuDjYaXGjCAEC8J0A_9IK__8axdyBfidhc_b8mwe-AU73JpWL6oxElB7QbaqDMYamE_fcacw27ZFxyH-QWn7PokZAT1Xj8NzAMI6Ld8vlgg5oBMdF3rhcqCelUz7l_OvatMPFDqxvoD4xE1DUzdP7Avzi6ATh43aRroYY7J3GoQ93CyV7tcwSAuJPrZOo2Zg05fPPaBnv9U8TY7Z77-h8YhjcXa7MgOliVtprlIgRxHgd0jQXmHLKg7RBaflgzVJkW6RF1icI3gY0kpBBRxq8UFqhesfMoKotapOezjCiN5f50eOziyN4sfg5YdK0EsshMO4utuuF0QdJVy7gz14I0N-eAByaGv8oUKgopXi8cG0omcqO7WcEDV9AZw8zLqKqnDSNQV5AITzASM25YmkqbIhtPJ8tFuqD7Q9ttuHXOXnfeCQtYgQr3CPuFn459jtqyVt1F5Wa_JLv44G6N3kfiVKYbrq65KAckOnuaaAdXTaADlJWpiMI7zn7bKhRjWNufW-gpzwh-381No9cAjHUUQe2fyH6TJg4xo5vcPVvqpuTDSAIo3kUPGOHppWzQ6Rnycvuw-rkqCMJ-7uqTkDdfuQovBKc2Li9gjpd5FxTNUZcUfzTNikWOM6vjBDPMr6Ak14IxT2feHGDnslcRVHygdAR18S7wNo7f-YaMW9ATGvrX29z-nIui844QhHA9wTgN8_oweZggcpvCDkbskWBOdk7rFxOsEA2aSI9KWwqIh92oJDK1QXVw91MbaCVnKJa7HAdrIlqGD67GAHrlGguS1NUTP6EFrY_mF50q5Qry61jd-q4cF3tGRzzFxLeh4qIK8Hwpdz3j7jM7RNlZNIv7JYPUzY_Qf2zQc8BW5U4BfkkN_ms3ZV8i1i07oDIszyyc5BI-sQvDgnt0jAM2h6QjMfhWAqyy0bR_1SgbLF6-ckrZp4mDybpxBhA4U-YyAXijYf30DysFS08_kwM2O77ne74sFI3liqmYhBebwOjJJ-ffr4ZsG6PXDomrsM1kJC_MuFxizFvPac4i_DSgUScyuiBo5AQjAJeAnwRodR1FP8qo6iND0gGLPp07xjaPJ3TcdurcJGy8m2U85JLry6-VAMCHTy0GZ_ygRmuJGkQ6RnBfD5HmsvFXGUDbFNwqpU6Js6-Qdr5K8x3OQIxtwsr3zPtwJLZmoDGVJARKWYTSqPIG_gGfPlui5IKndHqGHViB1IDr8dcy9VhBm1sD_8o0TlLSJb9QKhVsjHcexubI4UKC2e8sW4pZdVHw_vRKa1wH62X77mwWf4HeN3ckA15J_arJe997PcI2a9HHDdh5a-4Y0kJm2mdr216A6ginlZ2aUpvYCyw5sSPgbuiG_612-FvsjnlqSPma6riehqyqzs2CV7MntaKTeugMmga9ET6N2dJFslwN2wqE2risWHvZE4k0EIiMVTIoDaiDs8kBw-0g73atDrkxGAXynoYeKmI09X02tnQP7N96sJQ5Xz-7n3Cr-n863Co9fAhnI7Ny-kYwSmM7A3-JzQun2gNOFcEX5N7BF3LVv4k6lM8EvuFQLwKGF6tuYGytRFL508NVwK1gRuC0_Pzxt2mKhMLzc2h6ZupR2U6LGB50C5ede8R-GVoEgIysylPGzfEJ1ZUvVAnfHXa5-1MN5AAkw2yBv-a2txnt5soJ7jwkN5jrQdzz0BQIWQDCTjA22AQrUerBioVE5VvJKekaqN0U-Maw_tb-TM8aV7zbV9QRrNb4P5C0nmkcgWw6X1H4xRDcmU0vUfKtXeqC4Wq8bmWydb646DwNO8Mx5dMtDlKgB9OnPYyHpn9F7cB81VVrl0HWjNvp-3BAYXWdzIcWbow-vptLySwbmIZJUHA0nsPjr0SImDv3WI6zh808_RAB0vYi2uMnXslJKtbR-j8fU059Cl9ZsUQV4dG4BExBzYDTVcy2WjvTBkYkuVhXQXnWEjDktRu6FsaMuRZJPQ9OFqiLAzXJpyVGzdXgJm4asoiLuCVjXinvQDFEoSaCUNVUtu-JJLgunhhidpde65gCJCHAdC15Y6xmSG19fGuwPuP3Q29H9alq_ELhtNixSbH5orqD7c2lT13raC4XmFE0N4nHGQDuYr8U3F5ruzhX_OkbEFZc_SCpuew3dwvXamverz1hM6Krn0VczT_wu9zNjRJUXrFX75ACAf9V2il9vcQR5aqoUmj67a69oyLRBZhlLwbNLaGL96RCNEsZra0Ct84RQpht8jiyXUPEwvcw50I-7ns3WHvWSUbveNWPSbyEPNiTIotPpOLBftOf1wkI6kv5MPfID3sOzdZ9WlkHq75ihtw3htaz4RfeglYkhHN_nRSFssgzy_-crkmEeZ6oEUk0-plk-aQqZAJwcEQMni7uCsI1F8ofH6dnDxFImjzS6w1GT75pS7YWMe0IVqHemkpdfZyeA01bofYqcOGqXe_3iiQemIoRbuSOM9pYD3_xNzZkmb8by6OuoZ1DzmLb0B88U9G_32RSvZd0qKU68eFyVX4AZTR5yeQ2RYvqw-pYN9pQAH7TyGWtKZFmcmSg83aAK17zoLdwjauzT5p5xIAQ9n3iS1YvywjfDlITTBrzsWaD-HDAoBiF_NjRc9eb8BppqCfgW5-R1XbTE8DVGh8hEOHKuFdj5vYIzfLJYmxiKH4FuJ7YZj65_ZBU-0ycPlRV32A4sQpjg3oZipoRnBvvCWSJgi8f31nKQI4egccZRRZQF3e9N3xz-nhm1KeA8-OZLGfFlGQ4nOoGOmQs2HlXyrLfh79A01ipF5cHysPa-je_kMHJ8egpETKkZXrY_Qbeztji0_zbBiJF7-0sYr8Qa_rij5ONr3ubwGg-0CJBB-iobbvhGanIT7gStxOYAtLkij_TXZGEST3thRJntYfuyEP67eaRDJ3GRWItT0Zz1rShVXlPB43Tkwr6VFRwgwuBYj-GEWTftPSKAY3BTGE1tb4gtvVpexvmd0bLqEpSf6K90tzwtUJoxBF452P8PIH9HHLwXmysTbVF5XcCaxaoYRaC77BS51cP_FyAXL6WYtPf2HoJRuhXuBLXc5Xl_z7qKpXxPB91Km5IMGPQf3Mwg2FiZMrKM9jvxnhtm9EaM4LNWWwf8V2uPcjxC9KYWBxCWVcXIQ9cUBBZ5UygfAfmMD65TB1T-1vt4poStjGoXNBpkdGeXDr1wX0mBtEcK8NzCaJr4F4NZf1ZPPAcaknHbPmVPg5IcmOt4cSLt4WmHyeXYrxAc3uIU0407NSypVnFJS4rofLZN2gaGRn2lRsH6N4rg9-zEgdU2G3CK8Nm5LnCkz1b_R0j0iOA7AKKKJI1ezNYrQjMZKlbiJhNsQZoj633eUq-v0cK18JgkH3T6xAbvPZP-Ef5TMFYG7gv62YpskTNpWUBtBS6jbUhIsQ0CTa1K2wUb2gGrSo_H3mcOBqcQXT0fbgrI1PGGdzhoK2aTufsMoE-Gq_uLGdf-Aefm170QdqpGvgsT8nTOoaPzWuy3GFa5-QGQPgjYDKjiqUYCx2nuvr79XdC-JF2X2-1OV9zVvwcg4XHmPTg0VGEsr3VjykouguxfPmh6v4lX5Xx5XFJRBWKsFHf2QjyuKeEaVvy6RSA5YV92-EN4jAQDQnuhiuD04jVd6LXlVLOY4NVXZCY6-fX4VVIKcWC5BTI9UsJs2zWq21Q-4ecAKPlkhw-1roDd_TTCRrjK6aGnQo-666EbeJ_ksgIPl8FHXyXb7ZLFrxneTdMLyQKEe3cCc3TMoCZsSyCcNZsPg8BABFfFCAhxupWzq2iNjbwE7h9G26xnU2Su4jSs7coouJ1pvafBbl2wQMuz8_mTUEZrcARN8MEI6wacxNIxlrRSknfw07DPEsgK6PJER1HYG7dXksnRjT09Jq3_E3x4ZpAFAu2hdIf4JYEZVGO7kk-EFck3gyGrzdc91l9V2DoRKjQGCb6nNOL0zCtPqslmqkDGwT82LkUAbrq0Cb_h9PbWIKD9nx1WnlxqaGKjZCs3-FkdMneBBLJI_YSpzi0yGrxYFwQXakezaLbqYTrnF1ZtIGLtgXeaT7bhJz238OpLD6_P7MD_pPTpma_U7zBZ8dGzwcbCLo-lrY0MnrWpO0weFc9lf6HbFzW4T553rQaxQmly3-YSSIG24B1xcUdRJLmA2AEe447LtdBvhWt95rI199Rl2Q-oQ8tNhz0bfIcqE2J803zpCj2rU5L4PEnNZ2hLh1NGPemyYvUoj0k3MWbHc9IPJkwHPCRIpTzp7DqaHl1RAjpbDJGtzyY29_wCzIl8b4A0alwhDljU-FOGfwjGsoPBGAeqlQINCY0EUxt5Tt7do5r5z9WYEY76cAD3HnEvPs5ChiLB2p1EXs3moYrImSaC8CKGhI-ESVEHDjNid4942Ra93PFq1gGvvsS0oWqOjQbLnPmGfMM6OMLDnDU71vKJTSHQdcfQR7GHty2sDUHbimDQvB-9BJ7o_tDALuizLdSVlv562aKjYCTCxb9CdbeaLJDkDIyT-bm1gFEOglVCBJk6RlysYVNTQuFzPophvscz_PYYbHJReHkjR6_dOUmuBacowLthJ_h1DqvnxiNbB4UsiFXVbPPHJ4VipU91M-f6zLW7A3a3wEYsEMmTTGvSQtuRYjNTn0sEDmNA588H3bI32xfXs5VpCk5CVCHN9BHlH0OMSTBkbkqwgnnzjAajYBJ60UYbyExjWl3JTLVB8JmJ4zJs3Kohm1Y1n8-aclq4-B1mJ9bqjVeL9NuHpV-8HxS2hFjewaAQnSW5ECFtTAEzuYUheLi9ooNeI8zsB4VSsrL00XmaIf1QMw0aY1hZS1LG_eFj_sWedQIZi8Fpnd7syBtZLZOiK3kgDF2XwIVCtViV4GydqXbz5qeJbn5_AfkrFg9dnVvl4EFISwc8MAlDzT5LnESZF_Bh-7-5XWwWcur7SHuag2Gmg4_nk4z9C4uMlNtT87DBZm5EQLgVCBue9UUlkW_0itETCK2HJH8_YmDT_s3BCrEA85weFNbHbw4LgwXZ0lortynAg1md-kWIwiQLYAp0uV4j406G7D5NncFZExPug5uQX7VZ87-epjHLkbG9Hs8NFtSNC5PEed-d4yAZMID9JB8XNuZaHx8vjpUSBctlk1bfeRlhMEQvFKA9UwjnxKRYNupsIoKZv9G80Hx-QN7c5Tjj4HQQo-VX5qNOLNtiadwqwLgGHL23pFZ0M8ZUEpZi5onLywr-O2ECfQAsJYs7KfzjJyRb6mwcAlqOqslWlV-fqVKM4N_MUDye5ls79HRz8HQ1CpANjEV-23f2XK_B0IuhyHal4WGdCXAD6JPQfJyyg6FZ3Y_Hfnce0MVl3KqdaWH_0SBhXjTUng6MszjRYEcr58RQzrm5OzJIa5-k6mNm126W2FLy1lMK24o1wD3chedgw8vPkiBEqNRB6kayarwHb3IyDGz8C-bJGzaWaoCmsnF1x5TcINClYLaOFQpYD4b3rlcEqj-QoTr8-Y_0EKcjXK-N9HMXCavdnuh9N2KycGuuI3xid5tNqWa9ajSGShvxF58Tv13flWuAThonp0HfoSnNtZzc5uSjVVhTsvBtx68Vj3vYTATq64pnj5eUJsp9XHVlGZCqJM5C69ma8FdlZ1q0u8Pksficv7Y4g9hW0PQmw5A2mqHvM3wqrK-6XJpzPj1AlaAPrZ-RVhJfUuIjP2syRZF7b19GDGKNhx30Vf48e7ktf3EgIEoaQCI76kGP3gTvjrVw8fVYeAtxz-MpSnSzFrPMb8MkuF1NfB1KfmXR1W8OG4rxpBsuaNdMoyg0-R_tLVsew3R1q-VcyfCKQlcopbsZBF3REEOZcUDCwa9VJoptWqniXWDm7YI7WJQoBnZDePrp_RUeVpe4J4IN-JLbb67mm-unV_ZczYBQ2kLWK2XOJE3h4TbF-3MiAfhCBNmbe964CbVf3bLmEZuWipdintB62fzxm7tMv9H9jgWgqUWqX8ISH8JQsC1iM8wzW7HZgzWQJm2uAmXjX2ADnspt5zWU3jpGdWjUgH5MNAlaI9CCMh-w5NK_qfH0s11nM8o5u8bhTu-slfD1214DL3iZ2NK_zdhxOgLhddpTtNAZcCqD67SopyemDYPoivgauSksRwIfG1UIaiSVpPCfNXMasDdgbrzXdkVcTYQjgpGDWMxiPbOrLKQi-tpjkmUn_ciIVr2WcHt8R1LrhT51lzvOqYKq1-xJ-v9en0o4W_XNbda3N0AxmnvxRuyqSL3FFjqbJvMMzTgyYYw9MNqBgNPpOehOo6ORMXLPgUGItqzObJ8_GuL3K2HwwUfODUUkvUF23QtI7AuMf_4oT5yPeNUMKZaJcNS89GPe0LxCVCRAmHqcLNdK3U9cP1iDJinB3Zr6UN380-8Fi9NjoE_kJYL4FtFRd9sDsHmdgiX2lL1q4rMSSC3jYbKhcXPwmCaa6g_MRJwxFiIbyShzdDXvQdOcIKK_Ph7xdDg2Yk6GWP8gTyCQhEZranaVdS_SFXIyYUVjaN9klM7iNSThvo7iDsNBmedrVC0_0dLTW2iDMwgIH-t6z8DAv5OyWG11nP2G6eoYwltIcbxV_NoJhTmt-S5TsErv95oMeGP7YOrOI38iLzDe3VjWbXeto53A2lcgVi2YCVFx6zGYcHWJkPb9C0JRttVdvc3VsSJnTUdcmvTVWuUIZguetr5kdPbznI5myAr7YQzEbyC34XLtCmT9Lw5jGThzmx9YY9Ggqvmk0W6c_reZLjl4S-NTOp3SDA58tUTYX92l926mZ5Bz4cSYczF_VEXg07FOdZEEhNsjvwFiWPEx4Q9KSml6EkEOOCPq985__v0wDVuPk3miu9NKpDzTrtokEMjSkn6844Gurc17d_tzqrHcyddEbuc0vHqlYCRp5OBBr600zzkmX-bi2f8CA2A_dNXK5CUwH-zlu9UKXiLyHzmMhVdnZc0ZF4JCw1-Yezf8ffKiPLhIFw9QXM7nrUYYTD4uyIX2p87qtOm8hDIJEwGW-605qEbcWZTgjYaC9IMox9R9gwmA_Q0p5bGgtQnGgorDxp7iQjCywwc9ViIqPh3vg1_g8MbJYM-r6_QCCju7YpBQcTbXaO6I4DxfD7sB9QTuO_DkKKv5HCSEpEpXE9nUj4kqS1WF2LvZ3oDvXjXUPSUQmVmVLu7HCYUXmhk5-vyxcl7Bg-Wy91HI4DoBwIBQ--y5ekwB0op7sRJvks6o3YcJ-gu7HkFEeE2cm9NcqbeR7E2_kdNtz2AEvB1J7bYzY_ajcYOgrT4Wx0cKaCPhRY9XXlojDlSU97J0HANvgM5mO5i03Eyp6eGrVmggIU9WiXEeBUMPdimA6vR8Vuv5l-0gk_MXVEZ2yOnAfpg-04aK3c0Vmg7ldFF_vQxJ6DEZhk9uO8e9DRDPgeHgRRFOUTNB55-2hHC3QecCp4BbifYHFiVqMMMKm-szceccoiw1oKSUn6dUMkuiDbJWXal-kI3pdPsA4KtxYP3HlCOgY8ACkl--iPuZ9u_OiGUL9GC1gc0fCDGr91jQmzaJDFytMB_lr-36t1fVh8zf4zx7S8fV3SQGbDuCCqlN3X0b-4ItqLPkgxxYt5SQ1NJ1V37Z5AohyGND7FyGPhPcrWA0h-5XBeB869K7vE8c5voBOVsfhrul0axWN-PScgKYb4nw0lzAGWyBiW-S0CtHu9WexM95yNQwzzwGCsPbd5zHxBWHdfy-J7pN9oTeYGjizsIXQXVBWhBIeX1KQSq49NIGa_FjKx36Ir6-BRrvPthUAMpe0sDMrL0yHQcelrCjsRz7CnHb0GM3DUb5w6GmZC6Moe59yc5Pr1DafSTjsMZMfLp4anVaMO9Ys0VngKucnRpA6n1CZJgAbNdgaePWqwf2AMKFdzJU3svPcUx_gCR-j_Vo1MypwDZ533Wrszjh3WKjxZyx55R3rrxWVvnRg9ORUtTGbf47ROaXy0_VWVoIywuzOOU1f-vc9TIcTOQdhlhLFI6uQxzYuaxNbzqmnZcAKWpIGtjHa_W6U1AIRsFHUw68QKrReZ0huvW8eOABhlr_wWVyLLkkdtitrE2aF_xbqoOrW1XdAUtjW3NjuSPI0O7LzcqHpWrl_rNp34eOtCgzhdbg2FVuXh3plpAzauRaCD_KCpWaIWWgoss48Iu_VCWSF55i4memmyUcyPSnUDitOwsUo_b0jA698wHLcHp21iYLgZ7cj016X02yUo4aKEDVM3x09BRb4="}
+Tool:
+```yaml
+id: call_15ff11aed33747d5a59a1a05be9ee7cd
+tool: search
+arguments:
+  items:
+  - directory:
+    - /home/user/xyan/XY.Archiv/hrviewer/project/done/zigbee2mqtt/zigbee-herdsman-converters/src
+    pattern: "60622|0x[Ee][Cc][Cc][Ee]|tuyaSendCommand: \"sendData\"|\"sendData\"\\s*[,)]"
+    file_include_mask:
+    - '*.ts'
+    file_exclude_mask:
+    - '*.min.*'
+    - '*.generated.*'
+    dir_exclude_mask:
+    - node_modules
+    - dist
+    - build
+    - coverage
+    - .git
+    limit: 25
+  reason: Die Zahl 60622 als mögliche Cluster-ID sowie konkrete Beispiele für den alternativen Tuya-Befehl sendData im Checkout abgleichen.
+```
+/call call_15ff11aed33747d5a59a1a05be9ee7cd
+ToolResult:
+```yaml
+id: call_15ff11aed33747d5a59a1a05be9ee7cd
+result:
+  results:
+  - directory:
+    - /home/user/xyan/XY.Archiv/hrviewer/project/done/zigbee2mqtt/zigbee-herdsman-converters/src
+    matches:
+    - path: devices/ekaza.ts
+      matches:
+      - "tuyaSendCommand: \"sendData\","
+    - path: devices/moes.ts
+      notice: 1 additional matches hidden
+      matches:
+      - "await tuya.sendDataPointBool(entity, 107, value === \"DOWN\", \"sendData\", nextZc301Seq());"
+      - "await tuya.sendDataPointBool(entity, 155, value === \"ON\", \"sendData\", nextZc301Seq());"
+    - path: devices/qa.ts
+      matches:
+      - "tuyaSendCommand: \"sendData\","
+    - path: devices/tuya.ts
+      notice: 2 additional matches hidden
+      matches:
+      - "await tuya.sendDataPointRaw(entity, legacy.dataPoints.hochTemperatureThreshold, payload, \"sendData\");"
+      - "await tuya.sendDataPointRaw(entity, legacy.dataPoints.hochVoltageThreshold, payload, \"sendData\");"
+      - "await tuya.sendDataPointRaw(entity, legacy.dataPoints.hochLeakageParameters, payload, \"sendData\");"
+      - "await tuya.sendDataPointRaw(entity, legacy.dataPoints.hochCurrentThreshold, payload, \"sendData\");"
+      - "tuyaSendCommand: \"sendData\","
+    - path: lib/kelvinToXy.ts
+      notice: 1 additional matches hidden
+      matches:
+      - "6430: {x: 0.314630666062295, y: 0.324700368762729},"
+    - path: lib/legacy.ts
+      notice: 2 additional matches hidden
+      matches:
+      - "await sendDataPointValue(entity, dataPoints.fantemReportingTime, value, \"sendData\");"
+      - "await sendDataPointValue(entity, dataPoints.fantemTempCalibration, value, \"sendData\");"
+      - "await sendDataPointValue(entity, dataPoints.fantemHumidityCalibration, value, \"sendData\");"
+      - "await sendDataPointValue(entity, dataPoints.fantemLuxCalibration, value, \"sendData\");"
+      - "await sendDataPointBool(entity, dataPoints.fantemMotionEnable, value, \"sendData\");"
+      - "await sendDataPointBool(entity, dataPoints.fantemLedEnable, value === false, \"sendData\");"
+      - "await sendDataPointBool(entity, dataPoints.fantemReportingEnable, value, \"sendData\");"
+      - "\"sendData\","
+      - "await sendDataPointEnum(entity, dataPoints.fantemControlMode, {ext_switch: 0, remote: 1, both: 2}[value], \"sendData\");"
+      - "await sendDataPointEnum(entity, dataPoints.hochRelayStatus, lookup[value], \"sendData\");"
+    - path: lib/tuya.ts
+      matches:
+      - "await sendDataPointEnum(meta.device.endpoints[0], 0x65, 0, \"sendData\", 1);"
+    warnings:
+    - "Limit of 25 matches reached (total 31); narrow pattern, directory or the file/dir masks, or raise limit (max 50)."
+```
+Result Stats: id=1414826851, total: 101757, in: 1405, out: 1152, reason: 556, read: 99200, total: 0
+Thinking:
+**Checking 60622 context**
+Thinking:
+**Clarifying server cluster context**
+Thinking:
+**Preparing sendData example**
+Thinking Meta: {"type":"reasoning","id":"rs_08656868c60c325f016b1a9db6c5e887d29599d888d33d0528","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"},{"type":"summary_text","text":"{{reasoning-text-1}}"},{"type":"summary_text","text":"{{reasoning-text-2}}"}],"content":[],"encrypted_content":"gAAAAABrGp3DqFeeHap9FXEW4HjFWfwguhzlCDWzmsJZUte8xO44HcjuuRcj1qOaMeffLXeVoKan9YqO_XEnBdsEMiTBe4dJQGaIj9FPVKi4w35oHrWeoFtYPOby8vbzwL5lfqTwyHVm9rTkNb6x9rAz5NUkHmT5MtRRE3NZ4N94aF4HRJYb6hi7EcLZrmgrg6mc_9CjJ-AYmlzjXeoBjRxBwZnQW8e0UqANn4JW26_-MohqgscjF_TKxTxWrQGJ2Ayfa61rlaRVWPtFlkPKXAwQlndkI39MBYdOLxPnWquFlZGCfJ-z9d1abON4mUHUHCM7T2zZxv64sZMJjRw-7taAX7PMSs9nb8JAHqgNUBPrygvZDPcy1uN97PHOmh9TVVDOLDiXCDb0wn0mzL1lhUv2iG1MtSey1OdJv9x4HrZNuFsOpHJZPGhzASek0Yt4CvSqrAsygiu2zknsuK39nWXGvOMUsnJBoVHE8uPK0T7MgCfYwVpRbhX9lwyzt9M_TamHoZ7zOiGb_iR9bLPFCtbvouwOdZGTH40pF9ovlGJ_6JhhBCzIbAbPQ49oX7l6dqTPjjfU4KSjrKsmjXgpP4Ph_6m33ii-cfLbtTlH-hMvUISRV-A_Ph8vZ0Vu9HmpSe_Tksx1cuE3PqiwVLTM2AT_JcIh-Ms_844j-YRzwo2-Y0L8pnJo6RYJWoT5F5BssYyhBUzMe3lUag7nMX06IkLhn9K11M7-uC4wqiG04HZ4u6ZWtrm0Lzn1O9EHVL26lVgqhyf7iHw8c5i3fVh7xfB4idsfOurQTHHTE_ZNljL1d-5SB3suAa5KqL_Q2cT8oytRELQzq5LDT5OdHy9LddrZ_IMv65r0-773COgRx4XpfPAgeBRYxHThGrrjjGK6-sXScT6TFf9dSOHMN6dg4tt6CF9Wo0-4ML7Qb-4TuUnfyCj1zsDvstxRuIqf_0tRf2CjBmZEJ9cqi74mK7CSb05-NMoQPYqOzVTpmEVx0p2AHOtFVlNkfcDyB-L7tKnK5CIle9_Vjg_lwuJbyeSU-XRJuSKHVrxHbFQHglKMCXpbPDRX3LtqjE6FkQhEGb6ryIdHTTQPxepku7C9tCNqPAIQTMHJP92niDpO3GjpTEVtPGJZs-DIz0IvzrchnV8e1xCCx0TQk1jiuJEs6Y4pgo9KyVk92EuA6vtcm2Fqlr1_N1nqhq9Z2-VmCw734LuhR0-cZFRz76oJg_2EH15k8KnLq5Xj0THCu1D190Qwi92OQ3Y36PI0JoMTN93LJ9CEhffvjBqDGAepN5kNfuSiMYoI7U6c9s0L61dZ68XldDOQkDl2byS5VuhyYa6tWSBX4hRdlo8d8xmEOqu7XPBTVA_0rMF9dJtzaD86-LGq18jlxhaNJMt1_Y1ttCpEFLXlUukiHenviFBGVuWdseVV4zkq4AWE_j-Fy8vW4Q5MEKtx_fc8g4UagkDP2gZiD8Ecm3lsGDmd9-aroin-3Ec4Bc37dnGADXQ6NDvSB3sOQMHIL6PD6k_Bdj0npr9-fXqY1mvxoqvWk2eee7IkBp1ABZ-HFdG02ibMVr3CwJzUVvPGn4PjRfi6H8OhEJdrAVzldUI_JB-7TRWbBa3ktCliFW7t0z7Mh8fZMVw8u6AZ8wRBy6ig_pjk6mPqzNHpAf-ADeCWB5ywmpSxxOmL-GRhv9Gi3WflQmfFRReznrKtutYggDVI8IeStIlTsXmjGB0p90mMdDyE6U4hQgDfoRYh2wyAMLyrdoG8cE2LG2-HxnlRwC-5B8T561trE6adc_O6cHxRYxjNPQAScvbGqsU4ZTUe6BR10gttRYtOqe1DlgylNUHlxdivD0TavawNFo3jo26HzzYgax2Kqm7qGCatcHC3sI-0eGhtskm7EI9qevQQlCz69poLY-GnMJ00FsexrvL3ECbWU1qutjtWkWNgQt4rvdcDvUyWCTZX_b7qUZmD_EocGvCfJ0Dk3NxdW6c0mzQ3lrxOgxqQrRlgsuaULiQX_yV67_l8cthI-1X5_LAc0RHIrZK0wLSV0HoXbCg96MQL2kBT_jtwpfQonDL3YNRB7yUvz_41PHioFgv0xdaIahLL2gH-Zcx-EVej6WtkCLrAnX9RubrTuedF2piMqOdgd2xa9vUv7ZSdEy81R28497vEHsif8pVirRqr6c6d3v6QrLido_uW6voKBVRVFHHMLXHcEOCEZcis3646AL7BC_OnUZttrHoPMyghFt_bbZPuTGy3py8cnoUxsSFUZyTd_y06eMf2yUxblx5-L2cZYOcOZO3CjESV_j706YeJsM7uNBZF54UWy7idpiXc74PX_6Ub4NmBxpQlcV8z6ahUh8tYk2gdAXa4BFRRC-9HWL1g-_T_pMIw2QOekCwe-Dt8lsxADFk6oRPQkhio-xf5h7nn_-9GxkvW2AOIukwya6lhemReytnMR7b5LNn9kSEHoM3FBEnNtGOHy-2vyFQ2aLWTAjX2Xp_cvxUqpDl6DlyZuafRIC6Y7CBPh02PKnZs6v87aj0-WixvdX_0e2tqZiyxZrvnWCp4nxI7tPtIYcPpiStsA6IKpB6xocBQT5i0-a6Pzce-UINZPtXh7xCvQt2zH9DkzopyDo4J2x9dXJ561yuV4a3UlhC1FhT2GpHoJZ-UI-bQcAiZNGNaULu2y92CDHImeu9gWHjraiSijUfIQJyuUFHj0r6tiUMrZWPOKR89xrJp4VPkl-wMcpDLeXExti2enrZeS6xhA7azr071SvRDmWBeCHG9rBbks4uURP9PaO_4LLhOB8V-az_2rpgVq7fcNk2c_EzHT63x7KBGkBZbQHFI_ESls5p012aER5_lZAXQYJBU4C5DYs_a2t415uxPHJrGuXYXgY7tBnuwBIXQMKcNaW-RUqkjrX2awAtzudnXNTISMl5FUWenidO5wWTMIhZ9WjxUzPYbDYDpzWVAkz04l_OjnNQw_t37nFblh22sBHFqqmRb-PPlC8ChTf18VRDLh3R7Tm5AFKU-LxK0-x4l0lncjpQ8uMTD1xgMafDPDhpegtb09uPUYfyX2GGspF7P3rih_K_2-8ysL00QAYnrx_hokP_VwhROaKznucTKFP8mhJ4fGIokxRG1a_9EhCXP32fySWuRT2XzhmY_RND1FGYiA0v2VSfcwnXdQ6cf1Mth3Koyll1nOgbppEMYkMnFyt6DJQha8e2iJTg6GO5qrKids747D42oC0CKr5Fi3V9vAaltm9oXobAAdiIur_nE3mozbS4JiYZ9YjaJ0Su2C8E8hlTNy3QB67xTPTVYqSK7KWtyFVoA92YikLA_5O98KjNn2N6uMoi2py_v3-REbxqecDdSOY9uj1MOeMJv6xS7aNnzesjzNTcwlnNLL9sbRS0hNJAEwaA5KBXMufiTyr03yeF4vaECkKdQVjNzNnQ5EAJVdxNxD2mGsTlF64sjFl-ET46GDAsHn2FDsgLHUAlVYAwJ4cLQhHmxmPvvoeVy9WW57wQjzBDpc5MkhsF4Y4IQh5tY4YuZFgS5lPAX5FnNXUBqGDdoSlQS-Om0-QuwthPLuleTpjllzEQdV1GSNROqhXAlCwIlnWunq7dOlecJ-xmyxb2AokMFQy46iSlEzakv3rY0Dw-Sp37VZ7P9NR1IWJuVNb88eGCZ03GCUrrchKcFgtuSSrv_g7_5p0XiN5kfY1aGRFn0eNvke_iuLSdlar7l1C_KJvEqLZ9bOnQ8xoWM3ayedWNQwx3c-ZUjrtGdJrZqSrLnTkS1j42FMc1SGfLSKiLPUCzIDGfpPaf0M-SspZ3AyMNwhq2hcxrQZd5U-NqItnE9yznP5jSdQEIiF7tYjVMFZWduBFcuq9Bb7muhrioi5JQCS0C3BVNXnghDY4qMM_k8-SY_olXKDS5xRew8OJ7UXFMXouGBR6REghbYN8eyZ4y9JPX2lJP9H01-ljGXEUT38k9apNJ8TB1eVFry6aLGPRtKagZsuVT0Qnr3b0v56ZpnVteHXW3fV590I7IPzSqrCGpMXtR2MQaIcpEvGtRx5p-eXrpziH3CRC3DdUY8X-EL0lv2qqZVfCqndn7hOEaO1TpqhrZ6goZTiWlc8jr0DVmMsYTm1nk6NIUGFW38Y5nip4MCx_MnDr87hGdhbjfLi9Ax607sCnlrD5HLwZgGQoV0jpwDVoUT22lJ-x71XA4SA2Dtjaa7YdoByTl1Uqq9zGDhXzfc7cebBm7XLKvQNmbGG7974q6YKjY_DdII0MKnEBn_BNvJuBMMcelaNIiQ0errHxdpawG66NxIxzT6_GzJDmhNN0iYUYsS5Ex2FbV5jpzxBX87ivMTjRHBtDMDmPy_RAmp5K7AH6itlbVlp43RQJEJWP-iyC9vwbASc3SWPBP-ivbyIvk1MR4rxbQylMJ7btrjk1ptJ1ehAJMHLaKhESfcop-kacbmp83WaZ7pmjQ9h9s1vJ0cZQDwmDtzZ6-jP_UjhJgjlSSQRRzkUu961N75lvgttWvOlQiWBIdWcv-8VjQJgYjFeTWa7xxL8q0nFx4SsDBAkfy5FKOeWTKps53rzuYu35pZbZn4Old_CMXnUjw4TMp4AS9ybDAUah3w6HE-C1Tj8qEqhyNCg2veyHQxdurUFu9cYRCA9HfJFqInhxyDN2KUK7JXWaf2vTudMjhkUVIRmxeJ8MJVpkPZU_l8nZz7NsyScQM0lG7mQu4RLHiCSZCk_Tq5x4du_zsPYZhW8ftYlNsEYYRofOPuYUhBy_uExlKx4qu0sQg4zu_XBY6dn0OUVLo_-IuQMQFd5BaHebC_Of_fodwJbxeELjhpOTOoKzlUUBXzYY75xGq7q-zqIIMkWvBejts3vmB5u820AB3Lo9rz7FAhC6yeco7xn3JBakP3ZTi6rvvBShMXxqLRor26TDc_b-58j10qa7tarAbMvXS1u1kenFnLQ4plE4M38tzCmATGvBXUMTkJEwUIuQpC_oR6BGE6t7CF5OJ1Lxh98RpLHmBAxln8kiHhhoXZrLTN8K8uvK9vdeTglKm3F2T4fWtUaPwInAyBahdmM-LGpifE_NA2wXB-dVHN-NBC7CYGNvlrVg--7Srl75Rzj_w8fO6WYgeX0rXqjZk1Zv13bulIUqpzW-SYzRFNL-pPTJM7tQopUpxzpm9hl6dSFDj4QPygevgaMH_385QWmJQ97dhUUUlISPXKohkv7g47yZ3KH1J2lx7USNIQJbQZj38KlLeYkoG8ukerF1-wTimMlkjGlMFjfJ7sSu3-nJ-2o0qjrrvl-cyIFIZrXwcTK9Y73fJCp70RLAKTs4FzLXJpYWpdaI_7ue1D-mRkEetRBvke2M8sY67CwIAhkM-lqfzRtdgx8xiTvehvZL44-1vr7h70hJrOx2DliaZdZOl8xL4bZ-ksprp8FSc0XGdpWdlOIICTTG0_p2xVwfYn2DvD1-2SmweWCiv7ne5N5ZT8KdV50MlZsq48NjH8fsANYWgW_0aBS7xq7evn_t-f8gwABvW3vZ-5pJTdGK_3tMCW8kT3B6_7IZuhkiMfwho0oMyi1F0Hd3fL2v4st0gEQ_EQcCM9zTVHK_YehrgWu_-yCVwVF30L3StONjNZvaGkxXPUabDgc_uP5Q7yfQQ4TksoDY0Qd7hxDlPwwILWtgUF_A_m3QsIcWdn3gEZXwVxxmJ3ccTZHnD6ve3tZnCGEsLM5p1Pb5QPS1bt9oFf8VUpAjT4gHU5SdcxCAl73iGqUQJpUlBTHnTr42ClRc1L_LfX31yZ2P8RVnChnKsS7pJfSUpQcF6m6H4SkBxikEiQwGpvaLhQFB59T1dzPHqzrDomoJvcHYRZPfUjNbOJKdVJWpdWvrKxmBAxpPda3YWk1fM5nJm5tVLLo7bvycRSQWzodDkPy9f7FNmfIgfl7f8C1VfPITq_XND6ugwUNiLF7nbyJ4Gg-VtW9sFzt6nglj0Ip3lABQxHI7KLTDJ3Ost8MWbVgzxG9grsNvIn-B9KEZvk1cnt_84mrp2ge8-zZJt1ou3odkFoWHE0RWw8f_9gDLBcMjhoi1hAaRbgL78mX-rgWHVLsYNtre3blC-Ma2Di4SXDoCd1DcIfmQY61Flu6k0XpdQOK4rwuIQQ_z5HK69wNIE3wXja5BimDatGiQS8RMMv6PxyB9lu-BQbrI1qo94WLkRapIHnR4wdL2OjD4RMtFFBJ69jD2Vd9_cJ4f8Z0xfHVBsv9cesL9vYvbkd0U25zsllg8dn_vJfIxqISnHmxRN3im8eZ_5iXtgJm8KDgWy5vKXYwqXA7tAQ_C1DjQp8NNZn2tlfn7yxKSrJDUMVH7IIBFYhEi_iSZQ6jYuFHc3Y0E3Ave-Yog7GSLaBI3RGroQVzxXGClja42FznwM6F-eP7ig6X8-fgTpiNVHmJNqxm1puAynAwfNFRIJ9txXzFFjWEFnxtQ7Rzxuv_jNfTFznBWHgxuQY4yRxqFgd1tp3Vh57KReL4QL_q0zD_iC5av6suO2VM8dOm5jS6cY2D3tlldhM3Qd19Q27TsN5dwHXqqK5M_VvXP4Gb90QTRIiv3d2LCNUKafQsJdp9CalB3owykJXkY8HUpNtpfAC9mDS4VyGOHDWYDfgRpEgR7tv8VW37k5kkAUbl6xdkXuLPcFTjv3N4dNmnnnWLcHonk2kV7GnJniNWzeB7nKUh1Yp66yMMpC5j43LJkr4PUXnYp8OYJm9UE1nfZP9Y6l-yhw28cEjAn_pc2WOaeTGVOKoCMp4gyzOY-3xKiVtknwOn6S7AL7YLk_Be94OMiHqIuCwJhYyJPlLm-UdNW3r_yocsDvMQL3wKu7SnCrrNsKPc4YXfjN4lQNZNIHA6nwY9TVsHqHHz2tC0UPDGoIRWHmuKmNk7FVacypRO5Jy10X4TfOTtw7YzViOKvpw1Zjd7rc0DDrNzrmx8Ei9Wwyf5_k-dwDvIA1JbN_Z6ul2IZbrIxByMOFYrNjxXY5Ms-rb8TxM4-Ra47Im_PPYcpD8w8HONUCPbKZujzLuMMnZIYKWgWyFnu2duumQ4s2Nfr9ZSjhWpT3AQ1Q7H4a6PjQ9RrZIwnemwIvw0k6ByvfNP5BOY7u4wDG2zit3jW46gpOjJrSZdNkUpirYHnjfoL12eLOcmttIPRlw4rQuFIeXEnUS6HD2npQVoSFlOuYF9pCMoGtGQa-EwSbvNzi2V9MG_fwfDTynVwptH5qS8hEKxzxud_0GEsH-PPkGZWyvSrsQePoKDSXe7iLOLRPHeO50GBDjL3iZ-blPssIlI0_vseObiHwqDc6J5owpkGam9Hu9kICFy1v3DFowh1MJbpVMMIp5hLUcnCIHZsV6oLUSRbJ2upzh4qZn0jN4AZgkuSlfCxXFnvOQ4olBuYiDfK4mxBDNxkltsm3W3POcUmrXASggU4h5K-1JZbg7FP0XXps-K57pYed8eie2GTcotzTiGCIO1mSFjQXoxCD6T_Yo8q4x9H7Zwh8embJ3xi6cWlW9d0yvdR2NA2MNcMijXxi6-lzlpDVnR7NM_oi3UIiPMkSqtHjrCxf-rxWXF34TCJ1jFim7Tu7NQBGx6Y4jGsSYWhJq8JhUnrl6qpqSF17r3XJpdry52Sj_y0weGX_MLeWhLkM6KnYxuOxyM3_gxLwmhi3zaIA1Sm4vtyqvt0ALi-T97CLBfjp5FeP_2gRf-WWLfdlriFyi2jlROSclHfzuQHVe7LVGginbaqZGRTYkQu4NDOp2Bri-m2Bhp4syJ7E3lESGGrW2p1Tdaz81AeENVo98sDNArTmTMp9lknB0nf-aSalSIYnmZJeja8s2o9tdu5ggsCOB3cs4sswKVeMtn_r7PZ6PNWfvLoi5sqpGTZ-iFBi8Zh876ONoSx7zZiKHSjHtP3UloLbgf-T-LdUqLzTqCL3zvKpDqkUqkUuDeLckWZo9EdoCS_SQK5rko1a6z9a6gOOFlmIOGIhyMUpvB7OCdk8Tcf3YfnAtxLWpkr1X7ejNw2DbBNDY-k6yVyw9CgUoeU4qwkInmBxgAWeq4WSSRJoFnGiZVP3TBR8qpb1JcILR_OSGS_6ltqkZCeH907QaE-9sD53gTd12erC_CPLurnZPCd1qou_ngdgEP1WyoxaqTAQTNIf6hvd0DVtoH7LGYH4Abh24LRwIgKoXt7rcSVSBHygNgJrc3NpTDA8y6r3kPO4HGeZ5Gr3GjprWfvkO05pWUB0-2FOrGEoFkDz3iJZ4s8kKPL2Vik8kcW8Md9pOQyMEx-8Udoy8dHADnl3zVfMqFjyKxCwqKg95ab28jr8uzV6aLa3VhggxGuZQ49iNPgbL1eeK_TBl32Z2_mkZ40nBA1IbC6kCP9e4jHEXhAXQQDxcofPpHSI_QOShdOMPeWtWerR9JvBQIkUMGJPhxZVjvQGd-Fr_nxXCcvfwCVkptie7lgCO4x9ktchGzx50UsjdIB8rdBeHuOKRaqnAY2bDAPZNeAu45ESiB4A3VSHD36QzJa5355oV6ip5Xd1vKxiOfVkPOgF9wo9F7-cDjh3Vhx6FCcxyd2YsJoaBAoksmc6iEwr0_9mIykUAp5W6p4jevZkcEx4NCNQbV3VmCnKzBYTQnfSJU1W_4XssR43UHD_RMp8jp7qGlpNjvGwAMaziN3_27Sfqrru2ngvV0hgFcWRFl-HNG2dS46iaT59XOh4Uv9JWJifkYepQ78Q6jp2nxRE8pZi8tMEkbHqHvhgTsjQn1uYQW4wsPqaU7HLFOf9zuf2-qWIlM7TP9M5UOGiXHZu6L1gp47gP1b2EevivJNQqYQYJL90meE_FpHHL8jSIuapL0zHCNfh3OImLTSvIGKUF6nEIptHwDO_8l2ChEmY5f59nd262dqUBhFQ5l8r_jjIWnTr2O-oRfZb-cspB5cPyVvRWyH9WQ4nBv7MtjkGWJPqxK2nAh2gBjqV7f6G2gqb2Fbga72Ha0Rbwl1Jrjb5pp3HDYhet5Ge79zuXyI_YcylDxxJPa5VGzS8mEupWquP0Rl6gYMDKEcWZvWvhLw_B6t-nrjEXWVwnuIPgmvn__Tnf7Pd93swcA3Z5NK3C1mRrfyJqELDY684m31VWvWjVpl86SjWpDdbZXKmwX25kcJAm6piLr891VxAL5ac49KrUCipTZmjtNEm7DU-z2daDDgQDv8ifsrP-Uu6V-KfZrPBHuG44ZE0GojbH0TiAxmSO_dWTiCsMfC__lFSJEEvYqwr0cqI8EzC5LgXEt2O0CsuyA3ZEAIHc9m3-ppzIBOIXOqwJwH7TS2SXHNUAzDSlzBLRunYKUJD9QESiPkk8gxdwRk5wL_tNLpT-UURD6A2MG-tJvvR9gkt3VotP2BPXrwZd413mCyqNCx0Hc3SATrRzIp3NkvJjH4GozCZMiEvV_TUzmWrvzVoCFVLnedufR3sZTVMCMprbfod75F1j7Y_e4pIpke40sSvK_TzagOXPfvb5BTl2tu0blcFmwhWKFZ7R_WbH1QjHTm5bAsbKYKo6WIsoDbs-YNAFezlW-AtHNecFNAw257od3iNyx8J_0TxxMJr3hF5U8u_xz8qLe67CbXZx4TP5mnuG_H3tYGdnbRT9q-AN6i3QBIyCMEOxubq8FYqX_p5a_oNV7Fr019301kocLZvYGPZc0YJ6xpQCCAyQ-WZOgWeba5pxMI_zfSQ61wJJOAxYsUcyz_A08nCSNwnqANeEmnKq7uP0qaB4zK4VGfbxGUIWk5hmBa0QpsNjqFMu0ekZ02v3axCwm_uLdnQ48buuhPqrQ1-qEsCNp8G9onA4_vh3XpQO4kqZjrMgE9foA6VEzbxRrqak8ItM44_lT9BjyeR7vEMaQejobJRLuIVCZiB_kHRLfFUBnK9WyOtwUvVcBpi5OnrsYoLN25691JV1FWedjV5sPGNeNJts0Z2aahAkMNbi5tYnZHOXksUSx81Q6a97qJrrTgMPPaF6LtbHKiQ96cS74aAgumXo20_HnPQZ7IS3UwI4N1XcgZwkj7IZt6J4FyClvZe89qhbXN8A49Z83dLBE7YQs_Aooig-4NK4yMe_wqDCTxt1MXkUGBsJ2J5FD4YCCga1ONHv1OUH_oHioR8P-07g_fYGt_9l68OltYf9zH-a9aJwoptqFguYk0o7QPinZeigq5WDuWPxAUCaS-0JUzOSOlDyParS9ylULOdZOjimnKALE3LjP4wG7ECsRX6wObHISHbn5REoUshbIDsNNFT641fUokcP-AKj960JwewfZU2pEuu2R2VAH3_w3Twv94PsFTiJNOQZWq0RJMT8STnjMX_b1u1D8gy7qegIEJOdRYDsGRYpe1GaCJmjXKVz7KZGKYDXVY_cQKgcDRdRRtuRyjNbc-8HdBgi6tZxwKmlViiJs7Brj5EWmigrJodYcH6qPfDYyy2SVBflvPSezRsgXqTwRl8tWIHrlRwm2i4w33JO0D2JoD5y3iv57Mxy--ZmxKD0WwDJrc2bXLIEYmFf5iNOYOdBXZbS7O92LHxBAEc8ue0S03ITvpC2THc_kuBPXrf1O741_89IBu-nVKnl4uukef6g09Ozy63Fj7Shorb22JkcxM9-PFmGcBWXc0dFgzNXlyjDmSXFlpd-vgXqTnVTjkU0ZOJFMVSIKHtDuOo8VM0XaSb8Bkg5dqm0ouaEeniQQoXrpQyzdUdMqYY5aLyWrHiF247jYRYJaO6bN1g="}
+Thinking:
+**Preparing Tuya DP list**
+Thinking Meta: {"type":"reasoning","id":"rs_08656868c60c325f016b1a9dc39f6c87d29405042ee1aa2148","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"}],"content":[],"encrypted_content":"gAAAAABrGp3IDtz_udStB2rTEAmzr_CxUCX3l2KbZ6ru3aGOXvYtNzmBs4yR34PVr_hyso8V86MTjvopbHiK1MVfaQzM6s_REjEtnbbTWvfGWsCPIkUd_ltdWgafZVNPvHB82ke-ifMawnV_tW6pQOeeXIOQZE-ak0Y3VneXYj0s8DYIWMQmkFdFnx28FgK11cqflUxhgPhhvKVdbTnM8Hi9BPxdK4Qosp1CX3fTOQ_34NoqdBgtBtMSZY9-9BGLz5e9gA3QaTsUFjmlX1r1IHqMKsv0W3nSf2cN3wdyl-jRMDTBFSA_uePChBDhlBMt_1VvIv8sGEZE94llltMuHdgdNGA6CXbBBbe1_UaZkkhHLWmYIZpDDBWxzYDg83_Z7koAtXQDd6lVxT0FIP8lH5xaPhxP_bLEQg1j3dUYuLSmtMu3qRit29p8NKSxGyiITF_2lOjAlmBHxw9DKC3OLe3bXdWqU-sLooystgX2XEtWCNiK87f3gnEUQSZhmVbTpY6Y9oH95I1RKddtvugGiNqQqwRCQ6CVcn5AqvVpNo-uavawEUTAtPjJcp1k14SfbRZs8jqUbsqzgMpBnOTr2DSI0m79BVvLJTv_uFzMk5O1Btosu92ieAWmmPgtE8XChxQA59Llpyk15mrO1jtEkQslENbH9N6e7Mtv378eXzrVkAwJy34Oi8axJ748NlcbKeWgL9CsAorseo-L7iMdFE3H-A915kdckczdDrYs0pcv9gn4o-lOnIqFbhsDy80-aWP5B9L1uKZKsMlytcwhVV56raAXZWOitnKRvlVGNJIM8rAQ1grafRp0plTDA9GBF5rf2Nv69GWKvngk66Xh7k4To25HAGita5flU_ajhVRgD6u6-k7HEK4LgJffziSriwUHFh9TgaDN6xUQn1SDUo0TMF5G9SaApkPhdHcnSc6IpU8JfXk1fTymeG1eGP_ybzdZbkv2rHUhCDwQL2WD97yJtTGv7Mg6etJWeQBNIB6ee6Lc5Ks9qwrZTgylM_ftq7oKDVUZXyx82QNJcUaX7b7mZNr7x7NQ3OBWeZOSVHI6K2ArmXEK9NMSxT27TK1CKRN2mOMZkAaer-kN_WwCUgWShlnB5xhwWa_zLg-1NP6BOj7Ls70d5af-VTNM-TYkKMLG-Stvs77jbozkSh90QJV7U5doS5lnR4Pwj20UXKqHq_1CFm2o4fQoRTnTSYrPppRrwFedJr5qkNaiki_rmv9717YC03x529QIXpaiHOo-GgRcd0t4XtyAFEekPMSe4MOxeIvPJdznpBs_E-EDClW9uiwSm_uwuw6hgNfSR03L9fkzQxsMB3XngkyZhdVAVKutF3kcDL47FhKkJhh4IVKg84YO6q-xxv7_TpdlnZWrMCE5Ti35oN2ffY9brqOCVjsOfWxkN__U5aQxXIdTj8A2SIILsAL28ISlnl4B2wL34uHC1f2krmUnUCYyg0VSu2omUeUVzPf9-qxahUF6GSeCZ6c69wSbskGr6rHC5M14pHga1vIC4CNUDM-OIDBmWkXUq4so-O_hNbdj6o_ucp-BGlJPtrgAT4N1BmDVHy0C_HtBfz85g4-7th4dIqRqXYOFYDpusizJvS9BgsCy7XeOu57SdJAf9kU-5GR0ESapsL9aR2oLCz4vGEPFqCig2eTzkR5hVJavlUUU4HbpvYWB_396RHOqt67bc9gYzVvgTfHyZ6PXA017gRnErbsOawF4IdIRLzCykjocdIlRv1PuF2y80iWTwJlJirPCRQ4yfYvjn5hVgCYAfvpNR3rLqHu0GUzqY9I6tbh_Kc3QOzeLLsxSSkDXvbt---WJdPY-1qwQ_I5ZXfYXJgc_uI9SfvUCHiyARAvsi_BM6psL_B46wIqHudris5peDDiuJu0GS10v9KjxYGs4xLDOXyTjyJPhKHtODUUq6BawajaZLjjk14rI-rcqV-PYzS9rMDxY9ujhE6BUTlEwhNWBjC3vkCCY_Mc9pLeXP5eYcgZED0SOhIhW0N8MpKGnNypIMPAUf_enclQxZhMTEym_oxjIJJ_9PDfTEL2jD3X9QC6CG_kpJKLCLR9oJIzUXV7FK4OIL5ySFk0QY7UkIt8MbpDLTPU17ByvrAMj2F8JYlflbBqzDZkpvGavWh9PocOmfXTsKzE-cVfkKd3IqdaAqkoQtHWx3ZzcFKOybolFk4G2kv5_p8Go_9l8I9lcaR8eiOTUxlxm0RSzgiE_qh00hXS00jshsqtwxMhnT5RLszxFXsDb7Wquzv9IrFnkFAfpqJJbQr4dRcqFtjlLmmJ3jY-rcaWVRZWBtJr--jmhOTuqGb1MZTiljSRH0ipyvaVVxIlXdUlK7NxYWRFJ-sF2KxjdelfUviV7Yz6vRqFyOZmU2C0mPKjtnFTxg91iTUxIamkz0Iv_b44lmdiPp6I9rPZPFTtb8_5VqPrFiozxwJXlDMm5qZxTrGym-PE2Mvy23s32Kt17vt-yTpXf74uWGRG0AE3CbNL1Kk8akeNIp8MUvjguSAiM68AnYyoquz0lI-KO_oFYc2ra3iGmq0Qqf8fNM2wH4CVIQvTDGiI2WI2_doN4OwugmF1DYMJDk8AFgv1wdy1Bud6ZP9lCtc9a-tqMerjXkeNlnhk4Thyrq-o1FvliG_VgLnqOWLYdTPM5JhwnuSIRsHBgcv6lXM7wtjJ01t8_d2VqXSBGMYrK3yo1VALbb1ofjSZ_xNGjO0iLIW_9B0IfygqdmUDbKwirsGnCP9au8wfVTeVDSUe0nHopiNg-vmigGmYBfMOpmIys5rdPhQX3Or8F2ERhQ4m8ntz_8CY_24k2OWeSTFZ0M6FNWsPspZ7UjrJuaHS8rKwkEbvrnrNLYNB39JUu3YaLxSf0d230yPHVZN1yY7IoSNj9MbnrWrp1uYIBt7ZJapCpu0iLsiRW7UNGPwxZd-DB7z9cF66WTFAZomGOGg3SrnoylZXrGFG_wuU7kJQ-sghDlJyOSIh1QsjV5DaoR44hHGnr9q0fz-uWSir5Au7Aau7--SqbIYkrPxVs8aVik03jVeKy4MjgpwYLGVfQ55RHQEutKdvyJM1FWAAKoQXYr4KKU-I5SvhduedhwEnRWSQPfUXv1o2NfQttZg6-8tmK8wOGFEZXE7j1SAUlntpq_OJm_uQx3k6f9e4m-2N5ObYKjnxic5aMLjBM7rO4IiCrQZxJBe-wFOQwqOVcHOBQc_jWmtzw7mkxr-k-9cm84q99Rk6ILCsa1sX28Yij6TK32miaxzCUU-rtNxwyTom1EUDfnLKEwMR2sC7IcfwgUp3Hd0anH4vS9pm3InwVsw-BMuYMKqnge4Hzvo88CGEsqURlm81IypMs2gfK9C1zNGEOPoe0k6G3SWnI-QVy8sUBmh1WbG-ms8xdN1HMPoHo-ne7HOcws98a53ePbQGxpkI3SgqcI8TxWu_qLZ2e_fg0VZPjaWIYO3qOt_2FocnTzmXuZaqQdrBiZsrm2Cr9xuAUEkKmSpDz7Yziiv-FY6JPdFAJ8AZ_xOek1yECrk4r9P6YkGSw51htClJ-IevM70uyOcPN8yHZ05bVPpbBHaL2Hv1lJlGrJSQnPVSEZMTuULOWEJlF_OCGKp4CGn_sfeDA4pbBCIo3DyN2-0iy_P36W4jo1Gz3S3jmXr1AylWs0RoQX-hkrxJbeyolYyZqAT18qu0wlxLB7dYWdWMWSaKAr2pCDC7Gx63w7rEUOjiAk9aWTlbCOjWEIvtJnGbbKa6e7bwRAcbGI1zLNZ9viTZyYIpav3L2aUqoaxVoFTmvbItyMddGrAfZj8NRKyqJMfQQGMGNs6KPKXvi5STFeKdGPRz2byCX3f1OTZ2TepiqWgRM8ZD-995ajXNjEtL0FEfgbGbgcrhrHrPkoZ6kiisVup53kazisu_ZBGqL-IPQWH9OKAI2NsFBJKNbAG_xhl9hIUhVUNLK28-1IIjBNPsvfRmpBP1MUWHfSqs8F_RDZXOhDscouQDEGU3xRQe43dM_AHac7fzAhbnU4A8wUyoKErSbXS_ofkSfFcQk45EyP6lBMTa_x9rGb4Qo25u7EkPA5MfpJcSL4A7NLbcA33DTMcK1wON086BbbdHyi4MHjV03yZrsT0xS7LPzNNHnGUtpWzMjLnl5CtT5ogmpyhEgXYdLSyOcQA626MCiGR31pG3pldMP7MfqiK8WWUFkvNe1UHsBXMoMYWpLTJrPT4WiEZphWZ14j4wvvHdaiAqD5MrxmHYhIoxeNvrHB7OUmQWJKMDrKQG0Te4geCPO2eJXMcvujLN8tVAzUWBjfFUGUBznxKlzyvVRZDIQAxdb2zR5xThnXJZkMcXyEBk="}
+Du fragst nach den Ebenen in der Dev-Konsole, nicht nur nach dem richtigen Aufruf. Beim LYRA sieht die Zuordnung so aus:
+
+```text
+Thermostat 0xa4c138001e294e5c
+└── Endpoint 1
+    └── Cluster manuSpecificTuya (0xEF00 = 61184)
+        ├── dataQuery   – Gerätezustand anfragen
+        ├── dataRequest – Tuya-Datenpunkte schreiben
+        └── sendData    – alternativer Tuya-Schreibbefehl
+```
+
+**Was ist ein Endpoint?** Eine logische Schnittstelle *innerhalb* eines Zigbee-Geräts. Ein Gerät kann mehrere Endpoints haben, etwa eine Steckdosenleiste mit einem Endpoint pro schaltbarem Ausgang. Beim LYRA läuft die bisher beobachtete Tuya-Kommunikation über **Endpoint 1**. Die `1` in `/1/set` wählt diese Schnittstelle aus, nicht den Tuya-Datenpunkt.
+
+**Was bedeutet „Server 60622“?** Wenn das in der Cluster-Auswahl steht, bedeutet es: Der ausgewählte Endpoint bietet den **Cluster mit der ID `60622` (`0xECCE`) in der Server-Rolle** an. „Server“ ist hier die Rolle des Endpoints für diesen Cluster, kein separates Gerät und kein Netzwerkserver. Ein Cluster-Server kann auch von sich aus Reports senden. Was `0xECCE` bei deinem Gerät konkret macht, ist aus dem Checkout nicht belegt. Es ist jedenfalls **nicht** der Tuya-Cluster `0xEF00`, in dem wir die Thermostat-DPs gesehen haben.
+
+**Was ist `sendData`?** Ein anderer Befehl im selben Tuya-Cluster. Wie `dataRequest` kann er eine Transaktionsnummer (`seq`) und eine Liste von Datenpunkten (`dpValues`) übertragen. Welche Variante funktioniert, hängt von der Firmware ab. Beim LYRA haben wir für `dataRequest` echte Antworten auf Sollwert und Heizfreigabe. Andere Converter verwenden ausdrücklich `sendData`; das ist aber noch kein Beleg dafür, dass der LYRA seinen Wochenplan darüber annimmt.
+
+**Warum lässt mich die Oberfläche bei `dataQuery` einen Payload eingeben?** Weil die Dev-Konsole **dasselbe JSON-Feld für alle Befehle** anbietet. Ob und welche Felder tatsächlich übertragen werden, bestimmt die Definition des ausgewählten Befehls. `dataQuery` hat keine Nutzdatenfelder. In deinem Log sieht man das direkt: `[1,26,3]` sind nur die drei Bytes des ZCL-Headers, wobei `3` die Befehls-ID ist. Ein zusätzliches JSON-Feld wie `{"dp":128}` macht daraus also keine gezielte Abfrage von DP 128.
+Was sind die "historical_*" felder und was hat es mit dem raw mode und dem toggle auf sich. Kann es sein das wir den Wochenplan nicht im richtigen Format oder modus senden?
+Result Stats: id=81012542, total: 103339, in: 1317, out: 1542, reason: 756, read: 100480, total: 0
+Thinking:
+**Parsing “raw mode” and “toggle” ambiguity**
+Thinking:
+**Clarifying raw/toggle meanings**
+Thinking:
+**Scoping sendData comparison**
+Thinking Meta: {"type":"reasoning","id":"rs_08656868c60c325f016b1a9ecfcf2887d2a69325dc8816bcd4","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"},{"type":"summary_text","text":"{{reasoning-text-1}}"},{"type":"summary_text","text":"{{reasoning-text-2}}"}],"content":[],"encrypted_content":"gAAAAABrGp7gyxQjUd19vgOFnWKxotu30GIoLjJtMfE28x68s2Q1q1jmFJCJaeczoXl2zqLcMzzNfJUw5na2btu8sbH7cNjw1L-BHSlHJuRe9xuCLInzwPNbm4pBWJnRgf1PaB4Pnraj5jHnO5jW5luJNYuTqmHQA1hEpwiJMU1T-mMKSGeAldhMp5zIWsBVHAwUyWVnI_aKmvpT5aGrFBIp4YSwWXEYu7IrBYpOh9I51Jsur7DjGa7Q-hKX40qyhKkR24DYBvwLUjYfq9SUoXt95TLEG2PtGm0dIioqpGMNO_GhPIsvqB-dpFKyDKtSJKCzERflNFT60JCtA1boy_qAB8hYpYpfuLaAPFI4hAWku8SnU7AQkGwOR6REw7nEXt_HalEip8fRjjVYCMOP5PG1BE-hCGPQ45F-IaJQeXJuB3IxkBdWVBNqJrs8L-_H7zxJ5JQzrv-_eE94ILXkUtjy2CE_ErXFDYKkh8pOqRFFNwdaNcYpT3x6KXRqoZ69_pSp59U7ojvGyWng-N2dlrfIW2klPTgwf1QlOeBoVVscx_eEO4eMWVBfm3gku_31qhsI4FTYJ9eA00f8XzYMgWGsymby2ME-iZCB-sOAVQRJyzKORa5f-vXLHdtiT3vgLv91jlhUpq2pPcwog9zJYS_PQGNt_bQC3daGS-7aTU-KAEnjymXrzNG2FKbVCjIxMHJZzPFZR9dcR3Mw5VlSUYLm8yZ1fjIuKSbUk5SRErV68JGDsFDP1X03TXQSe-CT2d54hiBPFsz_1nV8SCZrBvq4fIQ3BSwRx3CFn3yhtMu-T_ucLmrQ2vle5LqWEJfBy-lTDlOMiwcbl0db86PXyqEqCuFi5Bf_Sp17aZ0qbnH67FyGZXtVfHbdQwDa2KNhN7OouERAmJwp53we2pHNza3Qdm7pbaahMYcxtdNB63ULs0kMKN6mQmcMSumA91srxNgHR47d7dKfIbDEb8iWMT5JilmoZuwkEqKps24TmBl4nz25n733X3iO4zA1Fz-3kGMwG4IA3xR8NymMg3QtYR3iiDhG-hXsOx1uZ-yAQEIw9gmaXgCVoE5U8HU6yeusuuM9BK35ac3IyhaD8h8THrYLPtRiwY56bX0wDIlqa23Cw_Pml2Rr8Q6D_uOBtoujGqEt1XbNoyT0mEeJNQGWIvh7esW0Y80N84imQ_I0dxa3XThSiP_-ab9YCCzXqmj32RF75JFiUP8m19kj7r1kwcPXSUUfk2GESOTJ1SkXArld1C1Ti4qVTRTR58WiAXYY1erTouz7PRiZeA92WRaHYGWy0sQgpZKDEjmc9v8wmC9Acsc1fKU9eJ7dB7OLKtbhPKATD8swUIZTDMy_g-ahIjIBw5Piq-y4Pv7y3pF-X1T5ocgufV0hx9eSaowQsQ0YVdH9wtjG_Gh-AoKpCn-WVjawAVeR4jawqYu6Wznnw_iTKPcgCsQHcg8_4GB6qEywsPfiI2tbz7UY0TgHcbdcXmSlVSGroklWEsENu2PUTMnJ2Qn-D9pSNBcXHSHhan1SLrh6g3SHcLxzue5aNQMS2L_fYh70DnXRAiYLQAiXP7NV-dc81EDplUKgR5IhqxIWLu_nnXCCju1MWZNiklO-2Tn0-TRI-4dlAZRNk-nOHZW46Q2Tf2DbJL5CJQsmCaQe2Gx5p18NB80E99AHmB3ArxF81NmYG8im9o2TVTGBc_wrb9Xm23O4ZMgFa-N1CSX4x2dS9s9RIIdJeedOiSuxAihNwXjJAnJjpqOPmSVyKUm595Kdsf6URFakLe-vEnVI-qYuoI87qxtkS9MNhTh7mjKKLTJSjtUSfn29gauQaXZyyyjhYuWTQ7NKjlAQCBzzn5hUhO46uv1ZPrL17SwBgGsdmMdKMa7HmK4N6NaVyj6gkuWCnUebsLXgj8rLeFqfyEBXWVjRS_uXNpXXALgfxukbDl7KlOSdD0AeeSSBESQg499TY_s3xY_VnhIluiH0dAcCfLynA-YftyCTVH0psHUgQwZFKyhbBu-7eC3PvvhvUTDVKElCQQ_tB7XxSqEbTGb6vBxR8VHKboy92n5kKRYZlRK2v7F_7AyZw5jX-04iMT0JAoAB6ivCF1rbDhtIzObLxNuqgOm1Biux9ahyRkY7tgR98Kg7R14maaFgd0SMKHiUQJ0SFpNB75SOFAhgf51YO_Q8LUcoDFMyrRH0OyREjaGvhZr1sI--wr7HCllSAJCbHU4jDHCBMC2BO8Mekx1c3hqovfgxJU6JyDE80lD8y0olRo3QxvpnzyBN-3OczDYLjKUADUDxTx7NcIGrsKdNJ1SF63ACPNv6ZVU7TTYUDJneJHQ8GwnpXXuERFqRTpFNXZlMMpxD43baJ0TSxCLWVD8H8kx623uZ0GEZB4agTDlYf-jYL95-BHcrwvJ7Xj9roNVu8921jRA6NaZ18Dmgic_vhwKgATcsWcs8bprj6IvelUJnz58b-xQBtE44ieWisi494bYBUG5tB815V3Plx39RVHIHNBC936NOwGv6mlDkqjBbv0sIaYs6QYj3ZgZNR8BCmjXsDUqOBNfAAJUpTowMxbXuZV-Syb7ZA1QbiaYU3_FYvES-3jeu7uoFnP7qom8LZ4S0Wo-ZM9nDc4vzNHzXZGUTsnfhk-ymzaEDys2RXhjOKtocvwrwg5NVPRpMwyYmhN81wXEosh0jDFVOLTGI-Q4umWeGzc1RSEx8AOnLQ4xSNYYSG3EnXp5wbAYCwRtd6WCXxQv5eGszGF8CPUDePFeZgageWKjUe2KoYTAtujOdzMssOWCuoPW7h6OO6v4_-B8cDyNpb-Mew-SnmjE_oaOlgZ6rSTHw5fJ893_ZbMVxRJAziGUcZIfOvcGvgwAyCWicma5G6MLQ3ZkVm_2SmzPdCHCqpOHuqLGz2eoi_MnHQMrCiTlRUx9--5QEH9JwPbsnyugywt1rh9FgJpQNnrGEw4xcp5rQCvnt-8WPag78J9lXG2LzR03TB96-3yheSj46cyWcgt4GVoTopysUTEiWDghCeyCBaLauSSND5ocKUCSTjV0cEu8yuCkIEwgGjtugqiZ-GhDLPJIMXutEsowCkvCWXMiICkB6_M4IPaUn5eWFPGEC4Ejag4tAo-kWoSX4j56Ve5trCESBp8jxZDwwq9lLtQiTTiNglHe7HQvdE6A5B8sja7tms0MIk2DcGO2AgvO-042JgGuQt2XIWcaZG9I_oUDVl6WbVUCt4grUcT65jWeZ0y4_JkJ33WJaQxAoY5ulgLLJsckiBfaua7ufxdzQ9_kFzfMmmSxAdlzGxNbKOlvK32DahY7I0DZPYllv9Z4HakWjld9upvToChHw1v2JcECmh9boteDi0agLMC-IPXMjiyFmqMXHv5QoHyNzzCP9HuBu4X4TXYEenosntiSw6LCj-70ppTpgFU8uC9RVn7YR89zGiSbZL5RYAAg1aDyXfW37ynd6Y-JTbnOinsFJ2pjUt0UP4OBHhyzIJradnGhSy3_lC3FWMMCVQZ7C5IeHZjH738BfUSHd-XZ6upiHYBI38GrDmQdKW_jmz2ib1ZlC8-48-Lyb7NDKIAb3fQZ7kC5UP3ltArG_j7syoiZ0wABp656r4sXRUBhSAFO89MsIVq6PRs-M2givMeWMewFJo7BNqv43JEjrueL5uJotzCyps7SKtZgn_kVcqaOYO0i3e-5DX4LTp8vdsyixH6VtDAv6ZIL5MJzZspHJvQyk1sfj0z99k7-bHfwtHKLCYU2c8b9-5EqJRwYCC2JvtwddUFQMjVP6PoE1lDHgKD7uMA_tELOeMCcBOGPPOKkUvVp5Rpg7ibGJTG0DNeaKT1hzmN3Evap8kIe-BNmE3LTyYs4o4sagbH-zWrnwzNdcTKNOt3A4uKNvgZQIJBEvFskSfPd2XdEnsyLIYwAqag4HbnbgPSlZ94gAsEdiNwDSwSzX7YmOA4XOHLNQjpgxCSqXkh4Xm7wQqF4pFVihZXtu6nXDiTLgIexV6laOWXXJJC6zKp47cJJg07CLgu8OyvnhmFE3Jqk9zEoBubhV91MjxxZOA2MIJJQPek1jsAqQSFJPQdKzoiB0xMI3Bu17Tqg9VmKHWP6OU0IQ1jGBZBmQ3kWJvzdi0q2S3Jrf2ebxgqfSoxYEYVQ7cuioPAFl460ph4Ah6Cukh0UV8carSRabDvt57NPkE6f1imhq-vjqhAkgGsZ7WWZRScRU848chPHKGpqvSPy5rLwGNadWEJW_nsPAwurdSrz5-zBZN6OPmtyw3kmj1bzOePpE9hE3wKCpf1bnljRciHv0naEXT4xTaMg0PoPbG9UPq0_YvB2lxCapQXSJEOnvwumGgQG68OSG11MF8Qb1Qww_gA4LOsRr6E7GtmKq9VB0XiKIXnP8jdbNtE1Xctt8N17jqjeFLSevkg5_y_OQ-ws8qBIGVj9HOnoIE5V9b7JY3x1x1AFDcCU_q7KLTUcvrU0CrxR132h4OhHQIEN-OUdHquaHr30z-MF1QE5ioMKOQOfuntFTTu6MWgBOERoeC9kvvXEZkGiLBS6f-v1804uelAkuSimxOC9AVxlfrTRcH5LU363KmIZh4CAhuDkPFpJD1D8_dgZ_nJOdFcZTHs2-TebFmldl4kxouADUuxinAvc8khlndpSBa0Z0HJzUgeTH3IpwAH4f64hsTZ53KTe9RdAcFrx00aeoq1YiKsgtluW75UFH52mCuyyREfkgodtyKEwUWc015VcWxN43id2uPdeWtTSUfYkUjhxIpDoKfgR4QpX7ky_3riZUcOoeoTY3-7A00ogqkcguCFYaU1UgqJTj2Mn9ompBBe_islQU9ejRy6hjalZWvfsTjzatnZFCwBsEATWnuQablzSljX32H0METB1Y5aOS5nqxN4CKpoIKgYzKV1N4BnemYxkp7tyNRevilqhFiljsmlYV9RxF_paWtY2VeRt15r0x3LcejifwGDYk8EAtaj4wE5oGEUIpUxE9FimdJC6Mi2Z5FIsVfsWfWcbXBdBPCxe1vBJfOd6LRF41g2a_y6HHw9uMOU8I1cvFuPt2YSsVmTPkY0t_XXepaBBQO1SKKPrTT1cTsT5qpoS3sKoTuxM-OjkdQOkzcPASftl0NtGVaDVnxaJuAqBPNX5zKj6Hne6KhB5qwDpfmJZXcYony-Slf9UhHd4JuBZpxr3YbpklhNFLoBBAuoD4-ojVxgtg3wslP32njeonvDsxEptIoaO3pNSTuurIpdT-1dHYSEwIz0n5J1sKt1h0LBUervAYjR9cxIU4-OU38Vl5sS5k58id_pHzF1ghEKfcdYOrH-Pq_r67eBwBzmNVfHUvuvhG7WL569xVZrMWZoJSCXT5j9lqYh4Zr5FrnFb07kjq10gr5eFkEi9SzwdNf_QijGKxjZnMD0rbxmDX0xT9a90eNBYK4CjgJWt57RznoEzwtgKTW4pU6TXVFJfQaOQD9vfMY3ePGLdrIHfSWqJJPV-uq8e-56ecVE0AxkrMdTAn--OSfqmV-28x3-yArPn4716JdFm5S8-eRxoCrzww8IcNsrVrB3ndArYVWsQDRWfVb3IlYl2tgSibkScf0xdHZfcYpDDWVVW9CbizUQYh4E0NKKZknlRzClKGOFK-S6C-Pr4SMU4_qUcU-qQOuIwAvwOk8ATZ3Z9Rs5Z6EHocq3UQb3Y8-QNS_L63lwhY-k_Xao2-uBFMfZ1vQ0bopSZGukidRFZZToxFSVW0XQpKCDXdb4smD6juG-pcHxFqcIMgBsckp2NFY8_If_RJX_h1Tc5fzFtvERokAIDukZ3ExmuJAzvAEF23DM9kzIMMTimoa3seLQS0lDIG-j7ksHuZAW1XU_zKx5p87DOOzSqVeTig86XDc_Uvb7M9QSsRk3MQQT5qyLjwoKP1YFdq8QhOpblARtlLM0yeX6KPoFiyZtT_5rUpqPNqcrgiA5jFSGCFpfNM4ttrkbh5OUr8--UoCnXhIb5LKN8hBEOR2QwAYj5SHrHOQ3lFHLzXK4OSsNiiBRx1vtQePHBjcZPPzw9KOAvLowiAVPg53XZYDqb3050pND000JLc8RCnltm295XYZEVel3u0xH0COz3F0SIHfaek2g7NLrY_YOCo_L_CKiRSWUymKeI8_xwzpdTdRnQoIGMQAEab7eCTF0JFU0AUiKBlhr4WjiyNBJR2VpV9DsQI-axLRr_NL95_5B7dS5mR7pn9QWaU29FvjbRzEVdeGQmp93RlIYXA7xdm6La6Ftp4nmX2KfmU2cR3koYnVjvsjmOdOhS1lG5491St8EeSW92iMXnJYSbxaIMM_kBJHiFkJiw6Bie6uv73P96y7cRSkw_QuthGud_CpX181pf0tWWrIrQPFsQsKUIdd42fFXaoT1GXuxBjCfQYlQUaAg5vS-ifLav5WN8JB0gqxNGurHu2C-_-aW_wLDYFPaykLYl702fYegFw5DoT75VdFneB_0D5JcwV1UbgEOksZrPSupIWRQutqWH-x-ei-2ujXWD-w4dB1VV8tczEoRRWZMQ-5X7WdK2Rf9Ga6Qs3GZyo1SF-p20MZYzLu0gkzPnNxW4z2CKTU7xbO3ttMxHkfT0TU53vY-zrHFYtzlqcLy45YvWqinWG-JuwPGK_9dE4PlGKBb-qUZmkbOF-iGMOU5QqP5jYlRevBgn85e0a6H6DloseXvJ_cTgTX9sBm1DdZ9UnpwONN_6lsPDwnUvBz-9tETNZvdlmcep2VHCz2oW9ALzYMrDs7s6B83HLh8vd0bF3LMIBTBNxTdlT9j2XfePLYnz_VQX6t6wsVOPrOmrr6L8yxIowzvUbqlvuVxzH3r7MaOoEqe_cwkNoUojZmBj98UI3kmkqnOlc29-LDYUTENZ_yVhLd5G0xVmJEIUYaqmu9eUBx_v4DKeVjayNwG_xaKXntUKoZXMzsV77VnSAztktk4_c49pLPD1bPVDjp8r7DtVu95Gh3U0v3QratP2UHEAhPEpYjKrUf-j1rwhx7memYdMrGkXku9hvtnlGe2Ap_xw0jxezNR_DVNA6yc7KKy0G8aU8u7LXLx9ykgS10swLOF9mQXmtSErH-DiYaJYpC2MXZsaAUsrePTaeBibbMqongJD6P19I_JUbUiFYoledZoW6Vf6hmSBp7xFdUqZqCS2yCW-GsNUDMtkYGtIrm3DBtDRcoxDKLM6ZhSok0ZN-dVIswdnRtauOlJ-GlJR8VHoyNfRR8uVCvdQdTLMvsEukl4__JQCeYQ1Nc2DoGJV6geP5-kpBH2YP6TIKKR7T5s7NQ9QJjzS9miC2Rir_bvwxjCoHzfrYC6tv6CsHQFkl-CoXszalxSUebQbtXMw6hmjM95CJ_LQvPptUlOGG1-YVOBhQiw8SuuWBhiDz_RrV5stAckXp2C_IC_ENynoLJ8220KB-wKfusexaHq-z3C3Bz9k9CNPPRUf217JBMhwf4aSwaQ2U44QmzxgFO1X5GlKrWUIntlEG0sBdupyruZlAVAlWORJbxyfKOPvux89anwAanSHV22J_CXNeocmEgufrBkBa1vhy-vNX3tL4d5ZTpAt5Vjp9jOwhcVs5TKN5mTmyzBmz550IsYKNIzkuaT1zh3Ub2c1A-wlKQh9oUCLTlg8XQaC1kXScn1cXP9uVa7ZFEgc-dyBxa4i9RVBxD9kTw39cg45l6xBuLxuqBnptOZP2LAsB30kpCtRNmuLnDdR5D-jF1zV4Z6WB7WijXlDq6rafJ48l8r7vOoXygquDqxkLnSlsPTfGgkPXOmqGVt8U0enol_tRyRfTZdrE83wkSH6KudL3TSaaZDzKqXHB0baDTkWC-LytrlF4bJc8ajJyp_aLH0QAnd5YdZ_ik_pmJtWsOp4tSiaT8VIJ4thYIxUMpqTJKJ1Dj0UBtbIntL-8F8vK-gTpvaaqdPPrBZPDymHDY_Fj6l_dwJrS2DZLaTmBky3pqT3t_cs4VySDRJennuoAu4rVEn-R-2V7ovJ-Wt20MLkTrykhQTUe6mvJdCBBDK57WIG6_RxSmVTYHbpbod2TBwmr7Zl10CdRWy_H4_CD7z3BggoW6rb-2y9YnyHDhcJHehR5Eoiyrovh1Mgk10JQpT1zhIYfmGPoN4Bx6_XqldVRqY1iyvz2FJ7GMYCYlSPzkUi9sGvhgUdKIHxaZjYol9XxFbjHszIOv-6wdlSfxgiGf5ZUJrGdoHLNcvH5RpmtAKZq6-Ozp_nn-D29M4AI4Mk0Mr5ndn3W_b-Q-4T7iRUP3GmUhrMgrSVbSSUanatfG0XWnzfcs-7SiKr-liP2h_na6-C0C4tthzY3geYLM7NixkO9h7HYjKlTLqNl_g6isjgvHefPg5L7OiPyotpjUJvCoBx9Yv2UioKh8MO9Bi1MrA7xesHzIiS8XfyTzms_s4VrJd6fPzb-ebiq4C8_xZwCwdpPkSB8zCq1hebVjDnAIPBcScNEv3M5gBy-3Jec9AwFmPTULIbKouTGg0vIXUinMO-L8XPP9EuzTKLqpinfwKJsu3Zhk1D20Lh7ui8CGtQsU-LiZnUeT3EkmhdKppOM_vJwzkMGNxBVGhngZp1GoiO3EIY4Nywub8FxGnYBNFNTkHlrf8ech98jd61oU6YFb34XjXsjIMsa1ZfjhChDHnvvcRaQNV8WPohmrYlECBaSQaQIsP94uTRqpKUAbg4I5tbeLUgmP1rFItvYHfK9PUOxgQDoe8yxBSQhpyUSBpaAzOldoTYV_UpWyYZ_nHlLbrV2vAVcuFenhTU8jUr5bV5eAnV9-7a0JJWxO33CLF0CmV_rFA1zoUMVJIYws3ypveILmMc59kfDfB5fx6U1y1e_J0AC94UtnPWDEYTGKkjNhtz7nz6Qxarey4CMJfm5Oy_Oh5JIvBJpgDc1Mxtb0GWtxiV1vnqNhReRekj_ccRho49lo24vOC0SWzAQgMU0s3202f3KQ1CNo-h5lqDc89JAmduGHhhkVtKfHi0b_gKw_YgS9R41hWmylkTnB58yBQHQ4IfXkHNpk763uYyzGFBBzwboUqeD5sQ1WgdmIk6OfylJZHaeWD_cthfb2TVJQRIxZ0cmWjHsZRhAg-ma22I3lSr8FCd9r1uT3PKENX-wAwBcct37o1ieRcZow4_AwHbCVDdIX5KbPinN53QZAuX6hMDI2DNIZbaCZ3J_FHe7B1Z5M-mbSzJCdGjw1uMOJnSJMR7PPdvu8q3z791voMn-AZLgOCuimkda65D2gLUlFoiRaRr_w7Pw_69r1J3uCACDB51FPl_EX84e_7oTtlAtYrALIcwab35pkUOmxj61xNNOR-s7PvNYYoefBZQUMGDkDpY4sRok09DxwsOj-3-yHccD86nxDZmJDEBsxSmPsI58c9Z8arfLXdJHZw9HyKKHJ2Qi6Yi0O2bNGOF4W2bXLiMPRn9RayInYZrTg2mQiIpCaEdC26pRNxHxUtepDkS6QTPlyMWssB39-7hGSW-wfxV9pUwADV8TJkPjkXHw98U0ZCQ-C--rx3aP3YAcJgRLOf_08mevWPyeUzYvRXQoD-c5wlrQuJg5BrGk8o9a9FN7ThaDQmrsFMjTgtPIt_ftcXLziHOdZFxOVLrLcr7zlBPoRaEBQTLA7ZKEyEfkKAkwLz9rJc-t4TC3OxU1u6ikfZhbEUYcGZk3bGwi-otP-AGJmiInC_eyO1bQlRpF6rICOzUpnvPjQZ5xfm0UPTxxMedo9w8NwJypuYmoEYU6PGCXJNiBQkIQDmCRyDsW1ZpRMjjQAsbDXal1T6zUYJxIx_LrfyqekSbQXxbwqXBJbszQb3Aa0vh8XuKK4brWzvkFC_nvXVNRqW1OzdDM8no6urKEcsLzjC4xWeZxOHtQwpKGtrduQtafcUigME-3ry9RwwjCsvL1fKNFW7TcTMCSNEuxz2A_TdXk5msH2nUQ1gZJn1CAMBF_iWve637u-Rzyiz9jGXXhfI_4PtwNdJVJS7ST9yrM_n_SRMeJGOS3FsK32UHHwa1RgxVwjjYRNNCgmztetFSILkO6tQrGSlPfc0XXmIIXkSQubrKUYwelr9A2WMZFa8JCrHzE33a4WXjptvE6M3FzWig2rTQCitaAYHGicJeG695EJNO48JIOWj_E6FRcfPjNpWgUf8dX1QtbGkWCMLYllakU80IaPGuvXWkpY2plaRSsN0mvilkyMFmLfRMc6qSdCa1nvvQPnF7aJ2ngBWNT0R92HV4Yn6okcO1-1b69iZBSOOGPwFYTzDKbJYOvka9MmPMVxipabLD-7Sipi0kpxGCppOSkfTXXKw_VD8S0ta3fcR4_1saTvzS0ME9xVBS1SWAw2En5TelQdmDWmIOqEd_Jh0KnDd3q88ims_psBiLxmGBWLt97E9hKMbrxHa0apnw26XHivHZBsydNmTftTBwQC7DO45qV9jPMn-XF-IPsOoL0oReaaVyTovASl9CFxQxGOmkZ"}
+Thinking:
+
+Thinking Meta: {"type":"reasoning","id":"rs_08656868c60c325f016b1a9ee012d487d28a4f4d2c5c614df2","summary":[],"content":[],"encrypted_content":"gAAAAABrGp7nDvpi-3aitvDCLHbplw8eErHkJExMSJgkXG8vS0IVSBBgDaCqtkOmMmqHJvfR3EM0IsHfhM2rZgNU6nV6RT7ewjJOR2nfFlTT3hFU5SlkRayCzNNawv_RqIoOXyKYeLTz3z7x7HHn4l6P-u2fhuAM1__UgO4Ny84BKjKNFz4dk-BsDNEvCnrlS4zIaCkzEBlqE-QGjl7U7yLASA891b1QWFJNgFBWRCabbRrxH4zkdYVtnZaQ0RXbl76hEKxDBqBYgpWgyB_4oSJaYqgCgoOZWYHEpJExnO-XkwWShQqP82ZRT9lqYjgsSYw5u3LLe6X6FPboKokoGyWzMzP2n1klkPYMeWdT48UugxOR3YnevWXlj56XiV3VT-O5VrNrx45a98q7z881q7x41vYrsxVcYJUmXtb5Q-9YjEloCISP-riPCnuS5oqlbVre5Ad031JU7R-oqC9z1jQpzfE6mNx53sMrWpaUnP1TgwDb2nCnXx43WH1d3lOwA82tAvtdFdgMwQ6oQCQbtrTgehw8vUsO6q-D-q67cIu06VHDpZPlrm6h9tBPAMeCfUlhYZEX0OgVK7if8nWs6vfS_MtxQip2qoOYsghtkBhFjlgJM8gLx6m3pSpJN5WJ1F41FAxwWP1brBcA-23sJ_Va7D9xGpEI9uqHjOyPOMP3LJfKxoV0HvdkfCTJRExPZIUtMCcm0BJERnybrf7czI0_JRBMPFq9BsUWqZvNuamL6BSCcNDkSexemTYF0-5U3CkX25BvGRVle4Jk5Qd-m-ZhU2ixNtxG3a4Ui2Zpo3l8d6OAWjJNRKSjiWND_E8_qHJL57bg3sf891ZbU95rqHGOwwM85QhBqZ-infOzPnQzMs9yAfMNdmKQrKmO9PT5IwJYr2LKcZ2QO11ZLC8KwmQT8u6clHr7luvCtjYurtvUo333mq-sKthszJ4Xvf_fC1is0IJG2CF5Me8et1kQ_dfVLmMmXM2kCFHus6F_mPa1joMQzcuxfhjKyPJM9BYmi2Iz_Jjg9fC7JiA6M10T0fkYBtYZtNvcbnEUhTc4sR8_alVRApYdOq2eTtkqumLjUqF3b_yJIPp97Zk0Vt_1JEuc6DYuZyjB1mHHIJR5C6ruyz-4w8M-tXgBEWXrrQmWmvGkgkWa-fj_6Yn5LGHc_nvmXEWHE8aIZDduuDefnbnFU69YUuPz-yV5EIQ0gtoVSXmBKDnKxL-qXikNnK8nKvQ8DDrwFMrAOk9qfL8HnVlHTqTYERc2NlpW-ZzSdakHZhQsHykl9R_y3duoC2JJoQAQhN2amkhaUk4W_v0fSBL7qObD_fO3oBRQt2wJ1WGHZZdfGB9WuaDFvf31QMUX0KKg05x5cr8Yy5uweTmDl1aqlE0S7BMFa-B2BnNL8SZ8fawhd0I7eTtaSoUZ4LY8pfd6J6MP3pi3yBi2CADjBfcp7BkjS56SWDiGs0flpyRzoeFAXwxWrk8sDNwDpBkE-3HHUHUmEzrzgaV8aOl-r5U1kZuHRI4xR6YGcMq8MWWJ0Jc-HrGwt0RKBo7tEIdMjaQjf4o4-r3qEMQ2FoMbLvYH1SSL00XFliVxLWzoSF1VKkU513w__Odv3cKbcDV4GUs1_wxQj9KXKWDwB6mbdzjL0o-CQmdGHfMUSW6KNdgYEtmtZ5XVdIBMwPeLUMHOzVcDP_C6TRwu-K_4vLx2KF3TrLJrzaFwSYpYM0SJTrFBaxXsq37Kh1OkfbU--m5Az2-nPBRm0ELUd0kYWOV5p8Vao0OnUr42xeUtd_f-NAx9bZgAESreluQno4PwuQLe-nrPgZ6yk86fctEDjPXak9RBajwfS2J9Q_HKMbRt57OcmlfkFLdVoI24Ul_rk2GplMt4R2wwmAB05xnV-TPq5CJGSxAbzVjwFtAbGPF9IxLInpLs6sfClWg6dIJaNDJxPgWw7qbSSR6lXD7U88ftmpdQcpcw92-MrI0QZJDquzTb0vHntOwL5-adCddZQyXAjwDR72vJM8pcCa9q5xduAYo9yNYpi7rCes-N3MZqLsiCD_IawySTivpzW_7dO248LZKJfRzO8rPmTFfW3rIFZDWtb_-VLRkvL_QizAGk57UTEugWxfegM_gQRvSs1VuKwSoDjopP9p9LV9hi7EtFqhXB54-M6NTxiTNgEUkNZnbHe1U5Wqg9lm8tOUz28s-ZVAlJupidnle-RR4pjQcXAfAbXevnLv7ns6DKnnpgPNRtKu44VsM-1cfG_7HgJF36Ds0PiRSPHaMh_Pp-PnQksQHtwrwkOLfOf076a-bK0T3KwgBji6a-BQiWmGYRIRyXwUDBvKa6Sr_uUR4uN095Bhh6JeOrgE_WMqtqhklDl1EHdueQrpLu_5nF-Az4rrurhetCuAc39RM4M4qaHj_PSoYZPdxZaridmD08iK7J6kcJMtq1SEN-YQ3z9HR-fliY2uOPmkUMV1PIhiJKa_e84rz_E-OtTqfuYa0S7d_seHlX65CO23T_uCeW8UmvpkInYQRlhOumisrohjIyqK0lAr-SqjQS2OM6rWMKSvprMF2gdPpJ92pvThmEa7uJU8OTHtILfHE6sRTwg9YaMBP-QnxtOXL9VtdhdAnt0l66zKNmPzT61bSVDmETXxWlALjcQwTBry44DcA0NBFYnP3Bfs2RSmWUaxbTFRubWqu49ld1v7mcA18ACVVKeX9RT84Rv7Ss3YNfP57ImOEvHT-RM70LFcuM_5meNti2dPdTmTfdZCSpa3mHhz1Ebv8sfR304CaS62DAb3tGSM7YK4g-YkOZNZ81cnBasD-0hVhvGAuuubjr2Bj1ieWQ2DHrdQzCedDV2yqFT_MnI3c1sFIFKYQZcu0rfTIxFeyQPZAM1h56FGrL_M5yEXWuOmlU5is2In9lloPY0Q1xcnTrxVryjtBvFEpI7AJinCoV_qQIFnCGmbYUhKBMU2SZmCUTTzBb8Yw1U58wpEe6iT15BxoepJmcpJF7Xf0886g5q-YnPa7vhL6_yFgd0xT3OsP3SEmPRl7FVu9s3eBp81dR7I-ipyedaS8XsxDtMpD9_5Onvm8C2vvGi3_V8n-6QGJ5pBNbVD0enqBA-fGOr4EZPW939KEs5IK53uWIqh-q6LpcvzfjzhQfhiRE5xDFYftkJdkNeW8SaUX2kqtnkE-Zar-cmmgu6Q2lJX0LEA8B-D_ypmbEojh348PjLhvwyhWkLeR3-hZBg7PISgmahYrLHhf9IDzXdC3bQPvyrhcEzYNCdgTbunWIx4-zvUZEP31fER-eulgIyceT3Myue5hgv0P1IrHreDLAWTKfbwvZhdy8-o2BnlCbOPeoIyALi3bF84R9DDYw8a3aURkg9dy9h859izaSO8OwF1XK6zoukoKvc8gyXyDrANH6R3FqsJhjZ495Wd1gkPhxkuo5-xq3aDVgynGdSjaHNnz-fXcUOg6hJjV8dsvZPTqLPpLyCzHJW9f5Ka2CxlVwJ_nn29cGLql4N8d9Vs6vlIlIn2N5wTqj2r10a_ZTKgfZXyGx1FJxEcNhQLB3VREMX48IIb9xcK78yaql9Vl6yAe2nD9-ASkWQfBdiLbSVnSWdHY0ZNaFqe4D-b84MO9gstfHm9sjuIZv-y3IEXHERv8V6hGchy6CvFtJnMXeAGkDQ3SicfmPJhZUKok73HfvrM1DB2mY0xoco935dT9d-jrADTiZjHYt0H1E8QhKMGmr-1VdFTPY6t6XOvBCvjakq_knu4jxKHF5R7fVgTOvm8Vl569E1uhPzHf6dGErNzw0c3LGyltDAGyU1Ez5ma8-38tyTYOYhv6XNOTXA2j9blgEIzjYHI9VhzlLrUdtimiLy4QWEcOfmOFMrHQpP_rKALvPirgcrTV0UMCAxSDb-goOec9uyk4nlKTMuoF-NgaoFyUenPzTfNgNXdLsSvzQ3urgQOoNhG6edzkuhyerxjxWQzfWR-EWoGbff37CCO_E56NrKD7Mt1H6nBSSAQUcqs0dQ7t08DJHg6uUPLSA8t8Apjo3MOrKs195mWGkhTnejzJ8vRsL0rpaIvGlfKxSepAlWZ4AS88o273yxuBQ-NDt2Z2jc4fKLHH6m3BspiR50KuT_K3zjQ4g477rAkSI6kFjWN_3TsNcLYb6GLwwPh8Ppi2UgJwVn6-r_Kxz_iEMPke7zC9C_PF7HgzW7-MD4_6smcgA1VyZv49G4iGmoEV8iUfHuEJIksJg6NHIbJv40LbpgCVO87T1PfW-r2PCn5emt15GAxLgINY-i6q2jVJyKvKxFK2gNmRY1onoiuJLoWyotAJfwzK57HvDbaUEArhx5AoAxIPoUhZeca5JRuu-3SwrpVSciVGW561TKko5hdIR_2kdWssc0kyREMuwAc_t4yC9txG-j4kaK-8u-TMj4OWz3Y9ZMj52XBUoaX28NmmioOzUwSFDnALd2M1bjNgTFUqVL60xWUacvJs_W2FEEW4M44ir6q2uMYbMEQrhgEiS4wnWLvr2mxnxyzXsTdxi43JmxWvH1-O1QCFRljrzbL94XNuTiYFY-HncC3_2SjWGWgpjYly2BJ3T_opw3GzWzfNvwAmNr4QEq2FsRP900xwYhUkLV8G2zHlyWLRo7KtumGh90RJB0VzetyvuOCNLDo-bM4S3NIwAlnVEBlUGUl0jjgVALssuQSDMBIL2RsZduA8DprLpOkZ6RPLsU-1VLOn7o6bOI9OR7Vl78Pts4Oy8dt3dfNQaOWP7HNC0RdGZo7lsyZJeez5g9cywgp4Yee9CfkUGM7duK6otZISQKVyzhrT_HYEsizuG2DDBhW8-oUq7Ez2tHHJNMXxbgQzkRWLI9YOXDZZULqDHVRKlimMD6TlmTnCvBPO5qRdmpa8EGtLFwjwqF6pR7tfYF4Net1CT52sPqRatht4Q9ikgIeuNpLPsp9ogxrItj1VCUiENwcG_2OEgNo4ipt8MID5_QGAEIRdqiI1LNCYCcUmdiaY6GlrledUVfvFi3IzHE7V9CfYPE_-7TgOYprcd7VtYFuqUnMJ7MNPuEk2BGuvT9WIFQEfgvnrnOPgRZsAKpaRQO1SzjD0tUyow3PluFnDHnzdgZC3l5zUU669S_jr_9SeaN_MAOB9FvgUjbW5ohNDA0uFdZon2fpOXu025BqEvt0t683guGdTrUS8Mum4tceq92gKoQEWwZSXKWxvbOabeOY087OaJjVBZ11cm2jUndsv8kYqUqCr5JkAQqXQdtH2Gx7DJVArRrs75gAyL75GcaMypMOYUvGJmZH7C-9vT9K2BriiocT8yuHK0ykj-NEeIkkxyBsZiwjBJmZ7AecFqu3LF_nECPWVDoXmes0nBOexu89F7GHIog-WB_u1tp6GEmdqjGuzg68EBl8GKFSPo9kqST0XmPyqVqulTr97hMcp-Citp9uHFx8tWCMP-m9wZNYJtF1uSHZnfCmZw86203Rp55Ac4HLhqjAi2mw7PiiCwMT0rpO4g3seKF4wD00iaOszMUnjXgJZ_GDpMTXHdJ0S0_Cq_vL24suiPFCL5idHXCWEvVnZfBJq1o0HGhDsPOjdjBYkNtW6IYmRnEiZ5YQSA_zwouMMQvJ6U-5851ohf43ZFbBnADz7A4-gjEAmSZE9NrhQ8VwM2RXotO5z0Py3TRUyCwVMR8ILLRbg76dC-VGsx7T9MHxfUBlHDlAfFpR2riloRduMi-KBL-GaPYnwGA_ERDnBLARZXHJOjCaEIPmNl-cEUkgJCBp70r6xH6l7XJNg_8GaMnVdPauYSTqfekGOgZQxrxnOBYHEfu1Jzj4A_5SJ6AUf1S4pgtMplpnRJqjBI2GwStYH5mUAzZ0Zp_9klZ9oh4sIPCxL8Jy-f5HnxyenJFG5AX-YKiXvyj73ZZfYmL4uprxrvb2xAqXzXBbpQkR7mU5ehRv4grnyc0VwKqwtm0GaNLgxZyDCentdUddvPdXew9FjdJOr64KKjdZr1NBez4FecCxUTrX3nbgQk52RBbLq2LWAlhzZV4EdEOZEocaIH2SIAQwcBaiwJr3eGjr-eWVR4UheBQWyZ1zR5ahAhluPd87bUFxI-ta3Nh3o_LVP_jKwUvCAHMbn4510I21qzP_B3mfXQJlyLSQy-9qkmqC1DmHZRPTIW_TgbjL7jErIxYx_EFP0UTeaZXHrRtY_Op9nPcVgV8GRgB1LLjLKwUkmSnvrTckk4PAh86LidwI44OUvfKku66GNX_II68U35Rxeo1cqgwcJV2rgzPGd1FnAAbztCv_RBnKUTlhrNK8GGhKY-26_p03LDkCmaS_vA0YwCeY5NQYbQTG4uYQl4qjeMVSlne6g6w9_RWhFEEgnxiV8XHZFZHYFZ6RaZzPkJ86CXiKxDvPaC9v8X2zSEd2wSkvEp2a6BILRZJM3eTgsoUbKDszuNRziaiurYAmQu674FRV2tNp4lf6GEzgD4KCV3r8i2KSPBbgIR7lHUI26u0mLf8XAgw1oEWMAqJDlS6REBIZ63iFy5zd3y_tSK5uj3L8DHaxGgHlhssouanwqDwC9jGtZbUs0T04U-unpNJku09EXbQw6tV5kYod-KYnWltMF797dSlhWeeoGhVeg8bayifDb6qF0iS2oT1kURXJT770DmdXgzziIN_5mGFN-wHHXW09BijaMngR32mEFmHsSQhrjhdGGHKMbjlluLH7bWYw2vu05P6QQ_EAfRglGr7gERkULOAvLA9aN6as4yzvHfpKG-kmpbgxR47XpAZajaaYjk88iI3ZAgLWVzr0iFN2oy9cUYevcaAR2RnTg_qio6804Pq4sThHttf0SQlmYFTOhybxQDa8Nvq5XtSKpSyxEli76Ib8Hz2r3-bapK6_nv2r6x0VY4x72RV1Y2mSO1lwQE3g=="}
+**Ja: Der Wochenplan kann formal genauso aussehen wie im Dump und trotzdem über den falschen Schreibbefehl oder ohne einen nötigen Moduswechsel gesendet werden.** Das Byteformat ist bisher besser belegt als der Schreibweg.
+
+### Was sind `historical_*` und „raw“?
+
+`historical_*` sind **Verlaufsdaten**, keine Schaltpläne. Der zweite Teil des Namens bezeichnet den Zeitraum, der letzte die Messgröße:
+
+| Beispiel | Bedeutung |
+|---|---|
+| `historical_day_set` (DP 110) | Verlauf der Solltemperatur |
+| `historical_day_now` (DP 115) | Verlauf der vom Thermostat verwendeten Isttemperatur |
+| `historical_day_pow` (DP 119) | Verlauf der Motoröffnung laut Dump, **keine elektrische Leistung** und keine aktuelle Ventilstellung |
+
+Die Tagesberichte enthalten 24 Bytes; im Mitschnitt waren um 13:01 die ersten 13 befüllt. Das spricht für Stundenwerte. Wie das Gerät rundet oder mittelt, ist nicht belegt. Deshalb gibt der Converter die Bytes unverändert als **Base64-Text** aus.
+
+**`raw` (`datatype: 0`)** bedeutet im Tuya-Protokoll nur: *Der Wert ist eine Folge von Bytes.* Sowohl ein Verlaufsbericht als auch ein Tagesplan können `raw` sein und trotzdem völlig unterschiedlich aufgebaut sein. Das ist **kein Betriebsmodus** des Thermostats. Falls du in der Dev-Konsole **„Toggle raw mode“** meinst, ist das ein Umschalter der Oberfläche. Falls du den Befehl **`genOnOff.toggle`** meinst, ist das ein anderer Zigbee-Befehl, nicht der Wochenplanschalter. Beim LYRA ist dieser Schalter **DP 108 (`schedule_mode`)**.
+
+### Was beim Wochenplan offen ist
+
+- **Byteformat:** Für Samstag sendet der Converter DP **128**, `datatype: 0`, mit **17 Bytes**. Für `06:00/20.5` beginnt der Payload mit `04 01 68 00 CD`: `04` ist das Kopfbyte, `0x0168` sind 360 Minuten, `0x00CD` sind 205 Zehntelgrad. Der Aufbau stimmt mit dem Dump überein. Der Dump nennt die `04` **7-Tage-Modus**, der Fontastic-Decoder liest sie als **Anzahl der Schaltpunkte**. Bei vier Schaltpunkten ergibt beides dasselbe Byte; aus dem Beispiel lässt sich das nicht unterscheiden.
+- **Aktivierung:** DP **108 = `1`** ist am Gerät bestätigt. Das heißt **„Wochenplan an“**, nicht **„neuen Wochenplan gespeichert“**. Ob der separate **DP 107 (`prog_mode`)** beim Schreiben nötig ist, wissen wir nicht. Der Dump enthält dafür keinen Beispielwert; ich würde dort nicht auf Verdacht `04` hinschreiben.
+- **Schreibbefehl:** `dataRequest` ist für Sollwert und Heizfreigabe bestätigt, **nicht** für die Tagespläne. `sendData` ist deshalb ein sinnvoller Vergleich: **denselben gültigen Tagesplan mit denselben Bytes senden und nur den Befehl ändern**. Eine Geräteantwort mit dem geänderten Plan oder ein Sollwertwechsel zur programmierten Zeit wäre aussagekräftig. Den Schreibbefehl für alle anderen DPs würde ich dafür nicht ändern.
+
+Der beste Vergleich bleibt ein Zigbee-Mitschnitt einer **erfolgreichen Planänderung über das Original-Gateway**. Der würde zeigen, ob es `dataRequest` oder `sendData` nutzt und ob es zusätzlich DP 107 oder DP 108 schreibt.
+Gib mir einen Prompt, ich möchte das ein Agent mittels einer Websuche Details recherchiert. Vielleicht gibt es weitere technische hilfreiche Informationen. Den Prompt direkt hier.
+Result Stats: id=1030968726, total: 105157, in: 1613, out: 1784, reason: 283, read: 101760, total: 0
+Thinking:
+**Checking exact variant names**
+Thinking Meta: {"type":"reasoning","id":"rs_08656868c60c325f016b1a9fc01c4487d2a87f38b3db0408e7","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"}],"content":[],"encrypted_content":"gAAAAABrGp_P198YjQYWmvnaliF_BwtFXaXEn1Ze6l48MHAHxbcVg8oS20_UABhxD95G2VxumYBhlscZ77HDGLfky4UHmk7cTPtd3Tc2Tjy6TaGC7L_LyMBHASyjekZQfT1pnQJ7qYdr9TSDGKolrnOJNOA-AvfoBW4OhxQDRj1npZ4-0oTIPf8W7RGeElPTAK3UrxkJdyLnNRl7Gr7yOaMKyW_IXWx_pqN9kxVP0ptlIihJ1Pr8V69x571Gj7Krop3nnBT_Bxd5319XXEGe383Fe7HVxzX3GHgYowcsQXs0IgEnIk-gA2ZqfivOIymUTduGBiknzTveApoO8UCJ0VJ5xHxyVJqg7zKVxSiMCc2AqdgSiWhEAx4SpP9O5UiJELcr_Wo1KG9HdpTw3iiXmNIQPHpXOzvJkOLUwHbNJoWXxSwvnakLbuBCQjfLTy5UrQrXWG-FBxvcx941QJS9lm1TAP5YP7yqsVWFoAsZ6COl_UkuGLx3Tn9kETsI8A3lRGRdI3A0SScXKjtsRXkK_3HZq5reQqR8Jij4NqUH1wHWRXSfrCEkPn51Bh4deyBWIf_K2V-uqaKs2VWry7t0W_ez2wZA2Q3W74tPYhQ_wy5WoWm53xVQZrE73eEnrBmrKSniWVwZxQ1GSA56K_rIQS50ZUdIp8pRN_lQ6ll6DEq6qw0mT3uvSeDb95JDfsNPjndqdlpUoGn4_Fi1LgUyKo47ST8DfnY8d1iiyv-KXMrlSBxoRDni4O55KKd766iAmjwHwUWYn2I4RQKn5eArDdEJu65akib8OHP9vmbxmltvMakggAjeIVJPm2PwbrpUj1spHRe08a7Mei22FC5DVNA9cmzCA4CVWAhQnP6OT5s_xDgi1ps6x1-g7pkB_x8rBwkBOtFuejLHWs15WI3OPY-lo29fa85bymptW2-Ui3PPCGA9vSI0nQUasLOqVSbWEKftroHnZzmTHPw9fKbUUcVR0DZXqR0xZ_qjDsy4P3FqE_hXyDAKfVmBkGLyu9OHF82iQvUIz-QkAOTwvq-2nbtIB7LpLXCht00PMu79-yuXx-SpNF_NSE58X_pYa8NWrPgrLOgZRwXjL0NoTS9vAmV3Hbrs0N_V5u19jr_miUQdKTvmkbdZxfl6u51OUgC3yfI18Soc-2dzFa5QF3bSyPfJ-0XDtYp9nrDm4trXeqWBmi1UB9xp7UHrwQhu1HCdU-dpu2elm0KCO3kFbFQj76H8b6rfxaDlgABCHUoyEfaWCzZRAttFGkU8GIthrTr1j2C4kiz1VCiIgJ8Qn9jvbCC0d01Q9mNiAxaD3RcKtsSc9cX0qPY62rJC2aDV5Vd-1Nn5Wj1BOc-jpT37mW9Yj229qLVl_rs0g19MhQR7odv5kUF-kMo3UK7rM6-Q632xGzeMuPJ4GOVWDl7u9QbDfeWkSD_GRFJMZ93klyxg0KUpsTAbUKYeMO1SDfYpV33IrVZWM05QhUbs0dD8f_Hsc84rXR4qkKhShUmykEA1v1mJva6QZ6Be2zHl5ZGjeU6Z9Dh1r6rr8GvEEYCghKIGPPl5baM2oYBibBrq2yaUH6nJhIOTLK8Av59WdZ_mbdA3uAON5SoYcWb3cLjrGgxTOytaYAGrSzDfPuNjJ9zQC_Uhc2_99yfTUnNID4Hm-gMLy59E129427nZCX_zeb27hhEMUsEU_Myi7Y4hm7h5tw6iMq2oU4P1PrQ8yO9vd0gRh7SV0MO8cDsHslvcdaQbKPNQWAFkaR6jf912SYHIXFX_JUdq4I3Hb3lgYsWcHBw1w6fdL8Y0xVEuZe3pRw0CtVGhPJ-531bqyn0XTcZsSBQhAJKW5uhcppXNcgYyU7t1Z1hB5NiqciTPBDoRJaSD5dyQxbE4j4o2wLuf0_NuWm8NflySrr06_BGFqqm1FaavfTSdchVhh_EJEUq-Lp-yTvv4C92c5D3uQ2pJ5hpKQw_drWEIKS-H9ZUlAw3ZLhxWCrRYxs-OyLDR-AcmQYtQUtGaU-_-AZiWk-tA5iGUXChouu412-MQzaGwf4S0Jrr4_pXZ3lVPLmaOW6tF4do1Cap-g5ykdKr2FHJeQjXOnslCNb9JNbJiIyKfStLV0G2ZS7U59JMF1ISRm3yCbslyZHQ5RF59610XtFKenYXzk2JEqZs5L307wwnwXXFrAkNxhu6tyJrJO5Rb28Yg8W6JprMxZqpGn-52LunsBviu0c02UybmiESxdZS-hKZ0Y401ef59pDmgAaUzZ9Ndp17KJZiph3ToqK-6dhiF-FnzjymjTBsc_FoHm55xIdIS64_YsGJ2ax9F6d0pTzf3weRCp6KKcsD11AR_pbob5SQ9oO-McLHiW3oW24Haltunj-LWOxmLxkfThIVK7A49bAB-pChIjVhN5JYOfgipFb5ROpf6LUMH3VQQKD0LF0YofhggBt-Rdp9N9yYjM1jUaOhRKtwFwuJsekJbK9AntJy-9Y_bGuKpPZwvQ48Tg8MKioia-yJXoOJXVjqb3FebxOB9LJoVi3ZMywWI5hihhBviUbrE-Xrd_tQwRXLiv0XLoyWIggYLL3ovP5dwzy89MZ2KTM4lJLae6FCnmU72Mh30zuqiIbWxX0-a6jvXn3Kvd6ppjX2MyJrzI96HZ7skEaaFZhJiZMSZumMccvpqKJW-9pPNdu8NH9fsn7NyLgTxIRHMev-CjF4j51MXtZGI8L4L2dNrdspfzz80FO-AZPf3shrspcxvyTkI3tdxcMomebMfXva0RVST9UC_cQCNnZkh5pgczVm-i3LKUSWAX-KxyUpxXIP5S0vxW3iczWDQmTkvoHwHArDec4w1vw-sDPJjrIgUGo-qgMlr8SNuJkjdoukwpVKZbYdylLQuND5HeOJoABKz1IgTY7bDQpft3J8FtcAv56MlJ9ImrTgfV1ECzCwNDUeWK6Q3sdB8imTWdPmYoHxq4R0UaSDh4gbQQOS_1izYvHHyvMbAlsLaBwI8g171juFSrqGOV6mnqU1t3pLxdBoP-FYxvr0sUkkMU0wFsx38SI4hcBkI00W_AlobeclIkNE2K_9kxlj2R5jpMHF5RYEYcY9l1frZGvCaxGLlL_QBBJo2suDUZMc3mvklW-ZRYpRs9SCgliVStD7ze0hs07GYJn1lr_uRgit41Kbl7c1840piqa57Mg0V4206sbMyM0u4QrPXdq84YUjKdTJDQBn4Ttv-nTFA-j5N2o7awxqi_Is2d0mP5kjylKY7mnr6RrcpZIdUDF-YKcsfqJRciMMWOGC74rt7k3T8j_47GAWKn0hLNETl5ayAbA5O8mNmxpewNnBFOgPYHgpWoyurL2HUBk4MhPeE0LuoIKVZf4XG39Mjo6dBp0iEHE0iN1yCK2j7WjqlK2Z6yEf3oTQwveElLrvBHGJ2VTlt_Fclao_DaMNAFdrUzVuLIlCP5YmmqZ53cVEDVQWaw8mlG0vlYExMkjdUAi9tEOc_PqUDi9o3Hz3p6-sV2SyJ27z6b7AImHPBFguDADDB5u2Lda8_mm9i4V7_O3zAeYQrud96Rxs8IJjONKUNUntdDx-15O3kNQ9eLOnXQye1DotXmBnOPvUUbUUyXpSaztFtBU8pHPH2l4N2uVmgTzdVuvGxFI4-3RWNwdpGo2EVt1k_7uNHNEgUMH0GwlbYAGXGAontg7DDeTwVZbpFmH7q8J7Bcmu3L4gNysuzEAh0BId7IH9ZxYYEiLNkJo2UIZFivFZ96xCIUe366u_vFKoAxc-lq-1ZzP0vIIe1ob15YzxMOKvDCRyP93EMo3K-zWnWwoPbmExPP1ghYZYQ-c6t0iNwe5y5AfaEgDm7ghqU6MeszcZe5W_NPkZMPs4y_vTmB9SaDlTuBBW05VnccEHXqLvXO3UfvIsoe1nJLi5wi6_i7-fZvC2fPHhColhnzfGl1Ox0TjUGrgwYDm0aVH_6OzTmn5-zoCV32JjYmtSPghgqgCFF02eAkGeO9aT_lTry5F62NuV-nEVgOzTfMY8C_9Ji8ay2AFZVB13X7K3N0-cWQY4boAfGn7CEYjZQAksZcD7a-Xe9t--v0PxW0WS1bRP5pEvi7SXv_MSK55aKPiNFc6-mmf6gVmXBvntzyvHbEm63KLlCwyGpQInNMK2a76lp7rcDXtpaO-M_sYH_xELH2IPULSrqUjSPJlJwwsCIriC6E7F0OOjbLnuwBKwIFbZD-Sm9MTOdLVAUQ1MZovcxa24MJVExRqu83NSg4otzVy2AmOCyvZBw4iWY8x_jh1m3Ky-lm6dox4l8YAb9reGMtb-eWLSYlc8O-CtouANsUsEATQMJTUOvYs-zU1c8jO7vQnf8PMwa87wMWEoCV0-KiZyecRRmCUswoCuVsP4q_gq9yZR586C6WN0oDTeaZvyiRMfkpjaxgBmm0xE-RR3QxQBxNuq1gvUZoVE9p3IO_OsjawLfC0fNoTigACNBPuG_j88SyzvO4Tez2x7EDuhd8fg34SokP609Vb4gbsms0ynr54-nT7IHZVBOi8c8i4pJ2h_JtQ40JacOFq4O0x2rbaJGe-MTZdAltQkOObInMiS6xVr3m-ogmefHAR-N_eYGmUJEgICZYzcPTGQrYfDxJh6okLGZchh44FOgbpZsbHlSYYVJKXc9d--0E0YXAy8v-8x5_vmRwGmj9KNk0P8J7vX0u1x702X_kQkXArCHDD7mcJJ95A4jfEJSt_a8vzUmFQJcBrXxwgMkMSqD9hMGc9uLLR8M0Z2vT0XgzapUlFTADCvbMdK8yERxbyfFSZJ62fm9PLAHI5F1O5zRm5zRlN1jzsnIYAAxLMeEbsy4kat-TdzlGKKjPuCRiE7YKetgBDz3BbiqOXCqg6ywxfRUX-EBkLWYpwwjtH-dDcLlNCRbFa0YXvzQemR6NVVxlkMnF0XYK5qz0OCVqaoGvWkaVB42XzzfxxqEeqehi3GKT2-H1T4SdkBzZkhc-0qNKkecbO6VfKo-8uHW0L8yK6c9KSbeuIU7mjiton4d0N0ur78ekI8UK5PwTBiTUw57hfjmxcxQmDTdiBK7Byk_Ytr50GXnDxMRb1dS3UuR-D5fQsC8GKS6AzC7kVuK4MmRA2S5fUtoJnRc2k9g5xBiT1_fwC4i-Ppa3M9eKYItQYlRcF085l3wA-9l4iwAXBokCrSgq9Xx-hVrhbNVHh4Q1Q7aeWzAgAvMGyycWDt09qdo5m5Fg6KnEWugOAsKipMqMTLfyJTXaByGzDtY3Xai8XAAUE1cq3tgJ0H-etU5hA7fVAeLGr-hyorEKIfW0rx9I7oo5d3dyQhwj5WZTE3wUgaAFDgUnx2T865TA8PTMnHoJS5TpbZUeFBVlV_CqRwkS2b4JdNVVXDtYsQNPQdqKDsOy7uMbDtBHIZKIzAyqbbkltDcnMeyKX7HNW2WcVbSXUeeLO9TdWuTeZ5xvdaGpoBF5uzVPrD-YDzxqHCrkiplKc3QgGEQOS3s0nDgStb1eJmVyvJVBoZ2UWLEJ00Va9j7s1llWoGyyK1HYzrlwjtLEaZsWPw9n_8X5CiV6K8K0kRY-Xw-dPmDA7F4pbcD_HhjqIpCd6jkBSjFsFDR2_oIwbgybzIsVN3KzPnZWlrLI3D1_0iRt0-0eIaNMaxYWhjSFBCB3jmAKJCGq9-UceL3hpkgNcp9R2X1F75-2Dgit6ICyZBX857ptvKRH9qfw9avQz6Em-eWaMQx16kAgD3tOyHQPhfX-uf1mz8l7uh5r0jnwp91LKQf7slel8pAAseHi-lT25QCXfpka0BlLeFU_SC-8C4dfO9qa0ncWgd9aACIacqUzpSnmtTdJKi4Y_kHBPcMNJVkGkakpIBlU4X8CCfSP8u7s3cqQ3nkXL2_7nzWBbTood5WIo9T_oVhk3ijSqpijyMB9BWPOnkPZOeVB8-DyuYOBMfuyQu742ZbzvTF7C5t9Nh_F4YwxcZkz8CndVSQC-gCy5Y08RFLFkYJBWrGSeBibwjNPIzy8RkaLeaesQA5NdFi4NGRC0ORvDYRgKQUOIT4ZQ5JsDIdT1hBsCYrHI4uWuCyptEbtbI7yOQxZ8CGQVBYQdVcGkbzfFberdbuwKufDwAxLEoICrmSM_Yr06IEXKYNwBPJUUuDb59FvZ2btuNf9_bSXuXRY52qHU41EwmtHmIndreprNzJtdMFBTs5Ror45X7zdz85Ukgyd4Nuinv2xy_Lr3FdJFSSnulg-M342ZISU1y_uebr9OOxbr1Up-TwKqvMsNOYQIWwQlB7zVZOpVfucdSKAPjUksmA9j9f757H_RNSA-wEWYD4SlLsfVsxLDIFMxYVIrCiYvp0IDen6yfXFRPKZQKnuPKUuTY1PJfwBr1TYXYGsdi8VMTM5AvG8rrxZ2Ar0wHdfpak7TQv4tGNNC4FG2skF8iZrdqPYQDd6WmROl5esRKGTmnRuQhesximcmQGWIK_-_a6-EZ0u-eL1Fyp8014uo4gi6Dd38UrMRwbq2EIZBV66TDd2zagBZnE9mofAdAFDcBc1ZTixs_hEUKXyWTFcuhkzYXG2Ym17W-5dTJt0vAI_6m3NRO6_1Mg284cOZfquAxJjuva4GspxtxCs5SZ0kuF7MCo7OXCCN1qEk64RFwoUPYnjBNJXVnaT4_Vv7EhSkqv5RKlWb6QXpkrQCARuYRAuZ04xHqE0dCxjCiVDEsY1KwrB9cVxoXkrn92c8FqLWUyJO-__jRCfxB5CpHkLOLPWrf2Uex2KnWdm5glRx8oV6MnAtcmUldW9DY4R2pG1CiO3RyBNEYmIuEDpAnRTKxuWb_h5qyRGnwKri2wgdHP3W3GHLhK2aONRup5c66Jqt2Ffv5eQoJyJt20J83sj4TqxDuK7ZA3mNkMxbR0-kI2vqJktyAHUSFGZKZJ6MZQEkBy0o3k_6FTxbOBBNZKHbnge4BHu7yMjJEtuXPRFsvNk-_lj8eWEsFycaI9gubr0uEPfSbP08cv1cM6TP7avvbqnYDtS1M6sXYoXnr8UTfcOFyEAsjVBr1VGNkJSvDraFsH4AfvRSxRxj2Q9elj6Ii6YuAAxs6hFlB4NNdpqB89FkdARGAW1tOSmNXWOQ00nWLUk_uIv9tw3yYYB0K3xSvWhd-tMZpcqPlq3gqz7X-YEtaYW_IaGtAmTeyWRLI-0zrfb_aBiTlvtRtgaaY4RCSOGkapE65qdRQh0SJo-HwcLMsUa0h9hFVY1o3UMNtPDKFDl4LUBX_Y9qODoJQ17q52BIxfGwH-2cXq35AcJ6NR2yOQd8OOUY6T0OX9rlIYErAu25C6n5m384SASTKEKiPsRqIWsb2pTfLcBIupCE93TsfLzcE26g_NIPyJNF5CtEMOXdQYtMJrGjhISJYic23TZq2zoJkWV557GFnYZZsgY4MKFNhaT6wF5fp1hykX5fPqeZGiDT4ykryj2czG321L06Did9t-s5SOOyXC_lp8lyXr-GTpgVMJjS_WLOBG9m_ITT_5wlphKsB-KOxzuJqBJVKXOKK-gOyDydyvKl6sI-t7q2UdmEUQz_mIgVeyNqueW-kE3lHqQk5LI0eBhvtRSqapJSMXZmBTfy_cSAq9x4dlIMpVh0Nfckadp2nEhVLGShhvoCl6bNSngKT54tTy6HR6xRy5Zg1wcALMkN0Rhn4eEf0ruRZWxD0bWxDW5TthZfSP18bsdf12PKC3C0rbPa7x-5i8hrVx_tV-AoG3Qx7DEEXYGy-JkMXcceNm4p0vKT0svfvGt4f1-KMch5iCfBRzpnkEk-HI"}
+```text
+Recherchiere im Web das Zigbee-/Tuya-Protokoll des Ecobay LYRA Heizkörperthermostats. Hauptziel: Finde heraus, wie sich sein geräteinterner Wochenplan über Zigbee zuverlässig schreiben und überprüfen lässt. Suche nach vorhandenen Implementierungen, Mitschnitten, GitHub-Issues und Herstellerunterlagen. Eine allgemeine Anleitung zum Einrichten von Zigbee2MQTT ist nicht gefragt.
+
+## Gerätekennung und Ausgangslage
+
+- Ecobay LYRA TRV, Zigbee-Modell `TS0601`, Herstellerkennung `_TZE284_aboo5u7o`
+- Tuya-Cloud-Modell-ID `000004p85j`
+- Beobachtete Kommunikation: Endpoint 1, Cluster `manuSpecificTuya` (`0xEF00`)
+- `dataRequest` funktioniert am Gerät für DP 101 (`system_mode`, Bool) und DP 103 (Sollwert, Temperatur × 10): Das Thermostat sendet echte `dataResponse`-Frames mit den gesetzten Werten.
+- DP 108 (`prog_switch`, Bool) schaltet den Wochenplan an/aus und ist am Gerät bestätigt. DP 106 (`a_key_home` / Abwesenheitsmodus) kann gleichzeitig aktiv sein und setzt den Sollwert auf 16 °C.
+- `dataQuery` mit `{}` wurde mit ZCL-Status `0` quittiert. Es kam aber kein vollständiger Status und kein Tagesplan zurück. Ein optimistischer MQTT-Publish ist keine Gerätebestätigung.
+
+## Konkret zu untersuchen: Wochenplan
+
+Der Tuya-Cloud-Dump nennt DP 123–129 (`prog_data_1` bis `prog_data_7`) für Montag bis Sonntag. Alle sieben enthalten im Dump den Beispielwert `BAFoAMgB4ACgBDgAyAUoAKA=`. Das sind 17 Bytes:
+
+`04 01 68 00 C8 01 E0 00 A0 04 38 00 C8 05 28 00 A0`
+
+Das ergibt `06:00/20.0 08:00/16.0 18:00/20.0 22:00/16.0`: Nach dem Kopfbyte folgen vier Paare aus Minuten seit Mitternacht (uint16 BE) und Temperatur × 10 (uint16 BE). Die Reihenfolge in der chinesischen Textbeschreibung ist dagegen Temperatur vor Uhrzeit. Der Dump nennt `04` den 7-Tage-Modus; der Fontastic-Converter interpretiert dasselbe Byte als Anzahl der Schaltpunkte. Bei vier Schaltpunkten lassen sich die Interpretationen anhand dieses Beispiels nicht unterscheiden.
+
+Der aktuelle Converter sendet einen geänderten Samstagsplan über `dataRequest`, DP 128, `datatype: 0` (Raw), mit diesen Bytes:
+
+`04 01 68 00 CD 01 E0 00 A0 04 38 00 C8 05 28 00 A0`
+
+Der erste Sollwert ist damit 20,5 °C. Im Mitschnitt ist das ausgehende Paket sichtbar, aber weder ein eingehender DP-128-Report noch die zuverlässige Ausführung des geänderten Plans wurde nachgewiesen.
+
+Beantworte möglichst konkret:
+1. Gibt es für genau `_TZE284_aboo5u7o` oder eine nachweislich verwandte Firmware einen erfolgreichen **Zigbee-Schreibmitschnitt** oder funktionierenden Converter? Welchen ZCL-Befehl, DP, Datentyp und Byteaufbau verwendet er?
+2. Gibt es Anhaltspunkte, dass `sendData` statt `dataRequest` nötig ist, dass ein Tagesplan anders als sein Report codiert wird oder dass mehrere DPs zusammen bzw. in einer bestimmten Reihenfolge gesendet werden müssen?
+3. Welche Rolle spielen DP 107 (`prog_mode`, Raw, kein Beispielwert), DP 108 (`prog_switch`, Bool) und DP 109 (`prog_data`, im Dump als veraltet markiert)? Gibt es Belege für ein separates Aktivieren, Übernehmen oder Zurücklesen? Gibt es Pflichtschaltpunkte wie `00:00`, `23:59` oder `24:00`?
+4. Welche Geräteantwort oder welcher unabhängige Test weist die Übernahme tatsächlich nach? Falls es keinen belegten Schreibweg gibt: Welcher einzelne A/B-Test hätte den höchsten Erkenntnisgewinn? Nenne die erwarteten eingehenden Frames und erkläre, was ein ausbleibender Report offenlässt.
+
+## Suchansätze
+
+- Suche zuerst exakt nach `"_TZE284_aboo5u7o"`, `"aboo5u7o"`, `"000004p85j"` und `"Ecobay LYRA"`; danach nach Kombinationen mit `prog_data_1`, `prog_mode`, `prog_switch`, `linkage_temperatures`, `historical_day_pow`, `sendData`, `0xEF00`, `编程模式` und `编程数据`.
+- Prüfe `zigbee-herdsman-converters`, `zigbee-herdsman`, Zigbee2MQTT-Issues und PRs, ZHA `zha-device-handlers`, ioBroker/zigbee, Home-Assistant-Foren und Tuya-Protokolldokumentation. Suche auch in älteren Revisionen, PR-Kommentaren und verlinkten Mitschnitten.
+- Bekannte Vergleichsgeräte: **Fontastic `_TYST11_yfmeg60f`** nutzt dieselben Tages-DPs 123–129 und liest das abgebildete Byteformat, implementiert aber keinen Schreibweg. **Nedis ZBHTR20WT** nutzt mehrere gleiche Basis-DPs, bietet aber keine editierbaren Tagespläne. **Tuya HHST001** schreibt Tagespläne auf anderen DPs und setzt `optimistic: false`. Eine übereinstimmende DP-Nummer oder `TS0601` allein ist kein Beleg für das gleiche Protokoll.
+- Nachrangig: Suche nach Belegen zur aktuellen Ventilstellung DP 104 (`motor_opening`, Skalierung widersprüchlich), den `historical_*`-Rohdaten, DP 135 (`linkage_temperatures`, laut Dump nur für Cloud-Verknüpfung) und dem unbekannten Server-Cluster `60622` (`0xECCE`). Vertiefe das nur, wenn es belastbare technische Hinweise gibt.
+
+## Gewünschte Ausgabe
+
+Antworte auf Deutsch. Beginne mit dem stärksten Ergebnis für den Wochenplan. Trenne klar zwischen **am LYRA belegt**, **bei einem Vergleichsgerät belegt** und **Hypothese**. Verlinke technische Aussagen möglichst auf konkrete Codezeilen, Commits, Issue-Kommentare oder Mitschnitte. Wenn du einen passenden Frame findest, zeige ihn und erkläre die relevanten Bytes. Kennzeichne Cloud-Schema, ausgehenden Zigbee-Frame, Geräteantwort und MQTT-Zustand als unterschiedliche Belegarten. Wenn du keine belastbare Quelle für den Schreibweg findest, sag das ausdrücklich, statt unbekannte DPs oder Befehlsfolgen zu erraten.
+```
+
+Der wichtigste Fund ist ein GitHub-Issue für exakt _TZE284_aboo5u7o, in dem ein alternativer Schreibweg über den Saswell-Wochenplan-Converter implementiert wird.
+Result Stats: id=102997580, total: 105467, in: 1905, out: 266, reason: 84, read: 103296, total: 0
+Thinking:
+**Requesting the missing link**
+Thinking Meta: {"type":"reasoning","id":"rs_08656868c60c325f016b1aa090b0ec87d29b092fc09433f48f","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"}],"content":[],"encrypted_content":"gAAAAABrGqCZLGFDfXdl6cfn_oZmHWIMTDa_y3jaPxAVrS9Xf5UxALQpMz5DNMXHm4Bkaa79IhL2k2c4ljPa__LhCfYjS81afQJ4miV3Rx8IHuo9fC6-LRZormB18LymBDRWuDVmRvZYi7h7acTcA5mN3V5F88yulo_4BJOSHoWE5ZytpmXGOapc9g2BmH7NB4qZX1GVgIatB3HS0RANZsbDESd14Ua-TjqmWrRSyhk3ZEZpZKGc9M72OYyCOZ5g7cS1EskbldsLL1KzKA5e5njSlRRJzImCvFmtCGmfwHLH8Y4TTvu8EouxQyNLAzP1kZZPr4N8oRcCWmPgf9fY-PDTLdgj_tgpCzpNilhHyyxPsSxpoR2g6KVwt99rKDJ-OsW79hLzU4WYq7DXcxKMTib82VJ4GuLka4B9ayEbgASnUEZ6nXsxOAb9nQVKjInFn0o49-_l3XGF8wVOiLsKsgBkdBVxy7iDvjXLDq61Vd50iaQR_oapocYtzAmU25dVABuiYLDZTYLNQHTf4K6Xc2We6K4PSSVhyvUricmA_Al4Q71NU99t3wCRmy_D_PJJ74MGLXUpGd6JbXIjpn75hxvrZ8tYQXTFLkPOSzqlSNhRBQrhFjdxzZxVj0EJNqCViJOaNzBmGJLBThQHdGru7eexS38mf6ru_AuSLasrOtxbxWX6xbkXAUrXWV52hrTsMYHA3r_NwAk_Bdx95ZDZ5WHU2bUcBhew4No76h8zpzMt3cDNFiZrG79vn3JqPSdJM3s3pLxPEJrP1kiXVrSjhrWJbHU93YcChvhZSMuBWgK-zM14oLc66cQBBXt4w3qsgdRnyBd1ZxwlFz13BBABxHFzl2ryoXG5xOWCvO6uiGRK3WPO9lkpXxsrqFRA662vdMiGusQkFCjcwjqoEGuz3nMRDath5o3aY3ZvIqX8WVzguMCZDSqbfEy8Zk2XcIA9Z2KLDwwQWOxsbjfky1vKFCG9n1PvNxIOWJzDTwAvN7zzWVnlp2v1FGudbFzuKRBM-xeHeilsAU4DHOaUaRcHUD-6IQPbI4cagcN6c7aAXeqGpj_siHXvCbOjKN1v26aNjVonlREznt9ANKYgNU3FmBjhueBzY6ZLqjs24QhZPeX3BV4vuOWyLWXFxMHOMVr6lcngy8z7bUbLbDbKNKQKVVfy88d34WHCTeQgGnka-zlrXgHAMDYQex6EQpZcuV64wH1jygSewhA10Xax9Liy78bFk1W1zelQGojCOKofDQkTn3vvO-XmMbKu6UOkC6WKdkTIqqWNxxGVVbyaRADtU36G00t9AQEp4BCZjItJfExnNQsb5oyfzyPAUoDbA6eOIWt2yxiNkqwoWwhVK9Zv5phe0o-lbnqepvLuLIt1kgrVMM0xZni-SjRwQzSKcE4-6cZ12d9ivp1obsUxEX4q9-9BGF4yTKLE1TFzoE4v7lJFrYCSzeOq7Eqi6L7NnlVmnXsmod5L1hrT1CzJnGQBEyqb8F6zgFuAo2mDgqvdb0INQnqliOUncdlM5BaeThBfnP-Vuuz0Yfci6P5SZ9wenosBkONElL_6ToZ6OmNVXtzTVW-3DgctqvV2GCLiV2kC7nkqbvbnaNKrJLhJstKaOZRCOQVhOmxNFx5mapcKw38Cr6oEhBUN2Lc0s4nMJf3m3Ad7I75iy6xVnl8j50jsB7GCsN3wNPupFyzKQ2fVTft0ojcYKjEq_u01vuCZMVqYfhtLjSmNqlX2SuSyS6PjmYsZ_0OpascfHW7mRFzzEY4LW5QpowehuHj8OVvn-da7O3SXJ7AoSZPyXKjI28ApFkuGJMJtT0kEGhTMuETDu4xPyD7mLWF93QG4atwwXXifvqFB82IXhHqXJP_N5dM2-1WQtDLlMCgJ7OyPQRp-4cK1PHGKh3xkxI51ie0L3oJqtZykEWWUrRITeeFwo2KrrUHS3hNSdoI_twKT3ZcMDU3Ys-Fo1iS9fLapRpKCbjHI41MqmgCecfSQObi7THK4kU23nCB8v3EHIwMVrHFactMUVn_B6-MpRdKPby1-DpY4P1lKFNMU0_GjpBTkbRBlOCfQ4YbuY8VfxEOvun0W0rJsKSrNX2JW7za67IVScZmr2C8ruGrVZnERrUAGtwMRYT-NuulxyXELliS9TSBdFLHj3ZN0snEE2MuDa-K_csfJKnjL5gqXSqYWrmY9-81OFvzTZRjYUMm2zJEAcC60e7vxto7mFigqiQOB2SdNQa4Rwv1Ov_q3kAPIa8593f6pJsJz0V-iXU69tIrgV9UDe_uhUKU_NdWuFvbaOiFAJ5Il6_zoqA-Z2Ppfv-puUottemU35hdNFOoZ71Q9EA1SL7psoge41jjv1LJRqZ_gG-FcOGkVvJyUT9_LYkXd4OMJFY2ESAtY2vlQ2Y3Yf6j219c_FcKb-yQoDfgVP5re9l6ujXrMoLpUaVh4TzdsIaQMgMphfsoHY1iJabp94rGhM5U-0QtLyV0K2Xm-PQDmcPrlCImQvyFhNhUqf8_tMqeoBzQbAA7m_7FpuUopt3nYBvQq6AcO_4l-6DP9yCB-vyQefZhvK2XA6u5lDGAJtDRfYgSY0YE4Z7MXiKyWeEQDbIgpvLfFq9GzyZfWu0B864Av2mrnTg89jXrTn47kWjQQ-ruNCXcB5ksaruw4mpLW63z18MLxoTXkxEHuJwV-onnOUOaiqHV24Cnly8Ea8YH-_4v1ayGxgpfsTpNCnCJ9_dYnM2h5Ir9eL74DhpLQlYZO_hD3n1kdcGfG4qiw7LbSLp_k3JkG0jHTOcxfFtRIkVVI4MzAdZD5EDq5wly6jkp19-IcUURLVX5wqAv1BAlHjhd_DR9zCE58cOW591lVz3uj1mMwOJ0iIqw9j-K0zUV6OI-hFKmq0AnlDSXNlsFYgPnDWaZtToZ2O2rpqB1tHcrEUeD8g4QsOymVtrAGqMl6uyU5IurJfnVkfB2WWMvexC2swNuSD0DgSvz9ghZMG7CITov_eC3qZsp1BhXIMKFtugN62deJygratXsTfPMMsEHiPgbrFClu66NvwvFxrOSk4DM-BTi1jW3lD6djkG4adzuy6U-uqkWTgOepEZrfhvIfTwgC2ugiPuKot88ccTkp3GxSdmFe0csLkwI9xaAlYLVP53lj8DvKEzgg8BH4GNda2ZSt3VJiY-7tRsLQPHwiwDU4KvnqYS7Ujcu5Lg_V_uK3rDcpoO4g24jvGctH7NZP8Gd8AV-0HAjfFAA_V3QV6uILJrVOSfj-wdqXiT54MH_N2BPNf7tXvaddY2DbTXfihyPTdkcdyKIkGvcT8k_PmlLRWpA9poKu3_VyhzLRMWfHHqqjZv4lNWKHSEsagpfX43pVLVs5Td3PpgsbOtrat8qsYxkQyIKUbmRqpAIVJkXLv9wx1SPMokS4x7Qh59BDgp_Bov4sP-0EOK-TfHdc_xwaE0oQyUnLscUiI_9dAmhr2EyJ9gXXi4_wSvTCFodUrgcdb_S_frt0KISjKbtL6uU5KZssZFW677m66LQuMiifqfl6wcZf6VeTZeRPcef4LVxhUdKjz73zV4JczbwpvZhJkvK4kJnu374nOcSRwRhY4hm4vVbvoopLZ0VOExhRX-jRC_4ZkqdQ6Xe3Wrd4LmeATmmcOmdCMKjIqlKFCnfzKF34Sot9fQOqurfV76MpObIRhKJD2c-3ZPkzPnWMKsdai7TUQZHE-leEZSpmNyeYEWihEf1wp4wP5OLERIfulR79sfYelkAt7O8bIDOxglwPlT4dy5rAFq8cfnxeNjXQ249QWv79FsiEJS492hV7nKoy4woyuH57spXEwC2Ho-K_jXEO9A6oQngmLnfU1fhlyN576IhOg84qxzsbzDldIjFnLfgKU2_USeVGjzRXzEMjzwYj_t-LsTnahF1oP3pB2hTW0rLDpJcuuIcrSzftd8-YlFioS2NEk_p5GP-Hgr1ixWanBY0eWwLrwHdE4W3q5gw_BHHe3LhKVVMq-FBfvWBpj4VV-Ozn_rBcWEqBOmYVjHPb7_ckjpqA52Rxva0g3PIot_nwe5rvLeTygOcsxnLqYrpCu10Ob31ixwfabO_kOHk-NcxOYRTvCxyLFhIChalDeWRYTLm2IXEGTuVJFXkwt_QvEMMPrdrXrVBbbAYcT_DyQ4bKM1ZhIubjt1HJV4MtBBOGiyvotMs4qFi914mp6j7XiTJ_TzKP6r1TfTsqR8ig14ZvRKRm55sgCKdsz2_QIdcz73XARGy15pNQXmUSKu5wBlRee0lFWqeVqEBLjTSJkgIOFy7JajOwmi_k3yDZo88hhqlcZKEuAH4k7g-FXV6H2lzbA2oj6q1ZEph0WNulTumiR7H4ANhMMmveAo5Z9Gk5b7Lf_INkiLmezajy-BrD3rnp28Xra-k_rjj79Ke1EWdws3lo4WxYMacNxPscuMiAB3H94lHk44FUhA0S1jOZVbIhjSbU_K6YsjH5D_41G2cBsbazBCNV0DLI3oze0zcoWT3AMdIdFzvq_ECjvpNNxyB-36zp_XAv3am19nGO0zGjJoBRIG4R8SDybQ9p6O9mH0cpawy7WOsYaBNSLZVciPUdojLa20kO0U_eb7bxjWTzzZJUIvAHK8UrCFlZyAxmetG7H7zFAyV-wOygwXudp-Ny90rKMPLZS_oyUvv9EECtNtqRidYfwoFZPUVoizCNZU6MNOFaumWrixi1hTnUqVyZ6Rp4WiBP5yvrflxx1dWLsHOWMYQxdX4yjvKhM8AepHPmnXUJJ4XKMRe0qL-c-KNEFE7I_taUc1ja8omlmTLLo6krCJ1gbwG0i3AwYbq0Bd8gvtTUt42933e0Hy06mm9H4v41vqtECbRw9j0qcpLS9TIe66d2LxkQqdCnMP3uzG1H6zD7LLYTsig-x0JIopL7tjnO4SBWWpJ171nD-rFbxC8ZjQoHvjrvu4DnnfflRUkBMGNwLFcCd1kR14y_sLDZ2mzJU-XjhLNPOQ4tsFg_sX8VZkmnG1egDai3UkJ2o-8r59ivpQSgelV4SQh23tcHM7tn6CE3ybdbt-sEG6ipvKY8TVqv8XB2abHjgziE-cEMG7mvgEu21IMdfgYtkQ=="}
+Tool:
+```yaml
+id: call_4886c4125f4d45cbb65b5b23398dcc1b
+tool: search
+arguments:
+  items:
+  - directory:
+    - /home/user/xyan/XY.Archiv/hrviewer/project/done/zigbee2mqtt/zigbee-herdsman-converters/src
+    pattern: "thermostatSchedule.*Saswell|saswell.*[Ss]chedule|[Ss]chedule.*saswell|[Ss]chedule.*Saswell"
+    file_include_mask:
+    - saswell.ts
+    - tuya.ts
+    - legacy.ts
+    - fontastic.ts
+    file_exclude_mask:
+    - '*.min.*'
+    - '*.generated.*'
+    dir_exclude_mask:
+    - node_modules
+    - dist
+    - build
+    - coverage
+    - .git
+    limit: 30
+  reason: "Den lokalen Saswell-Schreibpfad neben dem Hinweis aus dem GitHub-Issue identifizieren, um beim Abgleich nicht unterschiedliche Zeitplan-Converter zu verwechseln."
+```
+/call call_4886c4125f4d45cbb65b5b23398dcc1b

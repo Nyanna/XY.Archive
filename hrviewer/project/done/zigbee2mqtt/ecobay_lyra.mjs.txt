@@ -1,4 +1,5 @@
 import * as exposes from 'zigbee-herdsman-converters/lib/exposes';
+import {logger} from 'zigbee-herdsman-converters/lib/logger';
 import * as tuya from 'zigbee-herdsman-converters/lib/tuya';
 
 const e = exposes.presets;
@@ -7,13 +8,21 @@ const vc = tuya.valueConverter;
 
 const weekdays = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 const scheduleExample = '06:00/20.0 08:00/16.0 18:00/20.0 22:00/16.0';
+const scheduleWriteDp = 109;
+const scheduleWriteCommand = 'dataRequest';
+const firstScheduleReportDp = 123;
+const scheduleLog = 'zhc:ecobay:lyra';
 const weeklyMode = 4;
 const periodsPerDay = 4;
-const scheduleSize = 1 + periodsPerDay * 4;
+const scheduleReportSize = 1 + periodsPerDay * 4;
 const minSetpoint = 5;
 const maxSetpoint = 30;
 const setpointStep = 0.5;
 const pad2 = (value) => String(value).padStart(2, '0');
+
+// Saswell uses Sunday first for the mask and report DPs. A Saturday write with mask
+// 0x40 on the LYRA returned the matching day plan on DP 129, not cloud DP 128.
+const saswellDayIndex = (weekdayIndex) => (weekdayIndex + 1) % weekdays.length;
 
 function rawBuffer(value) {
     if (Buffer.isBuffer(value)) return value;
@@ -21,52 +30,84 @@ function rawBuffer(value) {
 }
 
 // DP 123–129: [mode=4, (minutes since midnight: uint16 BE, setpoint × 10: uint16 BE) × 4].
-// The dump's prose lists temperature first, but the actual sample and Fontastic's decoder
-// both put minutes first. The weekday is encoded by the DP number, not in the payload.
-const scheduleDay = {
-    from: (value) => {
-        const data = rawBuffer(value);
-        if (data?.length !== scheduleSize || data[0] !== weeklyMode) return;
+// The dump's prose lists temperature first, but the report bytes put minutes first.
+function decodeScheduleDay(value) {
+    const data = rawBuffer(value);
+    if (data?.length !== scheduleReportSize || data[0] !== weeklyMode) return;
 
-        const schedule = [];
-        for (let offset = 1; offset < data.length; offset += 4) {
-            const minutes = data.readUInt16BE(offset);
-            if (minutes >= 24 * 60) return;
-            const temperature = data.readUInt16BE(offset + 2) / 10;
-            schedule.push(`${pad2(Math.floor(minutes / 60))}:${pad2(minutes % 60)}/${temperature.toFixed(1)}`);
-        }
-        return schedule.join(' ');
-    },
-    to: (value) => {
-        if (typeof value !== 'string') throw new Error(`Schedule must be a string, e.g. ${scheduleExample}`);
-        const periods = value.trim().split(/\s+/);
-        if (periods.length !== periodsPerDay) throw new Error(`Schedule must have exactly ${periodsPerDay} transitions, e.g. ${scheduleExample}`);
+    const schedule = [];
+    for (let offset = 1; offset < data.length; offset += 4) {
+        const minutes = data.readUInt16BE(offset);
+        if (minutes >= 24 * 60) return;
+        const temperature = data.readUInt16BE(offset + 2) / 10;
+        schedule.push(`${pad2(Math.floor(minutes / 60))}:${pad2(minutes % 60)}/${temperature.toFixed(1)}`);
+    }
+    return schedule.join(' ');
+}
 
-        const data = Buffer.alloc(scheduleSize);
-        data[0] = weeklyMode;
-        let previousMinutes = -1;
-        for (const [index, period] of periods.entries()) {
-            // Leading zeros are optional; the device receives a minute count, not text.
-            const match = /^(\d{1,2}):(\d{1,2})\/(\d{1,2}(?:\.\d)?)$/.exec(period);
-            if (!match) throw new Error(`Invalid transition '${period}'; use time/temperature, e.g. 0:00/20.0`);
-            const [, hoursText, minutesText, temperatureText] = match;
-            const hours = Number(hoursText);
-            const minutes = Number(minutesText);
-            const temperature = Number(temperatureText);
-            if (hours > 23 || minutes > 59) throw new Error(`Invalid time in transition '${period}'; use 00:00–23:59`);
-            // Use the ordinary heating setpoint limits; the dump only specifies the wire scale here.
-            if (temperature < minSetpoint || temperature > maxSetpoint || temperature % setpointStep !== 0) {
-                throw new Error(`Schedule temperature must be ${minSetpoint}–${maxSetpoint} °C in ${setpointStep} °C steps`);
-            }
-            const totalMinutes = hours * 60 + minutes;
-            if (totalMinutes <= previousMinutes) throw new Error('Schedule times must be strictly increasing');
-            previousMinutes = totalMinutes;
-            const offset = 1 + index * 4;
-            data.writeUInt16BE(totalMinutes, offset);
-            data.writeUInt16BE(Math.round(temperature * 10), offset + 2);
+function encodeScheduleWrite(value, weekdayIndex) {
+    if (typeof value !== 'string') throw new Error(`Schedule must be a string, e.g. ${scheduleExample}`);
+    const periods = value.trim().split(/\s+/);
+    if (periods.length !== periodsPerDay) throw new Error(`Schedule must have exactly ${periodsPerDay} transitions, e.g. ${scheduleExample}`);
+
+    // DP 109 prefixes the 17-byte day plan with a mask (Sun=0x01, Mon=0x02, …, Sat=0x40).
+    const data = Buffer.alloc(1 + scheduleReportSize);
+    data[0] = 1 << saswellDayIndex(weekdayIndex);
+    data[1] = weeklyMode;
+    let previousMinutes = -1;
+    for (const [index, period] of periods.entries()) {
+        // Leading zeros are optional; the device receives a minute count, not text.
+        const match = /^(\d{1,2}):(\d{1,2})\/(\d{1,2}(?:\.\d)?)$/.exec(period);
+        if (!match) throw new Error(`Invalid transition '${period}'; use time/temperature, e.g. 0:00/20.0`);
+        const [, hoursText, minutesText, temperatureText] = match;
+        const hours = Number(hoursText);
+        const minutes = Number(minutesText);
+        const temperature = Number(temperatureText);
+        if (hours > 23 || minutes > 59) throw new Error(`Invalid time in transition '${period}'; use 00:00–23:59`);
+        // Use the ordinary heating setpoint limits; the dump only specifies the wire scale here.
+        if (temperature < minSetpoint || temperature > maxSetpoint || temperature % setpointStep !== 0) {
+            throw new Error(`Schedule temperature must be ${minSetpoint}–${maxSetpoint} °C in ${setpointStep} °C steps`);
         }
-        // The generic Tuya SET converter sends arrays as raw datapoints (not strings).
-        return Array.from(data);
+        const totalMinutes = hours * 60 + minutes;
+        if (totalMinutes <= previousMinutes) throw new Error('Schedule times must be strictly increasing');
+        previousMinutes = totalMinutes;
+        const offset = 2 + index * 4;
+        data.writeUInt16BE(totalMinutes, offset);
+        data.writeUInt16BE(Math.round(temperature * 10), offset + 2);
+    }
+    return data;
+}
+
+async function writeScheduleDay(value, weekdayIndex, device) {
+    if (typeof value === 'string' && value.trim() === '') return;
+    const data = encodeScheduleWrite(value, weekdayIndex);
+    const endpoint = device.getEndpoint(1);
+    if (!endpoint) throw new Error('LYRA weekly schedule requires endpoint 1');
+
+    const target = `${device.ieeeAddr} ep=${endpoint.ID} day=${weekdays[weekdayIndex]}`;
+    logger.debug(
+        `Schedule TX ${target} cmd=${scheduleWriteCommand} dp=${scheduleWriteDp} type=0 len=${data.length} data=${data.toString('hex')}`,
+        scheduleLog,
+    );
+    const seq = await tuya.sendDataPointRaw(endpoint, scheduleWriteDp, data, scheduleWriteCommand);
+    logger.debug(`Schedule TX complete ${target} dp=${scheduleWriteDp} seq=${seq} (not a device readback)`, scheduleLog);
+    // Return no value: the generic Tuya converter must not send a second frame to the report DP.
+}
+
+// Trace both the write DP and all day report DPs, without publishing any MQTT state.
+const scheduleReportTrace = {
+    cluster: 'manuSpecificTuya',
+    type: ['commandDataResponse', 'commandDataReport', 'commandDataReportAlt', 'commandActiveStatusReport', 'commandActiveStatusReportAlt'],
+    convert: (_model, msg) => {
+        for (const {dp, datatype, data} of msg.data.dpValues ?? []) {
+            if (dp !== scheduleWriteDp && (dp < firstScheduleReportDp || dp >= firstScheduleReportDp + weekdays.length)) continue;
+            const bytes = rawBuffer(data);
+            logger.debug(
+                `Schedule RX ${msg.device.ieeeAddr} ep=${msg.endpoint.ID} cmd=${msg.type} seq=${msg.data.seq ?? '?'} ` +
+                    `dp=${dp} type=${datatype} len=${bytes?.length ?? '?'} data=${bytes?.toString('hex') ?? '?'}`,
+                scheduleLog,
+            );
+        }
     },
 };
 
@@ -101,6 +142,7 @@ export default {
     vendor: 'Ecobay',
     description: 'Thermostatic radiator valve',
     extend: [tuya.modernExtend.tuyaBase({dp: true, forceTimeUpdates: true, timeStart: '1970'})],
+    fromZigbee: [scheduleReportTrace],
     exposes: [
         e.climate()
             .withSetpoint('current_heating_setpoint', minSetpoint, maxSetpoint, setpointStep, ea.STATE_SET)
@@ -152,19 +194,15 @@ export default {
             [106, 'away_mode', vc.onOff],
             [107, 'program_mode_raw', rawBase64],
             [108, 'schedule_mode', vc.onOff],
-            // DP 109 is obsolete; DP 111 is disabled. Neither is needed for the active schedule.
+            // DP 109 responses are traced but never treated as a saved day plan. DP 111 is disabled.
+            [scheduleWriteDp, null, {from: () => ({})}],
             ...historyFields.map(([dp, property]) => [dp, property, rawBase64]),
-            ...weekdays.map((day, index) => {
-                const property = `schedule_${day}`;
-                return [123 + index, property, scheduleDay, {
-                    // Clearing the UI field is not a supported device command. Skip both sending
-                    // and the Tuya converter's optimistic state update for this property.
-                    skip: (meta) => {
-                        const value = meta.message[property];
-                        return typeof value === 'string' && value.trim() === '';
-                    },
-                }];
-            }),
+            ...weekdays.map((day, index) => [
+                firstScheduleReportDp + saswellDayIndex(index),
+                `schedule_${day}`,
+                {from: decodeScheduleDay, to: (value, meta) => writeScheduleDay(value, index, meta.device)},
+                {optimistic: false},
+            ]),
             [130, 'scale_protection', vc.onOff],
             [131, 'auto_time', vc.onOff],
             [132, 'device_time', deviceTime],
