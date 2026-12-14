@@ -225,12 +225,12 @@
         addVentilation(el, ctx);
       };
     } else if (id === GUEST_SENSOR_ID) {
-			  const addVentilation = ventilateAddon(id);
-			  tile.addon = (el, ctx) => {
-					guestThermostatAddon(el);
-			    addVentilation(el, ctx);
-			  };
-		} elseif (id !== REF) tile.addon = ventilateAddon(id);   // not for the outdoor reference itself
+		  const addVentilation = ventilateAddon(id);
+		  tile.addon = (el, ctx) => {
+				guestThermostatAddon(el);
+		    addVentilation(el, ctx);
+		  };
+		} else if (id !== REF) tile.addon = ventilateAddon(id);   // not for the outdoor reference itself
     return tile;
   });
 
