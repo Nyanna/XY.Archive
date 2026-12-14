@@ -199,9 +199,9 @@
     stateText: (on) => `${on ? ROOM_COMFORT : ROOM_SETBACK} °C`,
     accessibleLabel: "Schlafzimmer-Heizung: 20 °C statt 14 °C",
   });
-	const GUESt_SENSOR_ID = "0x94deb8fffe41e3c0";
-	const GUESt_THERMOSTAT_ID = "0xa4c138cf23c5fd01";
-	const guestThermostatAddon = toggleAddon(GUESt_THERMOSTAT_ID, {
+	const GUEST_SENSOR_ID = "0x94deb8fffe41e3c0";
+	const GUEST_THERMOSTAT_ID = "0xa4c138cf23c5fd01";
+	const guestThermostatAddon = toggleAddon(GUEST_THERMOSTAT_ID, {
 	  readState: ({ current_heating_setpoint: setpoint }) =>
 	    setpoint === ROOM_COMFORT ? true : setpoint === ROOM_SETBACK ? false : null,
 	  payloads: (on) => [
@@ -222,10 +222,15 @@
       const addVentilation = ventilateAddon(id);
       tile.addon = (el, ctx) => {
         bedroomThermostatAddon(el);
-				guestThermostatAddon(el);
         addVentilation(el, ctx);
       };
-    } else if (id !== REF) tile.addon = ventilateAddon(id);   // not for the outdoor reference itself
+    } else if (id === GUEST_SENSOR_ID) {
+			  const addVentilation = ventilateAddon(id);
+			  tile.addon = (el, ctx) => {
+					guestThermostatAddon(el);
+			    addVentilation(el, ctx);
+			  };
+		} elseif (id !== REF) tile.addon = ventilateAddon(id);   // not for the outdoor reference itself
     return tile;
   });
 
@@ -332,7 +337,7 @@
     tiles: Object.entries(LAMPS1).map(([lbl, id]) => ({ label: lbl, addon: toggleAddon(id) })),
   };
 	const panelLampen2 = {
-	  id: 51, type: "tiles",
+	  id: 52, type: "tiles",
 	  tiles: Object.entries(LAMPS2).map(([lbl, id]) => ({ label: lbl, addon: toggleAddon(id) })),
 	};
 
