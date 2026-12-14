@@ -184,20 +184,33 @@
     };
   }
 
-    const BEDROOM_SENSOR_ID = "0x00124b00292fc600";
+  const ROOM_COMFORT = 20;
+  const ROOM_SETBACK = 14;
+	
+  const BEDROOM_SENSOR_ID = "0x00124b00292fc600";
   const BEDROOM_THERMOSTAT_ID = "0xa4c138001e294e5c";
-  const BEDROOM_COMFORT = 20;
-  const BEDROOM_SETBACK = 14;
   const bedroomThermostatAddon = toggleAddon(BEDROOM_THERMOSTAT_ID, {
     readState: ({ current_heating_setpoint: setpoint }) =>
-      setpoint === BEDROOM_COMFORT ? true : setpoint === BEDROOM_SETBACK ? false : null,
+      setpoint === ROOM_COMFORT ? true : setpoint === ROOM_SETBACK ? false : null,
     payloads: (on) => [
       { system_mode: "heat" },
-      { current_heating_setpoint: on ? BEDROOM_COMFORT : BEDROOM_SETBACK },
+      { current_heating_setpoint: on ? ROOM_COMFORT : ROOM_SETBACK },
     ],
-    stateText: (on) => `${on ? BEDROOM_COMFORT : BEDROOM_SETBACK} °C`,
+    stateText: (on) => `${on ? ROOM_COMFORT : ROOM_SETBACK} °C`,
     accessibleLabel: "Schlafzimmer-Heizung: 20 °C statt 14 °C",
   });
+	const GUESt_SENSOR_ID = "0x94deb8fffe41e3c0";
+	const GUESt_THERMOSTAT_ID = "0xa4c138cf23c5fd01";
+	const guestThermostatAddon = toggleAddon(GUESt_THERMOSTAT_ID, {
+	  readState: ({ current_heating_setpoint: setpoint }) =>
+	    setpoint === ROOM_COMFORT ? true : setpoint === ROOM_SETBACK ? false : null,
+	  payloads: (on) => [
+	    { system_mode: "heat" },
+	    { current_heating_setpoint: on ? ROOM_COMFORT : ROOM_SETBACK },
+	  ],
+	  stateText: (on) => `${on ? ROOM_COMFORT : ROOM_SETBACK} °C`,
+	  accessibleLabel: "Gäste-Heizung: 20 °C statt 14 °C",
+	});
 
   const tileRooms = CLIMATE.map((id) => {
     const tile = {
@@ -209,6 +222,7 @@
       const addVentilation = ventilateAddon(id);
       tile.addon = (el, ctx) => {
         bedroomThermostatAddon(el);
+				guestThermostatAddon(el);
         addVentilation(el, ctx);
       };
     } else if (id !== REF) tile.addon = ventilateAddon(id);   // not for the outdoor reference itself
@@ -223,7 +237,7 @@
     unit: "W",
   };
 
-    const HEATER_WS_URL = "ws://dietpi:9090/api";
+  const HEATER_WS_URL = "ws://dietpi:9090/api";
   const HEATER_ID = "0xa4c138edbd20f773";
 
   function toggleAddon(deviceId, {
@@ -298,23 +312,29 @@
   };
 
   /* ---- Lampen & Steckdosen: label -> zigbee2mqtt device id -------------- */
-  const LAMPS = {
+  const LAMPS1 = {
     "Wohnzimmer Lampe":  "0xa4c138089de1ffff",
-    "Wasserkocher":      "0xa4c138083f13ffff",
-    "Schlafzimmer":      "0xa4c1380d4358ffff",
-    "Aura Computer":     "0xa4c1380d5aeeffff",
-    "Kimi Büro":         "0xa4c138425776c645",
-    "Wendy Schreibtisch":"0x00124b0026b82cce",
     "Espresso":          "0xa4c1380d85a6455f",
-    "Hifi":              "0xa4c1387253897923",
 		"Aura Lampe":        "0xa4c1388f3e414c90",
 		"Schlafzimmer Lampe":"0xc02cedfffe862816",
-    "Hobbydose WLAN":         "0xa4c138db1ba923b1",
+    "Hobbydose WLAN":    "0xa4c138db1ba923b1",
   };
-  const panelLampen = {
+	const LAMPS2 = {
+	  "Wasserkocher":      "0xa4c138083f13ffff",
+	  "Schlafzimmer":      "0xa4c1380d4358ffff",
+	  "Aura Computer":     "0xa4c1380d5aeeffff",
+	  "Kimi Büro":         "0xa4c138425776c645",
+	  "Wendy Schreibtisch":"0x00124b0026b82cce",
+	  "Hifi":              "0xa4c1387253897923",
+	};
+  const panelLampen1 = {
     id: 51, type: "tiles",
-    tiles: Object.entries(LAMPS).map(([lbl, id]) => ({ label: lbl, addon: toggleAddon(id) })),
+    tiles: Object.entries(LAMPS1).map(([lbl, id]) => ({ label: lbl, addon: toggleAddon(id) })),
   };
+	const panelLampen2 = {
+	  id: 51, type: "tiles",
+	  tiles: Object.entries(LAMPS2).map(([lbl, id]) => ({ label: lbl, addon: toggleAddon(id) })),
+	};
 
   /* ---- Dashboard layout ------------------------------------------------- */
   window.DASHBOARD = {
@@ -328,7 +348,8 @@
     ],
     rows: [
       { title: "Übersicht", type: "grid", collapse: false, panels: [panelOverview] },
-      { title: "Lampen & Steckdosen", type: "grid", collapse: true, panels: [panelLampen] },
+      { title: "Geräte manuell", type: "grid", collapse: false, panels: [panelLampen1] },
+			{ title: "Geräte automatisch", type: "grid", collapse: true, panels: [panelLampen2] },
       { title: "Allgemein", type: "grid", collapse: true, panels: [panelTemp, panelWW] },
       { title: "Strom",     type: "grid", collapse: true, panels: [panelStrom] },
       { title: "Feuchte",   type: "grid", collapse: true,  panels: [panelRelHum, panelAbsHum, panelFenster] },
