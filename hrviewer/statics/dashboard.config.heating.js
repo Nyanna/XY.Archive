@@ -250,6 +250,7 @@
     payloads = (on) => [{ state: on ? "ON" : "OFF" }],
     stateText = (on) => on ? "An" : "Aus",
     accessibleLabel,
+    offOnly = false,
   } = {}) {
     return function (el) {
       const wrap = document.createElement("label");
@@ -273,7 +274,7 @@
 
       function connect() {
         try { ws = new WebSocket(HEATER_WS_URL); } catch (e) { setText(null); return; }
-        ws.addEventListener("open", () => { input.disabled = false; });
+        ws.addEventListener("open", () => { input.disabled = offOnly; });
         ws.addEventListener("message", (ev) => {
           let msg;
           try { msg = JSON.parse(ev.data); } catch (e) { return; }
@@ -282,6 +283,7 @@
           if (state == null) return;
           known = state;
           input.checked = known;
+          if (offOnly) input.disabled = !known;
           setText(known);
         });
         ws.addEventListener("close", () => {
@@ -296,9 +298,14 @@
       input.addEventListener("change", () => {
         const want = input.checked;
         if (!ws || ws.readyState !== WebSocket.OPEN) { input.checked = !!known; return; }
+        if (offOnly && (want || known !== true || input.disabled)) {
+          input.checked = !!known;
+          return;
+        }
         for (const payload of payloads(want)) {
           ws.send(JSON.stringify({ topic: deviceId + "/set", payload }));
         }
+        if (offOnly) input.disabled = true;
         setText(want);                         // optimistic; reconciled by the next state push
       });
     };
@@ -308,7 +315,7 @@
     label: "Wasser",
     series: { segment: "0xa4c1383c7d3c4cb5", metric: "Temperature", agg: "avg" },
     unit: "°C",
-    addon: toggleAddon(HEATER_ID),
+    addon: toggleAddon(HEATER_ID, { offOnly: true }),
   };
 
   const panelOverview = {
