@@ -45,8 +45,7 @@
   const CLIMATE = [
     REF,
     "0x00124b00292abb11", "0x00124b00292fc600", "0x44e2f8fffe33bcad",
-    "0x00124b002a6d6fd8", "0x94deb8fffe41e3c0", "0x00124b0022d5a1f7",
-		"0x00124b00252be376",
+    "0x00124b002a6d6fd8", "0x00124b0022d5a1f7", "0x00124b00252be376",
     "0x00124b00290fb077", "0x00124b002a50c50a",
     "0x00124b00292b470a", "0x00124b002a6d3c44", "0x44e2f8fffe27e73c",
     "0x00124b002a50c346", "0x00124b00252be456",
@@ -200,7 +199,7 @@
     stateText: (on) => `${on ? ROOM_COMFORT : ROOM_SETBACK} °C`,
     accessibleLabel: "Schlafzimmer-Heizung: 20 °C statt 14 °C",
   });
-	const GUEST_SENSOR_ID = "0x94deb8fffe41e3c0";
+	const GUEST_SENSOR_ID = "0x00124b002a50c346";
 	const GUEST_THERMOSTAT_ID = "0xa4c138cf23c5fd01";
 	const guestThermostatAddon = toggleAddon(GUEST_THERMOSTAT_ID, {
 	  readState: ({ current_heating_setpoint: setpoint }) =>
