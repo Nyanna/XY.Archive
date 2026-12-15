@@ -16,6 +16,7 @@ import { buildDaily } from "./charts.daily.js";
 import { renderFlagPanel, tileAccent, TILE_CTX } from "./panels.flags.js";
 import { GRID_TOP, gridBottom, fmtTip, ALL_LEGEND_LABEL } from "./charts.common.js";
 import { attachSeriesHover } from "./charts.hover.js";
+import { attachChartComparison } from "./charts.compare.js";
 
 /* max_points default for regular (non-daily) series queries. */
 const DEFAULT_MAX_POINTS = 3000;
@@ -49,6 +50,7 @@ export class Panel {
 
     this.chart.on("legendselectchanged", (params) => this.syncAllLegendEntry(params));
     if (this.cfg.type !== "state") this.seriesHover = attachSeriesHover(this.chart);
+    this.comparison = attachChartComparison(this.chart, this.seriesHover?.setOption);
     if (this.cfg.type === "daily") return;  // keep own X-axis
 
     this.chart.on("datazoom", () => {
@@ -212,7 +214,7 @@ export class Panel {
           kind: cfg.kind, session: cfg.session,
           start, end, max_points: maxPointsOverride(2000),
         });
-        this.seriesHover.setOption(buildDaily(cfg, table, legendSel, this.seriesHover));
+        this.comparison.setOption(buildDaily(cfg, table, legendSel, this.seriesHover));
       } else {
         const maxPoints = maxPointsOverride(DEFAULT_MAX_POINTS);
         const map = new Map();
@@ -220,9 +222,9 @@ export class Panel {
           map.set(sc, await seriesData(sc, range, maxPoints));
         }));
         if (cfg.type === "state") {
-          this.chart.setOption(buildStateBand(cfg, map.get(cfg.series[0]), range), true);
+          this.comparison.setOption(buildStateBand(cfg, map.get(cfg.series[0]), range));
         } else {
-          this.seriesHover.setOption(buildTimeseries(cfg, map, legendSel, range, this.chart, this.seriesHover));
+          this.comparison.setOption(buildTimeseries(cfg, map, legendSel, range, this.chart, this.seriesHover));
         }
       }
       this.loaded = true;
@@ -298,6 +300,7 @@ export class Panel {
 
   resize() {
     this.seriesHover?.clear();
+    this.comparison?.clear();
     if (this.chart) this.chart.resize();
   }
 }

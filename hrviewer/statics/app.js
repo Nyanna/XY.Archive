@@ -7,6 +7,7 @@
  * `heart_rate_generic`.
  */
 import { attachSeriesHover, lineHover, pointTooltip } from "./dashboard/charts.hover.js";
+import { attachChartComparison } from "./dashboard/charts.compare.js";
 (function () {
   "use strict";
 
@@ -21,7 +22,8 @@ import { attachSeriesHover, lineHover, pointTooltip } from "./dashboard/charts.h
 
   const chart = echarts.init(chartEl);
   const hover = attachSeriesHover(chart);
-  window.addEventListener("resize", () => { hover.clear(); chart.resize(); });
+  const comparison = attachChartComparison(chart, hover.setOption);
+  window.addEventListener("resize", () => { hover.clear(); comparison.clear(); chart.resize(); });
 
   function setStatus(msg) {
     statusEl.textContent = msg || "";
@@ -67,8 +69,8 @@ import { attachSeriesHover, lineHover, pointTooltip } from "./dashboard/charts.h
     }
   }
 
-    function render(metric, data) {
-    hover.setOption({
+  function render(metric, data) {
+    comparison.setOption({
       backgroundColor: "transparent",
       animation: false,
       textStyle: { color: "#1f2328" },
