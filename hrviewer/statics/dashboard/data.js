@@ -7,10 +7,11 @@
  * controls.js. */
 "use strict";
 
+const apiBase = (new URLSearchParams(location.search).get("apiBase") || "").trim().replace(/\/+$/, "");
 const ARROW_MIME = "application/vnd.apache.arrow.stream";
 
 async function fetchTable(body) {
-  const res = await fetch("api/query", {
+  const res = await fetch(apiBase ? apiBase + "/api/query" : "api/query", {
     method: "POST",
     headers: { "Content-Type": "application/json", "Accept": ARROW_MIME },
     body: JSON.stringify(body),

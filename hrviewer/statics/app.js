@@ -11,6 +11,7 @@
 
   const METRIC = "heart_rate_generic";
   const SEGMENT = "raw";
+  const apiBase = (new URLSearchParams(location.search).get("apiBase") || "").trim().replace(/\/+$/, "");
 
   const chartEl = document.getElementById("chart");
   const rangeSel = document.getElementById("range");
@@ -47,7 +48,7 @@
     setStatus("Loading …");
     const t0 = performance.now();
     try {
-      const res = await fetch("/api/query", {
+      const res = await fetch(apiBase + "/api/query", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ segment: SEGMENT, metric: METRIC, start, end, format: "arrow" }),

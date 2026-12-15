@@ -3,8 +3,9 @@
 (function () {
   "use strict";
 
-  var ENDPOINT = "/api/smarthome/script";
-  var STATUS_ENDPOINT = "/api/smarthome/status";
+  var apiBase = (new URLSearchParams(location.search).get("apiBase") || "").trim().replace(/\/+$/, "");
+  var ENDPOINT = apiBase + "/api/smarthome/script";
+  var STATUS_ENDPOINT = apiBase + "/api/smarthome/status";
   var ws = null;
 
   function refreshStatus() {
