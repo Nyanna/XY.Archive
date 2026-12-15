@@ -2,9 +2,10 @@
  * visible points, own (unsynced) X-axis. */
 "use strict";
 import { toXY } from "./data.js";
-import { AXIS, BORDER, baseYAxis, insideZoom, thresholdMarkLine, floatingLegend, legendSelectedWithAll, legendAllGhostSeries, lineEmphasis, fmtTip, tooltipPosition } from "./charts.common.js";
+import { AXIS, BORDER, baseYAxis, insideZoom, thresholdMarkLine, floatingLegend, legendSelectedWithAll, legendAllGhostSeries, fmtTip, tooltipPosition } from "./charts.common.js";
+import { lineHover, pointTooltip } from "./charts.hover.js";
 
-export function buildDaily(cfg, table, legendSelected) {
+export function buildDaily(cfg, table, legendSelected, hover) {
   const legendData = [], series = [];
   cfg.series.forEach((sc) => {
     legendData.push(sc.label);
@@ -13,7 +14,7 @@ export function buildDaily(cfg, table, legendSelected) {
       showSymbol: true, symbol: "circle", symbolSize: 6,
       lineStyle: { width: 2, color: sc.color },
       itemStyle: { color: sc.color },
-      emphasis: lineEmphasis(2, sc.color),
+      ...lineHover(2),
       areaStyle: { opacity: 0.5, color: sc.color },
       markLine: thresholdMarkLine(sc),
     });
@@ -22,7 +23,7 @@ export function buildDaily(cfg, table, legendSelected) {
   return {
     backgroundColor: "transparent", animation: false,
     tooltip: {
-      trigger: "axis", axisPointer: { type: "line" }, valueFormatter: fmtTip,
+      trigger: "axis", axisPointer: { type: "line" }, formatter: pointTooltip(hover, fmtTip),
       position: tooltipPosition(44),
     },
     legend: cfg.legend

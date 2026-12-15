@@ -10,11 +10,12 @@ import {
 } from "./controls.js";
 import { seriesData, cachedFetchTable, latestValue } from "./data.js";
 import { panelRange } from "./time.js";
-import { GRID_TOP, gridBottom, fmtTip, ALL_LEGEND_LABEL } from "./charts.common.js";
 import { buildTimeseries } from "./charts.timeseries.js";
 import { buildStateBand } from "./charts.stateband.js";
 import { buildDaily } from "./charts.daily.js";
 import { renderFlagPanel, tileAccent, TILE_CTX } from "./panels.flags.js";
+import { GRID_TOP, gridBottom, fmtTip, ALL_LEGEND_LABEL } from "./charts.common.js";
+import { attachSeriesHover } from "./charts.hover.js";
 
 /* max_points default for regular (non-daily) series queries. */
 const DEFAULT_MAX_POINTS = 3000;
@@ -47,7 +48,7 @@ export class Panel {
     this.chart = echarts.init(this.chartEl);
 
     this.chart.on("legendselectchanged", (params) => this.syncAllLegendEntry(params));
-
+    if (this.cfg.type !== "state") this.seriesHover = attachSeriesHover(this.chart);
     if (this.cfg.type === "daily") return;  // keep own X-axis
 
     this.chart.on("datazoom", () => {
@@ -65,9 +66,9 @@ export class Panel {
         return;
       }
       const t = this.chart.convertFromPixel({ xAxisIndex: 0 }, ev.offsetX);
-      broadcastShowAtValue(t);
+      broadcastShowAtValue(t, this);
     });
-    zr.on("mouseout", broadcastHide);
+    zr.on("globalout", broadcastHide);
 
     this.attachDragZoom();
   }
@@ -193,10 +194,9 @@ export class Panel {
     this.dirty = false;
     const cfg = this.cfg;
     // A "flag" or "tiles" panel renders plain DOM, not an ECharts canvas.
-    if (cfg.type !== "flag" && cfg.type !== "tiles") { this.ensureChart(); this.chart.resize(); }
+    if (cfg.type !== "flag" && cfg.type !== "tiles") { this.ensureChart(); this.resize(); }
     bump(1);
     try {
-      // Remember the legend on/off state so toggles persist across reloads.
       const legendSel = this.chart ? this.legendSelection() : undefined;
       const range = getRange();
       if (cfg.type === "flag") {
@@ -212,7 +212,7 @@ export class Panel {
           kind: cfg.kind, session: cfg.session,
           start, end, max_points: maxPointsOverride(2000),
         });
-        this.chart.setOption(buildDaily(cfg, table, legendSel), true);
+        this.seriesHover.setOption(buildDaily(cfg, table, legendSel, this.seriesHover));
       } else {
         const maxPoints = maxPointsOverride(DEFAULT_MAX_POINTS);
         const map = new Map();
@@ -222,8 +222,7 @@ export class Panel {
         if (cfg.type === "state") {
           this.chart.setOption(buildStateBand(cfg, map.get(cfg.series[0]), range), true);
         } else {
-          this.chart.setOption(
-            buildTimeseries(cfg, { get: (k) => map.get(k) }, legendSel, range, this.chart), true);
+          this.seriesHover.setOption(buildTimeseries(cfg, map, legendSel, range, this.chart, this.seriesHover));
         }
       }
       this.loaded = true;
@@ -297,5 +296,8 @@ export class Panel {
     }));
   }
 
-  resize() { if (this.chart) this.chart.resize(); }
+  resize() {
+    this.seriesHover?.clear();
+    if (this.chart) this.chart.resize();
+  }
 }

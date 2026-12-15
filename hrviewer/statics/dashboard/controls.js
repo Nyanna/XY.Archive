@@ -92,9 +92,9 @@ export function maxPointsOverride(dflt) {
  * by time value. Panels of type "daily" (own X-axis) are excluded. */
 const syncable = (p) => p.chart && p.cfg.type !== "daily";
 
-export function broadcastShowAtValue(t) {
+export function broadcastShowAtValue(t, source) {
   panels.forEach((p) => {
-    if (!syncable(p) || !p.loaded) return;
+    if (p === source || !syncable(p) || !p.loaded || !p.visible) return;
     const x = p.chart.convertToPixel({ xAxisIndex: 0 }, t);
     if (x == null || isNaN(x)) return;
     p.chart.dispatchAction({ type: "showTip", x, y: p.chart.getHeight() / 2 });

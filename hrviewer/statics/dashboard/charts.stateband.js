@@ -77,6 +77,7 @@ export function buildStateBand(cfg, xy, range) {
   return {
     backgroundColor: "transparent", animation: false,
     textStyle: { color: "#1f2328" },
+    axisPointer: { triggerEmphasis: false },
     tooltip: {
       trigger: "axis", axisPointer: { type: "line" },
       position: tooltipPosition(gridBottom(cfg)),

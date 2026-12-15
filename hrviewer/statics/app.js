@@ -6,6 +6,7 @@
  * controls the time range (default: last 24h). The metric is fixed to
  * `heart_rate_generic`.
  */
+import { attachSeriesHover, lineHover, pointTooltip } from "./dashboard/charts.hover.js";
 (function () {
   "use strict";
 
@@ -19,7 +20,8 @@
   const statusEl = document.getElementById("status");
 
   const chart = echarts.init(chartEl);
-  window.addEventListener("resize", () => chart.resize());
+  const hover = attachSeriesHover(chart);
+  window.addEventListener("resize", () => { hover.clear(); chart.resize(); });
 
   function setStatus(msg) {
     statusEl.textContent = msg || "";
@@ -65,44 +67,40 @@
     }
   }
 
-  function render(metric, data) {
-    chart.setOption(
-      {
-        backgroundColor: "transparent",
-        animation: false,
-        textStyle: { color: "#1f2328" },
-        title: { text: metric, left: 12, top: 8, textStyle: { fontSize: 13, fontWeight: 600, color: "#656d76" } },
-        tooltip: { trigger: "axis", axisPointer: { type: "line" } },
-        grid: { left: 56, right: 24, top: 48, bottom: 64 },
-        xAxis: {
-          type: "time",
-          axisLine: { lineStyle: { color: "#d0d7de" } },
-          axisLabel: { color: "#656d76" },
-        },
-        yAxis: {
-          type: "value",
-          scale: true,
-          axisLabel: { color: "#656d76" },
-          splitLine: { lineStyle: { color: "#eaecef" } },
-        },
-        dataZoom: [
-          { type: "inside", throttle: 50 },
-          { type: "slider", height: 22, bottom: 24 },
-        ],
-        series: [
-          {
-            name: metric,
-            type: "line",
-            showSymbol: false,
-            sampling: "lttb",
-            lineStyle: { width: 1.5, color: "#0969da" },
-            areaStyle: { opacity: 0.06, color: "#0969da" },
-            data: data,
-          },
-        ],
+    function render(metric, data) {
+    hover.setOption({
+      backgroundColor: "transparent",
+      animation: false,
+      textStyle: { color: "#1f2328" },
+      title: { text: metric, left: 12, top: 8, textStyle: { fontSize: 13, fontWeight: 600, color: "#656d76" } },
+      tooltip: { trigger: "axis", axisPointer: { type: "line" }, formatter: pointTooltip(hover) },
+      grid: { left: 56, right: 24, top: 48, bottom: 64 },
+      xAxis: {
+        type: "time",
+        axisLine: { lineStyle: { color: "#d0d7de" } },
+        axisLabel: { color: "#656d76" },
       },
-      true
-    );
+      yAxis: {
+        type: "value",
+        scale: true,
+        axisLabel: { color: "#656d76" },
+        splitLine: { lineStyle: { color: "#eaecef" } },
+      },
+      dataZoom: [
+        { type: "inside", throttle: 50 },
+        { type: "slider", height: 22, bottom: 24 },
+      ],
+      series: [{
+        name: metric,
+        type: "line",
+        showSymbol: false,
+        sampling: "lttb",
+        lineStyle: { width: 1.5, color: "#0969da" },
+        ...lineHover(1.5),
+        areaStyle: { opacity: 0.06, color: "#0969da" },
+        data,
+      }],
+    });
   }
 
   reloadBtn.addEventListener("click", load);

@@ -127,6 +127,46 @@ main { padding: 1rem 1.25rem; }
   min-height: 80px;
   cursor: crosshair;          /* hint the drag-to-zoom interaction */
 }
+.chart-legend {
+  position: absolute;
+  top: 4px;
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  max-width: calc(100% - 16px);
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgba(255,255,255,0.72);
+}
+.chart-legend-left { left: 8px; }
+.chart-legend-right { right: 8px; }
+.chart-legend button {
+  display: inline-grid;
+  grid-template-columns: 12px auto;
+  align-items: center;
+  column-gap: 4px;
+  color: #656d76;
+  font-size: 14px;
+  border: 0;
+  padding: 0;
+  background: none;
+}
+.chart-legend button::before {
+  content: "";
+  grid-area: 1 / 1;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--series-color);
+}
+.chart-legend button span, .chart-legend button::after { grid-area: 1 / 2; }
+/* Reserve the bold width so hovering cannot shift the next item. */
+.chart-legend button::after {
+  content: attr(data-series);
+  font-weight: 700;
+  visibility: hidden;
+}
+.chart-legend button[aria-pressed="false"] { opacity: 0.55; }
 
 /* Grafana-style drag-to-zoom selection band. */
 .zoom-select {

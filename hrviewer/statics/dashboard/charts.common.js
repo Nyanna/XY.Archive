@@ -132,21 +132,7 @@ export function annotationSeries(range) {
     : [];
 }
 
-const LEGEND_BG = "rgba(255,255,255,0.72)";
 export const ALL_LEGEND_LABEL = "All";
-
-/* ECharts drops any legend.data entry that has no matching series */
-/* Legend/series hover: thicken the hovered line and fade the others. Explicit
- * widths -- ECharts' default "bolder" can make thin lines vanish. */
-export function lineEmphasis(width, color) {
-  return {
-    focus: "none",
-    lineStyle: { width: Math.max(width, 1) + 2, color, opacity: 1 },
-    itemStyle: { color },
-  };
-}
-
-
 export function legendAllGhostSeries() {
   return [{
     name: ALL_LEGEND_LABEL, type: "line", data: [], showSymbol: false,
@@ -164,11 +150,7 @@ export function legendSelectedWithAll(names, selected) {
 /* Floating legend(s) over plot area; split by axis with dual Y-axes. */
 function legendPiece(names, side, selected) {
   if (!names.length) return null;
-  return {
-    data: names, selected, top: 4, [side]: 8,
-    backgroundColor: LEGEND_BG, borderRadius: 4, padding: [3, 8],
-    textStyle: { color: AXIS, fontWeight: "bold" }, icon: "roundRect",
-  };
+  return { data: names, selected, [side]: 8 };
 }
 export function floatingLegend(leftNames, rightNames, selected) {
   // "All" rides along with whichever side actually has entries (left
@@ -236,7 +218,7 @@ export function legendSelectedMap(chart) {
 }
 
 /* Custom tooltip formatter*/
-export function axisTooltipFormatter(seriesInfo, chart) {
+export function axisTooltipFormatter(seriesInfo, chart, formatLabel) {
   return (params) => {
     if (!Array.isArray(params) || !params.length) return "";
     const t = params[0].axisValue;
@@ -248,7 +230,7 @@ export function axisTooltipFormatter(seriesInfo, chart) {
       const marker = '<span style="display:inline-block;margin-right:6px;' +
         "width:9px;height:9px;border-radius:50%;background:" + color + ';"></span>';
       rows.push('<div style="display:flex;justify-content:space-between;gap:14px;">' +
-        "<span>" + marker + name + "</span>" +
+        "<span>" + marker + formatLabel(name) + "</span>" +
         '<span style="font-weight:600;margin-left:auto">' + fmtTip(v) + "</span></div>");
     });
     if (!rows.length) return "";

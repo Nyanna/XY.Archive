@@ -11,6 +11,7 @@ const observer = new IntersectionObserver((entries) => {
     const p = ent.target.__panel;
     if (!p) return;
     p.visible = ent.isIntersecting && ent.intersectionRatio > 0;
+    if (!p.visible) p.seriesHover?.clear();
     if (p.visible && p.dirty) p.load();
   });
 }, { root: null, threshold: 0.01 });

@@ -6,9 +6,10 @@ import { movingAverage } from "./data.js";
 import { seriesColor } from "./panels.flags.js";
 import {
   GRID_TOP, gridBottom, timeXAxis, insideZoom, baseYAxis,
-  thresholdMarkLine, annotationSeries, floatingLegend, legendSelectedWithAll, legendAllGhostSeries, lineEmphasis,
+  thresholdMarkLine, annotationSeries, floatingLegend, legendSelectedWithAll, legendAllGhostSeries,
   DEFAULT_PALETTE, axisTooltipFormatter, tooltipPosition,
 } from "./charts.common.js";
+import { lineHover } from "./charts.hover.js";
 
 /* Build the ECharts option for a timeseries / state panel from fetched data.
  * `fetched.get(sc)` returns the [[ts,val], ...] array for a series config;
@@ -17,7 +18,7 @@ import {
  * always read the *current* legend on/off selection (see charts.common.js
  * `legendSelectedMap`), not just the selection at the time this option was
  * built. */
-export function buildTimeseries(cfg, fetched, legendSelected, range, chart) {
+export function buildTimeseries(cfg, fetched, legendSelected, range, chart, hover) {
   const leftNames = [], rightNames = [];
   const series = [];
   const seriesInfo = new Map();
@@ -36,7 +37,7 @@ export function buildTimeseries(cfg, fetched, legendSelected, range, chart) {
       connectNulls: false,
       lineStyle: { width: sc.width == null ? 1 : sc.width, color, type: sc.dash || "solid" },
       itemStyle: { color },
-      emphasis: lineEmphasis(sc.width == null ? 1 : sc.width, color),
+      ...lineHover(sc.width ?? 1),
       areaStyle: sc.fillOpacity ? { opacity: sc.fillOpacity / 100, color } : undefined,
       markLine: thresholdMarkLine(sc),
       data,
@@ -53,7 +54,7 @@ export function buildTimeseries(cfg, fetched, legendSelected, range, chart) {
         showSymbol: false, smooth: true,
         lineStyle: { width: m.width || 2, color: mColor },
         itemStyle: { color: mColor },
-        emphasis: lineEmphasis(m.width || 2, mColor),
+        ...lineHover(m.width || 2),
         areaStyle: m.fillOpacity ? { opacity: m.fillOpacity / 100, color: mColor } : undefined,
         data: mData,
       });
@@ -71,7 +72,7 @@ export function buildTimeseries(cfg, fetched, legendSelected, range, chart) {
     tooltip: {
       trigger: "axis", axisPointer: { type: "line", snap: false },
       position: tooltipPosition(gridBottom(cfg)),
-      formatter: axisTooltipFormatter(seriesInfo, chart),
+      formatter: axisTooltipFormatter(seriesInfo, chart, hover.label),
     },
     legend: cfg.legend
       ? floatingLegend(leftNames, rightNames, legendSelectedWithAll(leftNames.concat(rightNames), legendSelected))
