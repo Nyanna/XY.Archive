@@ -70,6 +70,12 @@ public final class CoospoCollectorService extends Service {
     return requestStart(context);
   }
 
+  public static void enableOnFirstLaunch(Context context) {
+    SharedPreferences preferences = preferences(context);
+    if (!preferences.contains(ENABLED))
+      preferences.edit().putBoolean(ENABLED, true).apply();
+  }
+
   public static boolean enabled(Context context) {
     return preferences(context).getBoolean(ENABLED, false);
   }

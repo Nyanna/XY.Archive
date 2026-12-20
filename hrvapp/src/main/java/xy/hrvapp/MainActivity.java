@@ -38,6 +38,8 @@ public final class MainActivity extends Activity {
   private static final int CONNECT_PERMISSION = 2;
   private static final int BACKGROUND_BLUETOOTH_PERMISSION = 3;
   private static final int COOSPO_PERMISSION = 4;
+  private static final String COOSPO_AUTO_PERMISSION_REQUESTED = "coospo_auto_permission_requested";
+  private boolean coospoPermissionRequestInFlight;
   private CoospoCollectorService.LocalBinder coospo;
   private boolean coospoBound;
   private boolean coospoRunning;
@@ -91,6 +93,7 @@ public final class MainActivity extends Activity {
   @Override
   protected void onCreate(Bundle savedInstanceState) {
     super.onCreate(savedInstanceState);
+    CoospoCollectorService.enableOnFirstLaunch(this);
     setContentView(R.layout.activity_main);
     coospoButton = findViewById(R.id.coospo_connect);
     coospoStatus = findViewById(R.id.coospo_status);
@@ -141,11 +144,7 @@ public final class MainActivity extends Activity {
   protected void onResume() {
     super.onResume();
     resumed = true;
-    if (coospoConnectOnResume) {
-      coospoConnectOnResume = false;
-      startCoospo();
-    } else if (!coospoRunning && CoospoCollectorService.enabled(this) && CoospoH9zConnector.hasPermissions(this))
-      startCoospo();
+    resumeCoospo();
     HourlyCollection.preferences(this).registerOnSharedPreferenceChangeListener(hourlyListener);
     HourlyCollection.schedule(this, false);
     refresh();
@@ -205,6 +204,7 @@ public final class MainActivity extends Activity {
   public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
     super.onRequestPermissionsResult(requestCode, permissions, results);
     if (requestCode == COOSPO_PERMISSION) {
+      coospoPermissionRequestInFlight = false;
       if (!CoospoH9zConnector.hasPermissions(this))
         showCoospoState(false, Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ? R.string.coospo_permission_required : R.string.coospo_location_required, false);
       else if (resumed)
@@ -268,26 +268,52 @@ public final class MainActivity extends Activity {
     refreshBackgroundChecks();
   }
 
+  private void resumeCoospo() {
+    if (coospoPermissionRequestInFlight)
+      return;
+    if (coospoConnectOnResume) {
+      coospoConnectOnResume = false;
+      startCoospo();
+    } else if (!coospoRunning && CoospoCollectorService.enabled(this))
+      if (CoospoH9zConnector.hasPermissions(this))
+        startCoospo();
+      else {
+        SharedPreferences uiPreferences = getPreferences(MODE_PRIVATE);
+        if (!uiPreferences.getBoolean(COOSPO_AUTO_PERMISSION_REQUESTED, false)) {
+          uiPreferences.edit().putBoolean(COOSPO_AUTO_PERMISSION_REQUESTED, true).apply();
+          requestCoospoStart(false);
+        }
+      }
+  }
+
   private void toggleCoospo() {
     if (coospoRunning) {
       if (coospo != null)
         coospo.stopCollection();
       return;
     }
+    requestCoospoStart(true);
+  }
+
+  private void requestCoospoStart(boolean requestNotifications) {
+    if (coospoPermissionRequestInFlight)
+      return;
     ArrayList<String> permissions = new ArrayList<>();
     for (String required : CoospoH9zConnector.requiredPermissions()) {
       if (checkSelfPermission(required) != PackageManager.PERMISSION_GRANTED)
         permissions.add(required);
     }
     SharedPreferences uiPreferences = getPreferences(MODE_PRIVATE);
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED && !uiPreferences.getBoolean("coospo_notification_requested", false)) {
+    if (requestNotifications && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED && !uiPreferences.getBoolean("coospo_notification_requested", false)) {
       uiPreferences.edit().putBoolean("coospo_notification_requested", true).apply();
       permissions.add(Manifest.permission.POST_NOTIFICATIONS);
     }
     if (permissions.isEmpty())
       startCoospo();
-    else
+    else {
+      coospoPermissionRequestInFlight = true;
       requestPermissions(permissions.toArray(new String[0]), COOSPO_PERMISSION);
+    }
   }
 
   private void startCoospo() {

@@ -4,6 +4,7 @@
 hintergrundfähigkeit und HRV tracker eingang testen
 Die Daten des HRV Trackers sollen im Rohformat in eine Datei der Appdaten persistiert werden für eine spätere Auswertung. 
 
+molo17-parquetkt
 
 Die App soll nur eine View habe welche aus 3 Komponenten besteht.
 
@@ -12,6 +13,8 @@ Die App soll nur eine View habe welche aus 3 Komponenten besteht.
 	- einstellung für den Schlüssel und das Pairing
 2.  Connector für einen "H9Z 40647" HRV Brustgurt Sensor
 	- aktueller Verbindungszustand und Aktion zum Koppeln
+	
+Parquet Library checkout: `/home/user/xyan/XY.Archiv/hrvapp/tools/molo17-parquetkt`
 	
 	
 
