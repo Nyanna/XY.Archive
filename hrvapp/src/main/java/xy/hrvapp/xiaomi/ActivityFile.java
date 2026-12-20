@@ -87,14 +87,18 @@ final class ActivityFile {
     return new String(result);
   }
 
-  static void verify(Id id, byte[] file) throws IOException {
-    if (file.length < 13 || !id.hex().equals(toHex(file, 0)))
-      throw new IOException("Truncated activity file or ID does not match the request");
+  static Id verify(byte[] file) throws IOException {
+    if (file.length < 13)
+      throw new IOException("Truncated activity file");
     int dataLength = file.length - CRC_LENGTH;
     var crc = new CRC32();
     crc.update(file, 0, dataLength);
     int expected = ByteBuffer.wrap(file, dataLength, CRC_LENGTH).order(ByteOrder.LITTLE_ENDIAN).getInt();
     if ((int) crc.getValue() != expected)
       throw new IOException("Activity file CRC32 mismatch");
+    Id id = Id.parse(file, 0);
+    if (id == null)
+      throw new IOException("Missing activity file ID");
+    return id;
   }
 }

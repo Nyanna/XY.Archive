@@ -2,8 +2,7 @@
 <resources>
     <string name="app_name">HRV Collector</string>
     <string name="app_description">A smartphone bridge for heart rate variability (HRV) and pulse data.</string>
-    <string name="configuration_required">Import the Xiaomi Band 9 configuration (.properties) to connect.</string>
-    <string name="ready_to_connect">Xiaomi Band 9 is configured.</string>
+    <string name="ready_to_connect">Ready to connect to Xiaomi Band 9.</string>
     <string name="import_configuration">Import configuration</string>
     <string name="connect_band">Connect to band</string>
     <string name="importing_configuration">Importing Xiaomi Band 9 configuration…</string>
@@ -11,5 +10,17 @@
     <string name="bluetooth_permission_required">Allow Nearby devices access to connect to the band.</string>
     <string name="connecting_band">Connecting to Xiaomi Band 9…</string>
     <string name="collection_finished">Collection finished. Files saved: %1$d. Already saved or skipped: %2$d.</string>
-    <string name="collection_failed">Could not collect data. Check Bluetooth, make sure the band is in range, and disconnect it from other apps before retrying.</string>
+    <string name="collection_failed">Collection stopped because of an unexpected app error.</string>
+    <string name="collection_configuration_failed">Could not load the Xiaomi Band 9 Bluetooth address and authentication key.</string>
+    <string name="collection_bluetooth_unavailable">Bluetooth is off or unavailable on this phone.</string>
+    <string name="collection_rfcomm_failed">Could not open the Bluetooth RFCOMM connection. Check the band’s range and disconnect other apps from it.</string>
+    <string name="collection_spp_failed">Bluetooth connected, but Xiaomi SPP negotiation failed.</string>
+    <string name="collection_auth_failed">Xiaomi session authentication failed. Verify the authentication key for this band.</string>
+    <string name="collection_list_failed">Could not retrieve or read the activity file list from the band.</string>
+    <string name="collection_transfer_failed">An activity file transfer from the band did not complete.</string>
+    <string name="collection_integrity_failed">A received activity file failed format or CRC32 validation and was not saved.</string>
+    <string name="collection_storage_failed">Could not access the local activity archive. Check available phone storage.</string>
+    <string name="collection_close_failed">Data collection finished, but the Bluetooth RFCOMM connection did not close normally.</string>
+    <string name="collection_timeout">%1$s The operation timed out.</string>
+    <string name="collection_partial">%1$s Files saved before this error: %2$d.</string>
 </resources>

@@ -12,6 +12,7 @@ import java.util.ArrayDeque;
 import java.util.Arrays;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 
 final class SppV2 implements AutoCloseable {
     static final int COMMAND_CHANNEL = 1;
@@ -22,13 +23,15 @@ final class SppV2 implements AutoCloseable {
     private static final int DATA = 3;
     private static final int VERSION = 16;
     private static final byte[] VERSION_REQUEST = {
-            (byte) 0xba, (byte) 0xdc, (byte) 0xfe, 0, 0x40, 3, 0, 0, 0, 0, (byte) 0xef
+            (byte) 0xba, (byte) 0xdc, (byte) 0xfe, 0, (byte) 0xc0, 3, 0, 0, 0, 0, (byte) 0xef
     };
     private static final byte[] START_SESSION = {
             1, 1, 3, 0, 1, 0, 0, 2, 2, 0, 0, (byte) 0xfc, 3, 2, 0, 32, 0, 4, 2, 0, 0x10, 0x27
     };
     private static final byte[] EMPTY = new byte[0];
-    private static final int BUFFERED_FRAMES = 32;
+    private static final int READ_QUEUE_CAPACITY = 32;
+    private static final int MAX_EARLY_DATA_FRAMES = 8192;
+    private static final int MAX_EARLY_DATA_BYTES = 17 * 1024 * 1024;
 
     record Data(int channel, boolean encrypted, byte[] payload) {}
 
@@ -39,14 +42,21 @@ final class SppV2 implements AutoCloseable {
     private final InputStream input;
     private final OutputStream output;
     private final Thread reader;
-    private final ArrayBlockingQueue<Received> incoming = new ArrayBlockingQueue<>(BUFFERED_FRAMES);
+    private final Consumer<String> trace;
+    private final ArrayBlockingQueue<Received> incoming = new ArrayBlockingQueue<>(READ_QUEUE_CAPACITY);
     private final ArrayDeque<Data> buffered = new ArrayDeque<>();
+    private int bufferedBytes;
     private int sendSequence;
     private int expectedSequence = -1;
 
     SppV2(InputStream input, OutputStream output) {
+        this(input, output, null);
+    }
+
+    SppV2(InputStream input, OutputStream output, Consumer<String> trace) {
         this.input = input;
         this.output = output;
+        this.trace = trace;
         reader = new Thread(this::read, "xiaomi-spp-reader");
         reader.setDaemon(true);
         reader.start();
@@ -89,10 +99,12 @@ final class SppV2 implements AutoCloseable {
                     }
                     Data data = accept(frame);
                     if (data != null) {
-                        if (buffered.size() >= BUFFERED_FRAMES) {
-                            throw new IOException("Too many Xiaomi SPP frames before transport acknowledgement");
+                        if (buffered.size() >= MAX_EARLY_DATA_FRAMES
+                                || data.payload.length > MAX_EARLY_DATA_BYTES - bufferedBytes) {
+                            throw new IOException("Too much Xiaomi SPP data before transport acknowledgement");
                         }
                         buffered.add(data);
+                        bufferedBytes += data.payload.length;
                     }
                 }
             } catch (SocketTimeoutException ex) {
@@ -109,6 +121,9 @@ final class SppV2 implements AutoCloseable {
             throw new SocketTimeoutException("Xiaomi SPP response timed out");
         }
         Data data = buffered.poll();
+        if (data != null) {
+            bufferedBytes -= data.payload.length;
+        }
         while (data == null) {
             data = accept(take(until));
         }
@@ -192,6 +207,9 @@ final class SppV2 implements AutoCloseable {
         if ((body[length] & 255) != 0xef) {
             throw new IOException("Invalid Xiaomi SPP version response trailer");
         }
+        if (trace != null) {
+            trace.accept("SPP RX version=" + (length > 3 ? Byte.toUnsignedInt(body[3]) : "missing"));
+        }
         return new Frame(VERSION, 0, Arrays.copyOfRange(body, 3, length));
     }
 
@@ -204,12 +222,30 @@ final class SppV2 implements AutoCloseable {
         if (crc16(payload) != u16(header, 6)) {
             throw new IOException("Xiaomi SPP frame CRC16 mismatch");
         }
-        return new Frame(header[2] & 15, header[3] & 255, payload);
+        int type = header[2] & 15;
+        int sequence = Byte.toUnsignedInt(header[3]);
+        if (trace != null) {
+            traceFrame("RX", type, sequence, payload.length, payload, 0);
+        }
+        return new Frame(type, sequence, payload);
     }
 
     private void write(byte[] packet) throws IOException {
         output.write(packet);
         output.flush();
+        if (trace != null) {
+            if (packet == VERSION_REQUEST) {
+                trace.accept("SPP TX version request flags=" + Byte.toUnsignedInt(packet[4]));
+            } else {
+                traceFrame("TX", packet[2] & 15, Byte.toUnsignedInt(packet[3]), packet.length - 8, packet, 8);
+            }
+        }
+    }
+
+    private void traceFrame(String direction, int type, int sequence, int length, byte[] bytes, int start) {
+        String channel = type == DATA && length >= 2
+                ? " channel=" + (bytes[start] & 15) + " encrypted=" + (bytes[start + 1] == 2) : "";
+        trace.accept("SPP " + direction + " type=" + type + " seq=" + sequence + " bytes=" + length + channel);
     }
 
     static byte[] encode(int type, int sequence, byte[] payload) {

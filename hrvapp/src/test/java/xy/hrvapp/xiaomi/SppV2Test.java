@@ -49,7 +49,27 @@ public final class SppV2Test {
             assertArrayEquals(new byte[] {23}, activity.payload());
         }
         byte[] output = outbound.toByteArray();
+        byte[] request = {(byte) 0xba, (byte) 0xdc, (byte) 0xfe, 0, (byte) 0xc0, 3, 0, 0, 0, 0, (byte) 0xef};
+        assertArrayEquals(request, Arrays.copyOf(output, request.length));
         assertArrayEquals(SppV2.encode(1, 8, new byte[0]), Arrays.copyOfRange(output, output.length - 8, output.length));
+    }
+
+    @Test
+    public void buffersMoreThanAReadQueueOfDataBeforeCommandAck() throws IOException {
+        var inbound = new ByteArrayOutputStream();
+        inbound.write(VERSION);
+        inbound.write(SppV2.encode(2, 0, new byte[] {2}));
+        for (int i = 0; i < 64; i++) {
+            inbound.write(SppV2.encode(3, i, new byte[] {5, 2, (byte) i}));
+        }
+        inbound.write(SppV2.encode(1, 0, new byte[0]));
+        try (var link = new SppV2(new ByteArrayInputStream(inbound.toByteArray()), new ByteArrayOutputStream())) {
+            link.start();
+            link.sendCommand(true, new byte[] {18});
+            for (int i = 0; i < 64; i++) {
+                assertArrayEquals(new byte[] {(byte) i}, link.receive(SppV2.deadline(1)).payload());
+            }
+        }
     }
 
     @Test

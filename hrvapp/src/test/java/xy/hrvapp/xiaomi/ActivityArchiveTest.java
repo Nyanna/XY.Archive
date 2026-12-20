@@ -6,6 +6,7 @@ import org.junit.rules.TemporaryFolder;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.net.SocketTimeoutException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.file.Files;
@@ -21,6 +22,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
 
 public final class ActivityArchiveTest {
     private static final Instant NOW = Instant.parse("2026-03-26T01:00:00Z");
@@ -58,14 +60,64 @@ public final class ActivityArchiveTest {
         var source = new FakeSource(ids(id), new byte[0]);
         source.response = file(id, 20);
         source.response[8] ^= 1;
-        assertThrows(IOException.class, () -> archive.fetch(source, NOW));
+        var failure = assertThrows(XiaomiFetchException.class, () -> archive.fetch(source, NOW));
+        assertEquals(XiaomiFetchException.Phase.FILE_INTEGRITY, failure.phase());
+        assertEquals(0, failure.filesSaved());
+        assertFalse(failure.timedOut());
         assertArrayEquals(old, Files.readAllBytes(path(root, id)));
-        source.response = file(id(NOW, 0x20), 20);
-        assertThrows(IOException.class, () -> archive.fetch(source, NOW));
+        source.response = file(id(NOW, 0x80), 20);
+        assertEquals(new ActivityArchive.Result(1, 0, 1), archive.fetch(source, NOW));
         assertArrayEquals(old, Files.readAllBytes(path(root, id)));
         try (var files = Files.list(path(root, id).getParent())) {
             assertEquals(1L, files.count());
         }
+    }
+
+    @Test
+    public void storesReturnedFileByItsHeaderAndSkipsDuplicateResponses() throws IOException {
+        Path root = temporary.getRoot().toPath();
+        var requested = id(NOW, 0);
+        var otherRequest = id(NOW.minusSeconds(1), 0);
+        var returned = id(NOW.minus(Duration.ofDays(3)), 0);
+        var source = new FakeSource(ids(requested), ids(otherRequest));
+        source.response = file(returned, 20);
+
+        var archive = new ActivityArchive(root);
+        assertEquals(new ActivityArchive.Result(2, 1, 1), archive.fetch(source, NOW));
+        assertArrayEquals(source.response, Files.readAllBytes(path(root, returned)));
+        assertFalse(Files.exists(path(root, requested)));
+        assertFalse(Files.exists(path(root, otherRequest)));
+        assertEquals(new ActivityArchive.Result(2, 0, 2), archive.fetch(source, NOW));
+    }
+
+    @Test
+    public void reportsTransferTimeoutAfterSavingAnEarlierFile() throws IOException {
+        Path root = temporary.getRoot().toPath();
+        var first = id(NOW, 0);
+        var second = id(NOW.minusSeconds(1), 0);
+        var source = new FakeSource(ids(first, second), new byte[0]);
+        source.failOnRequest = 2;
+
+        var failure = assertThrows(XiaomiFetchException.class, () -> new ActivityArchive(root).fetch(source, NOW));
+
+        assertEquals(XiaomiFetchException.Phase.FILE_TRANSFER, failure.phase());
+        assertEquals(1, failure.filesSaved());
+        assertTrue(failure.timedOut());
+        assertArrayEquals(file(first, 20), Files.readAllBytes(path(root, first)));
+        assertFalse(Files.exists(path(root, second)));
+    }
+
+    @Test
+    public void distinguishesListAndStorageFailures() throws IOException {
+        Path root = temporary.getRoot().toPath();
+        var badList = new FakeSource(new byte[1], new byte[0]);
+        assertEquals(XiaomiFetchException.Phase.FILE_LIST,
+                assertThrows(XiaomiFetchException.class, () -> new ActivityArchive(root).fetch(badList, NOW)).phase());
+
+        Path blocked = Files.createFile(root.resolve("not-a-directory"));
+        var source = new FakeSource(ids(id(NOW, 0)), new byte[0]);
+        assertEquals(XiaomiFetchException.Phase.FILE_STORAGE,
+                assertThrows(XiaomiFetchException.class, () -> new ActivityArchive(blocked).fetch(source, NOW)).phase());
     }
 
     @Test
@@ -129,6 +181,7 @@ public final class ActivityArchiveTest {
         private final byte[] past;
         private final List<ActivityFile.Id> requests = new ArrayList<>();
         byte[] response;
+        int failOnRequest;
 
         FakeSource(byte[] today, byte[] past) {
             this.today = today;
@@ -146,8 +199,11 @@ public final class ActivityArchiveTest {
         }
 
         @Override
-        public byte[] fetch(ActivityFile.Id id) {
+        public byte[] fetch(ActivityFile.Id id) throws IOException {
             requests.add(id);
+            if (requests.size() == failOnRequest) {
+                throw new SocketTimeoutException("Test transfer timed out");
+            }
             return response == null ? file(id, 20) : response;
         }
     }

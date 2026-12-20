@@ -8,6 +8,9 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.LinkedHashSet;
 import java.util.Set;
+import java.util.function.Consumer;
+
+import xy.hrvapp.xiaomi.XiaomiFetchException.Phase;
 
 final class ActivityArchive {
     private static final Duration REFRESH_WINDOW = Duration.ofHours(36);
@@ -27,22 +30,48 @@ final class ActivityArchive {
 
     record Result(int available, int saved, int skipped) {}
 
-    Result fetch(Source source, Instant now) throws IOException {
+    Result fetch(Source source, Instant now) throws XiaomiFetchException {
+        return fetch(source, now, ignored -> {});
+    }
+
+    Result fetch(Source source, Instant now, Consumer<String> trace) throws XiaomiFetchException {
         Set<ActivityFile.Id> ids = new LinkedHashSet<>();
-        collect(ids, source.listToday());
-        collect(ids, source.listPast());
-        int saved = 0;
-        for (var id : ids) {
-            Path target = directory.resolve(id.date().toString()).resolve(id.hex() + ".bin");
-            if (id.timestamp().isBefore(now.minus(REFRESH_WINDOW)) && Files.isRegularFile(target)) {
-                continue;
+        Set<ActivityFile.Id> saved = new LinkedHashSet<>();
+        Phase phase = Phase.FILE_LIST;
+        try {
+            collect(ids, source.listToday());
+            collect(ids, source.listPast());
+            trace.accept("Activity files listed count=" + ids.size());
+            Instant refreshCutoff = now.minus(REFRESH_WINDOW);
+            for (var requested : ids) {
+                phase = Phase.FILE_STORAGE;
+                if (saved.contains(requested) || alreadyArchived(requested, refreshCutoff)) {
+                    continue;
+                }
+                phase = Phase.FILE_TRANSFER;
+                byte[] data = source.fetch(requested);
+                phase = Phase.FILE_INTEGRITY;
+                var received = ActivityFile.verify(data);
+                phase = Phase.FILE_STORAGE;
+                if (!received.isHeartRateOrSleep() || saved.contains(received) || alreadyArchived(received, refreshCutoff)) {
+                    continue;
+                }
+                store(path(received), data);
+                saved.add(received);
+                trace.accept("Activity file saved count=" + saved.size() + " bytes=" + data.length);
             }
-            byte[] data = source.fetch(id);
-            ActivityFile.verify(id, data);
-            store(target, data);
-            saved++;
+            return new Result(ids.size(), saved.size(), ids.size() - saved.size());
+        } catch (IOException | SecurityException e) {
+            throw new XiaomiFetchException(phase, saved.size(), e);
         }
-        return new Result(ids.size(), saved, ids.size() - saved);
+    }
+
+    private boolean alreadyArchived(ActivityFile.Id id, Instant refreshCutoff) {
+        return id.timestamp().isBefore(refreshCutoff) && Files.isRegularFile(path(id));
+    }
+
+    private Path path(ActivityFile.Id id) {
+        return directory.resolve(id.date().toString()).resolve(id.hex() + ".bin");
     }
 
     private static void collect(Set<ActivityFile.Id> ids, byte[] list) throws IOException {
