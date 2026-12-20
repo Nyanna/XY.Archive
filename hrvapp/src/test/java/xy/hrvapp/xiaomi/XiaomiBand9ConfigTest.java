@@ -1,8 +1,6 @@
 package xy.hrvapp.xiaomi;
 
-import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
@@ -17,10 +15,11 @@ public final class XiaomiBand9ConfigTest {
     private static final String KEY = "0123456789abcdef0123456789abcdef";
 
     @Test
-    public void defaultsDoNotConfigureAConnection() {
+    public void defaultsMatchTheConnectorPlaceholder() {
         try (var config = XiaomiBand9Config.defaults()) {
-            assertFalse(config.isConfigured());
-            assertArrayEquals(new byte[16], config.key);
+            assertEquals("08:16:D5:99:33:7B", config.address);
+            assertEquals("fa9e7fc3aa60bb5ef2ffc2edefdd8374", config.keyAsHex());
+            assertThrows(IOException.class, () -> XiaomiBand9Config.fromValues(ADDRESS, "fa9e7fc3aa60bb5ef2ffc2edefdd8374"));
         }
     }
 
@@ -35,8 +34,7 @@ public final class XiaomiBand9ConfigTest {
     }
 
     @Test
-    public void rejectsDummyMissingAndMalformedValues() {
-        assertThrows(IOException.class, () -> XiaomiBand9Config.fromValues(ADDRESS, "0".repeat(32)));
+    public void rejectsMissingAndMalformedValues() {
         assertThrows(IOException.class, () -> XiaomiBand9Config.fromValues(ADDRESS, ""));
         assertThrows(IOException.class, () -> XiaomiBand9Config.fromValues(ADDRESS, KEY.substring(1)));
         assertThrows(IOException.class, () -> XiaomiBand9Config.fromValues(ADDRESS, "g" + KEY.substring(1)));
