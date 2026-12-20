@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">HRV Collector</string>
+    <string name="app_description">A smartphone bridge for heart rate variability (HRV) and pulse data.</string>
+    <string name="collection_status">Data collection and upload are not implemented yet.</string>
+</resources>
