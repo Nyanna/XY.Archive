@@ -3,3 +3,5 @@
 - direkt parquetformat
 - energieeffizienz
 - key übernehmen aus aktueller app
+
+-fehlende platform informationen

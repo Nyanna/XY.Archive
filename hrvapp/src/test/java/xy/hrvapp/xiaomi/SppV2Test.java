@@ -1,0 +1,66 @@
+package xy.hrvapp.xiaomi;
+
+import org.junit.Test;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+
+import static org.junit.Assert.assertArrayEquals;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
+
+public final class SppV2Test {
+    private static final byte[] VERSION = {
+            (byte) 0xba, (byte) 0xdc, (byte) 0xfe, 0, 0, 6, 0, 0, 0, 0, 2, 0, 0x61, (byte) 0xef
+    };
+
+    @Test
+    public void encodesCrc16Arc() {
+        byte[] frame = SppV2.encode(3, 0, "123456789".getBytes(StandardCharsets.US_ASCII));
+        assertEquals(0x3d, frame[6] & 255);
+        assertEquals(0xbb, frame[7] & 255);
+    }
+
+    @Test
+    public void acknowledgesTransportAndDeliversDataThatArrivesBeforeAck() throws IOException {
+        var inbound = new ByteArrayOutputStream();
+        inbound.write(VERSION);
+        inbound.write(SppV2.encode(2, 0, new byte[] {2}));
+        inbound.write(SppV2.encode(3, 7, new byte[] {1, 1, 19}));
+        inbound.write(SppV2.encode(1, 0, new byte[0]));
+        inbound.write(SppV2.encode(3, 7, new byte[] {1, 1, 19}));
+        inbound.write(SppV2.encode(3, 8, new byte[] {5, 2, 23}));
+        var outbound = new ByteArrayOutputStream();
+        try (var link = new SppV2(new ByteArrayInputStream(inbound.toByteArray()), outbound)) {
+            link.start();
+            link.sendCommand(false, new byte[] {18});
+            var command = link.receive(SppV2.deadline(1));
+            assertEquals(1, command.channel());
+            assertFalse(command.encrypted());
+            assertArrayEquals(new byte[] {19}, command.payload());
+            var activity = link.receive(SppV2.deadline(1));
+            assertEquals(5, activity.channel());
+            assertTrue(activity.encrypted());
+            assertArrayEquals(new byte[] {23}, activity.payload());
+        }
+        byte[] output = outbound.toByteArray();
+        assertArrayEquals(SppV2.encode(1, 8, new byte[0]), Arrays.copyOfRange(output, output.length - 8, output.length));
+    }
+
+    @Test
+    public void rejectsBadFrameChecksum() throws IOException {
+        var inbound = new ByteArrayOutputStream();
+        inbound.write(VERSION);
+        byte[] config = SppV2.encode(2, 0, new byte[] {2});
+        config[8] ^= 1;
+        inbound.write(config);
+        try (var link = new SppV2(new ByteArrayInputStream(inbound.toByteArray()), new ByteArrayOutputStream())) {
+            assertThrows(IOException.class, link::start);
+        }
+    }
+}

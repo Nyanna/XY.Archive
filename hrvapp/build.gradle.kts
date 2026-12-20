@@ -28,3 +28,9 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 }
+
+dependencies {
+    implementation("com.google.protobuf:protobuf-javalite:4.37.1")
+    implementation("org.bouncycastle:bcprov-jdk18on:1.87")
+    testImplementation("junit:junit:4.13.2")
+}

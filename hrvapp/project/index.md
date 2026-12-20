@@ -1,6 +1,7 @@
 
 Projektverzeichnis: `/home/user/xyan/XY.Archiv/hrvapp`
 Ein Gadgetbridge Repo liegt in: `/home/user/xyan/XY.Archiv/hrvapp/tools/Gadgetbridge`
+Java Quellen: `/home/user/xyan/XY.Archiv/hrvapp/src/main/java`
 
 Regeln:
 - Projektsprache ist Englisch.
@@ -8,7 +9,7 @@ Regeln:
 
 Vordefinierte Tool Kommandos ("run_command")
 - "runTests": Führt einen Testlauf durch.
-- "buildRelease": Erstellt das Release Binary.
+- "releaseBuild": Erstellt das Release Binary.
 
 # HRV Collector
 
