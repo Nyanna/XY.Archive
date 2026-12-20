@@ -1,6 +1,5 @@
 package xy.hrvapp.xiaomi;
 
-import android.util.Log;
 import java.io.IOException;
 import java.io.RandomAccessFile;
 import java.nio.ByteBuffer;
@@ -21,17 +20,23 @@ import xy.hrvapp.export.HourlyHive.Changes;
 import xy.hrvapp.export.HourlyHive.Metric;
 import xy.hrvapp.export.HourlyHive.Partition;
 import xy.hrvapp.export.HourlyHive.Row;
+import xy.hrvapp.export.ParquetExportLog;
 
 public final class XiaomiExport {
-  private static final String VERSION = "1";
+  private static final String VERSION = "2";
   private static final int MAX_FILE_BYTES = 16 * 1024 * 1024;
 
   private XiaomiExport() {
   }
 
-  public static void run(Path rawRoot, Path stateRoot, HourlyHive hive) throws IOException {
-    if (!Files.isDirectory(rawRoot))
+  public static void run(Path rawRoot, Path stateRoot, HourlyHive hive, ParquetExportLog log) throws IOException {
+    if (!Files.isDirectory(rawRoot)) {
+      log.debug("Xiaomi: no raw input directory");
       return;
+    }
+    int converted = 0;
+    int unchanged = 0;
+    int failed = 0;
     try (var devices = Files.newDirectoryStream(rawRoot, Files::isDirectory)) {
       for (Path device : devices) {
         hive.check();
@@ -47,14 +52,19 @@ public final class XiaomiExport {
             String owner = deviceId + ":" + file.getFileName();
             Path entry = index.resolve(device.relativize(file).toString() + ".properties");
             try {
-              convert(file, entry, owner, hive);
+              if (convert(file, entry, owner, hive))
+                converted++;
+              else
+                unchanged++;
             } catch (IOException e) {
-              Log.w("ParquetExport", "Xiaomi activity input retained for retry", e);
+              failed++;
+              log.warn("Xiaomi activity conversion failed; input retained for retry", e);
             }
           }
         }
       }
     }
+    log.debug("Xiaomi: activity files converted=" + converted + ", unchanged=" + unchanged + ", failed=" + failed);
   }
 
   private static String deviceId(Path path) throws IOException {
@@ -68,7 +78,7 @@ public final class XiaomiExport {
     return id;
   }
 
-  private static void convert(Path file, Path entry, String owner, HourlyHive hive) throws IOException {
+  private static boolean convert(Path file, Path entry, String owner, HourlyHive hive) throws IOException {
     Stamp stamp = Stamp.read(file);
     Properties indexed;
     Set<Partition> before;
@@ -80,7 +90,7 @@ public final class XiaomiExport {
       before = hive.coverage("xiaomi", owner);
     }
     if (VERSION.equals(indexed.getProperty("version")) && stamp.key().equals(indexed.getProperty("stamp")) && validRange(indexed, before))
-      return;
+      return false;
     if ((!indexed.isEmpty() && !indexed.containsKey("hours")) || (indexed.containsKey("stamp") && !validRange(indexed, before)))
       before.addAll(hive.coverage("xiaomi", owner));
     byte[] data = Files.readAllBytes(file);
@@ -114,6 +124,7 @@ public final class XiaomiExport {
       complete.setProperty("last_ms", Long.toString(last));
     }
     AtomicFiles.store(entry, complete);
+    return true;
   }
 
   private static int footer(byte[] data) {

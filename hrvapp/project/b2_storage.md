@@ -1,4 +1,5 @@
 Die Backblaze credentials stehen in der .env des projektes
+Der B2 Upload sollte unabhängig vom Konverter sein insofern das der Kovnerte keine Internetverbindung abhängigkeit hat der Uploader schon
 
 **Anforderungen**
 

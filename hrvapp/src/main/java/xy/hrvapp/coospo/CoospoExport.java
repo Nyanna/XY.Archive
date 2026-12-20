@@ -14,6 +14,7 @@ import xy.hrvapp.export.HourlyHive.Changes;
 import xy.hrvapp.export.HourlyHive.Metric;
 import xy.hrvapp.export.HourlyHive.Partition;
 import xy.hrvapp.export.HourlyHive.Row;
+import xy.hrvapp.export.ParquetExportLog;
 
 public final class CoospoExport {
   private static final int FRAMES_PER_COMMIT = 4096;
@@ -21,11 +22,13 @@ public final class CoospoExport {
   private CoospoExport() {
   }
 
-  public static void run(File files, Path stateRoot, HourlyHive hive) throws IOException {
+  public static void run(File files, Path stateRoot, HourlyHive hive, ParquetExportLog log) throws IOException {
     hive.check();
     Path pending = CoospoRawWriter.snapshot(new File(files, CoospoRawArchive.RELATIVE_PATH));
-    if (pending == null)
+    if (pending == null) {
+      log.debug("Coospo: no raw input to convert");
       return;
+    }
     String batch = pending.getFileName().toString();
     Path state = stateRoot.resolve("progress.properties");
     Properties progress = AtomicFiles.load(state);
@@ -36,6 +39,7 @@ public final class CoospoExport {
       long end = input.length();
       if (offset < input.getFilePointer() || offset > end)
         throw new IOException("Invalid Coospo export offset");
+      log.debug("Coospo: converting raw archive (offset=" + offset + ", bytes=" + end + ")");
       input.seek(offset);
       while (offset < end) {
         hive.check();
@@ -72,6 +76,7 @@ public final class CoospoExport {
       }
     }
     AtomicFiles.delete(pending);
+    log.debug("Coospo: raw archive converted and checkpointed");
   }
 
   private static void emit(Changes changes, Packet packet, Long nextGap) {

@@ -1,11 +1,7 @@
 package xy.hrvapp.xiaomi;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
-import java.nio.file.StandardOpenOption;
 import java.time.Instant;
 import java.util.UUID;
 import java.util.concurrent.ArrayBlockingQueue;
@@ -14,6 +10,7 @@ import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
+import xy.hrvapp.RotatingLogFile;
 
 final class XiaomiDiagnosticLog {
     private static final long MAX_BYTES = 512 * 1024;
@@ -25,16 +22,14 @@ final class XiaomiDiagnosticLog {
                 return thread;
             });
 
-    private final Path directory;
-    private final long limit;
+    private final RotatingLogFile file;
 
     XiaomiDiagnosticLog(Path directory) {
         this(directory, MAX_BYTES);
     }
 
     XiaomiDiagnosticLog(Path directory, long limit) {
-        this.directory = directory;
-        this.limit = limit;
+        file = new RotatingLogFile(directory.resolve("xiaomi.log"), limit);
     }
 
     Consumer<String> session() {
@@ -60,16 +55,6 @@ final class XiaomiDiagnosticLog {
     }
 
     void append(String line) throws IOException {
-        byte[] bytes = line.getBytes(StandardCharsets.UTF_8);
-        if (bytes.length > limit) {
-            throw new IOException("Diagnostic log entry exceeds file size limit");
-        }
-        Files.createDirectories(directory);
-        Path current = directory.resolve("xiaomi.log");
-        Path previous = directory.resolve("xiaomi.log.1");
-        if (Files.exists(current) && Files.size(current) + bytes.length > limit) {
-            Files.move(current, previous, StandardCopyOption.REPLACE_EXISTING);
-        }
-        Files.write(current, bytes, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+        file.append(line);
     }
 }

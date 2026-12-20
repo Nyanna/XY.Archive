@@ -7,9 +7,11 @@ import com.molo17.parquetkt.schema.CompressionCodec;
 import com.molo17.parquetkt.schema.DataField;
 import com.molo17.parquetkt.schema.ParquetSchema;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -24,7 +26,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CancellationException;
 import java.util.function.BooleanSupplier;
-import java.time.LocalDate;
 
 public final class HourlyHive {
   public static final long HOUR_MS = 3_600_000;
@@ -33,10 +34,12 @@ public final class HourlyHive {
   private static final Comparator<Row> ORDER = Comparator.comparingLong(Row::timestamp).thenComparing(Row::owner).thenComparingInt(Row::sequence);
   private final Path root;
   private final BooleanSupplier allowed;
+  private final ParquetExportLog log;
 
-  public HourlyHive(Path root, BooleanSupplier allowed) {
+  public HourlyHive(Path root, BooleanSupplier allowed, ParquetExportLog log) {
     this.root = root;
     this.allowed = allowed;
+    this.log = log;
   }
 
   public static void check(BooleanSupplier allowed) {
@@ -93,7 +96,8 @@ public final class HourlyHive {
       Update update = entry.getValue();
       var stamp = Instant.ofEpochMilli(partition.hour() * HOUR_MS).atOffset(ZoneOffset.UTC);
       Path path = root.resolve(partition.metric().name().toLowerCase(Locale.ROOT)).resolve("source=" + source).resolve("date=" + DATE.format(stamp)).resolve("hour=" + HOUR.format(stamp)).resolve("part.parquet");
-      List<Row> existing = Files.isRegularFile(path) ? Parquet.read(path) : Collections.emptyList();
+      String label = source + "/" + partition.metric().name().toLowerCase(Locale.ROOT);
+      List<Row> existing = Files.isRegularFile(path) ? read(path, label) : Collections.emptyList();
       List<Row> rows = new ArrayList<>(existing.size() + update.rows.size());
       for (Row row : existing) {
         if (!update.owners.contains(row.owner()))
@@ -103,10 +107,14 @@ public final class HourlyHive {
       rows.sort(ORDER);
       if (rows.equals(existing))
         continue;
-      if (rows.isEmpty())
+      if (rows.isEmpty()) {
         AtomicFiles.delete(path);
-      else
+        log.debug(label + ": removed empty Parquet partition");
+      } else {
+        log.debug(label + ": writing Parquet partition (rows=" + rows.size() + ", codec=GZIP)");
         AtomicFiles.replace(path, file -> Parquet.write(file, rows));
+        log.debug(label + ": published Parquet partition (rows=" + rows.size() + ")");
+      }
     }
   }
 
@@ -124,7 +132,7 @@ public final class HourlyHive {
               check();
               int value = Integer.parseInt(hour.getFileName().toString().substring(5));
               Path path = hour.resolve("part.parquet");
-              if (Files.isRegularFile(path) && Parquet.read(path).stream().anyMatch(row -> row.owner().equals(owner)))
+              if (Files.isRegularFile(path) && read(path, source + "/" + metric.name().toLowerCase(Locale.ROOT)).stream().anyMatch(row -> row.owner().equals(owner)))
                 result.add(new Partition(metric, day.toEpochDay() * 24L + value));
             }
           }
@@ -134,7 +142,14 @@ public final class HourlyHive {
     return result;
   }
 
-  private static final class Parquet {
+  private List<Row> read(Path file, String label) {
+    log.debug(label + ": reading Parquet partition");
+    List<Row> rows = Parquet.read(file);
+    log.debug(label + ": read Parquet partition (rows=" + rows.size() + ")");
+    return rows;
+  }
+
+  static final class Parquet {
     private static final DataField TIME = DataField.Companion.int64("ts_ms", false);
     private static final DataField VALUE = DataField.Companion.int32("value", false);
     private static final DataField OWNER = DataField.Companion.string("input_id", false);
@@ -149,7 +164,9 @@ public final class HourlyHive {
         var owner = group.getColumn("input_id");
         var seq = group.getColumn("seq");
         for (int i = 0; i < group.getRowCount(); i++) {
-          rows.add(new Row(((Number) time.get(i)).longValue(), ((Number) value.get(i)).intValue(), (String) owner.get(i), ((Number) seq.get(i)).intValue()));
+          Object rawId = owner.get(i);
+          String inputId = rawId instanceof byte[] bytes ? new String(bytes, StandardCharsets.UTF_8) : (String) rawId;
+          rows.add(new Row(((Number) time.get(i)).longValue(), ((Number) value.get(i)).intValue(), inputId, ((Number) seq.get(i)).intValue()));
         }
       }
       return rows;

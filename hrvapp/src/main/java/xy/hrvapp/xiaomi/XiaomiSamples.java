@@ -56,7 +56,7 @@ final class XiaomiSamples {
     };
     byte[] header = new byte[(groups + 1) / 2];
     input.get(header);
-    int[] widths = { 2, 1, 1, 2, 1, 1, 2, 1, 1, 2, 1 };
+    int[] widths = { 2, 1, 1, 2, 1, 1, 2, 1, 1, 2, 2 };
     for (int minute = 0; input.hasRemaining(); minute++) {
       int initial = input.position();
       int pulse = 0;
@@ -176,7 +176,13 @@ final class XiaomiSamples {
       long time = input.getLong();
       u8();
       int type = u8();
-      int size = (u8() << 8) | u8();
+      int sizeOrFlags = (u8() << 8) | u8();
+      int size = switch(type) {
+        case 0x02, 0x03, 0x09, 0x0c, 0x0d, 0x0e, 0x0f, 0x12 ->
+          0;
+        default ->
+          sizeOrFlags;
+      };
       if (headerLength < 17 || headerLength - 17 + size > input.remaining())
         throw new IOException("Invalid Xiaomi sleep packet size");
       skip(headerLength - 17);
