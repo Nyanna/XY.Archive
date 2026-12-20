@@ -2,5 +2,14 @@
 <resources>
     <string name="app_name">HRV Collector</string>
     <string name="app_description">A smartphone bridge for heart rate variability (HRV) and pulse data.</string>
-    <string name="collection_status">Data collection and upload are not implemented yet.</string>
+    <string name="configuration_required">Import the Xiaomi Band 9 configuration (.properties) to connect.</string>
+    <string name="ready_to_connect">Xiaomi Band 9 is configured.</string>
+    <string name="import_configuration">Import configuration</string>
+    <string name="connect_band">Connect to band</string>
+    <string name="importing_configuration">Importing Xiaomi Band 9 configuration…</string>
+    <string name="configuration_import_failed">Could not import the configuration. Select a .properties file with a Bluetooth address and a valid auth key.</string>
+    <string name="bluetooth_permission_required">Allow Nearby devices access to connect to the band.</string>
+    <string name="connecting_band">Connecting to Xiaomi Band 9…</string>
+    <string name="collection_finished">Collection finished. Files saved: %1$d. Already saved or skipped: %2$d.</string>
+    <string name="collection_failed">Could not collect data. Check Bluetooth, make sure the band is in range, and disconnect it from other apps before retrying.</string>
 </resources>

@@ -5,11 +5,13 @@ import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothManager;
 import android.bluetooth.BluetoothSocket;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Looper;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.Arrays;
@@ -27,6 +29,38 @@ public final class XiaomiBand9Connector {
     }
 
     public record FetchResult(int available, int saved, int skipped) {}
+
+    public boolean hasConfiguration() {
+        var prefs = preferences();
+        return prefs.contains("address") && prefs.contains("authkey");
+    }
+
+    public void importConfiguration(InputStream input) throws IOException {
+        try (var config = XiaomiBand9Config.read(input)) {
+            if (!preferences().edit().putString("address", config.address)
+                    .putString("authkey", config.keyAsHex()).commit()) {
+                throw new IOException("Could not save Xiaomi configuration");
+            }
+        }
+    }
+
+    public FetchResult fetchConfigured() throws IOException {
+        var prefs = preferences();
+        var values = prefs.getAll();
+        String address = (String) values.get("address");
+        String key = (String) values.get("authkey");
+        try (var config = address == null || key == null
+                ? XiaomiBand9Config.defaults() : XiaomiBand9Config.fromValues(address, key)) {
+            if (!config.isConfigured()) {
+                throw new IOException("No Xiaomi Band 9 configuration has been imported");
+            }
+            return fetch(config.address, config.key);
+        }
+    }
+
+    private SharedPreferences preferences() {
+        return context.getSharedPreferences("xiaomi-band-9", Context.MODE_PRIVATE);
+    }
 
     public synchronized FetchResult fetch(String address, byte[] authKey) throws IOException {
         if (Looper.getMainLooper().isCurrentThread()) {
