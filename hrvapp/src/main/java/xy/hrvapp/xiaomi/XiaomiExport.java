@@ -23,7 +23,7 @@ import xy.hrvapp.export.HourlyHive.Row;
 import xy.hrvapp.export.ParquetExportLog;
 
 public final class XiaomiExport {
-  private static final String VERSION = "2";
+  private static final String VERSION = "3";
   private static final int MAX_FILE_BYTES = 16 * 1024 * 1024;
 
   private XiaomiExport() {
@@ -104,7 +104,7 @@ public final class XiaomiExport {
     long last = Long.MIN_VALUE;
     int sequence = 0;
     for (var sample : XiaomiSamples.read(data, id)) {
-      changes.add(sample.metric(), new Row(sample.time(), sample.value(), owner, sequence++));
+      changes.add(sample.metric(), new Row(sample.time(), sample.value(), owner, sequence++, sample.intervals()));
       first = Math.min(first, sample.time());
       last = Math.max(last, sample.time());
     }
