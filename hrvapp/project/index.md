@@ -6,6 +6,7 @@ Java Quellen: `/home/user/xyan/XY.Archiv/hrvapp/src/main/java`
 Regeln:
 - Projektsprache ist Englisch.
 - Kommentare minimal halten; keine Referenzen auf Planelemente und Plannummern in Kommentaren.
+- Kein Git verwenden `ls` oder Markdown Dateien lesen ohne direkte Aufforderung
 
 Vordefinierte Tool Kommandos ("run_command")
 - "runTests": Führt einen Testlauf durch.

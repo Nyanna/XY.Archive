@@ -23,11 +23,27 @@ import java.util.concurrent.Executors;
 import xy.hrvapp.xiaomi.XiaomiBand9Connector;
 import android.os.Build;
 import java.util.ArrayList;
+import android.view.View;
+import xy.hrvapp.coospo.CoospoH9zConnector;
+import xy.hrvapp.coospo.HeartRateMeasurement;
+import android.text.TextUtils;
+import android.content.ComponentName;
+import android.content.ServiceConnection;
+import android.os.IBinder;
+import xy.hrvapp.coospo.CoospoCollectorService;
 
 public final class MainActivity extends Activity {
   private static final int PICK_CONFIG = 1;
   private static final int CONNECT_PERMISSION = 2;
   private static final int BACKGROUND_BLUETOOTH_PERMISSION = 3;
+  private static final int COOSPO_PERMISSION = 4;
+  private CoospoCollectorService.LocalBinder coospo;
+  private boolean coospoBound;
+  private boolean coospoRunning;
+  private Button coospoButton;
+  private TextView coospoStatus;
+  private TextView coospoReading;
+  private boolean coospoConnectOnResume;
   private Connection connection;
   private TextView status;
   private TextView hourlyStatus;
@@ -41,11 +57,42 @@ public final class MainActivity extends Activity {
   private final SharedPreferences.OnSharedPreferenceChangeListener hourlyListener = (preferences, key) -> {
     refreshHourly();
   };
+  private final CoospoCollectorService.Observer coospoObserver = new CoospoCollectorService.Observer() {
+
+    @Override
+    public void onState(boolean running, int status, boolean retrying) {
+      showCoospoState(running, status, retrying);
+    }
+
+    @Override
+    public void onMeasurement(HeartRateMeasurement measurement) {
+      showCoospoMeasurement(measurement);
+    }
+  };
+  private final ServiceConnection coospoConnection = new ServiceConnection() {
+
+    @Override
+    public void onServiceConnected(ComponentName name, IBinder service) {
+      coospo = (CoospoCollectorService.LocalBinder) service;
+      coospo.observe(coospoObserver);
+    }
+
+    @Override
+    public void onServiceDisconnected(ComponentName name) {
+      coospo = null;
+      showCoospoState(false, R.string.coospo_start_failed, false);
+    }
+  };
 
   @Override
   protected void onCreate(Bundle savedInstanceState) {
     super.onCreate(savedInstanceState);
     setContentView(R.layout.activity_main);
+    coospoButton = findViewById(R.id.coospo_connect);
+    coospoStatus = findViewById(R.id.coospo_status);
+    coospoReading = findViewById(R.id.coospo_reading);
+    coospoButton.setEnabled(false);
+    coospoButton.setOnClickListener(v -> toggleCoospo());
     status = findViewById(R.id.collection_status);
     hourlyStatus = findViewById(R.id.hourly_status);
     hourlyResult = findViewById(R.id.hourly_result);
@@ -71,9 +118,21 @@ public final class MainActivity extends Activity {
   }
 
   @Override
+  protected void onStart() {
+    super.onStart();
+    coospoBound = bindService(new Intent(this, CoospoCollectorService.class), coospoConnection, BIND_AUTO_CREATE);
+    if (!coospoBound)
+      showCoospoState(false, R.string.coospo_start_failed, false);
+  }
+
+  @Override
   protected void onResume() {
     super.onResume();
     resumed = true;
+    if (coospoConnectOnResume) {
+      coospoConnectOnResume = false;
+      startCoospo();
+    }
     HourlyCollection.preferences(this).registerOnSharedPreferenceChangeListener(hourlyListener);
     HourlyCollection.schedule(this, false);
     refresh();
@@ -84,6 +143,20 @@ public final class MainActivity extends Activity {
     resumed = false;
     HourlyCollection.preferences(this).unregisterOnSharedPreferenceChangeListener(hourlyListener);
     super.onPause();
+  }
+
+  @Override
+  protected void onStop() {
+    if (coospo != null) {
+      coospo.clearObserver(coospoObserver);
+      coospo = null;
+    }
+    if (coospoBound) {
+      unbindService(coospoConnection);
+      coospoBound = false;
+    }
+    coospoButton.setEnabled(false);
+    super.onStop();
   }
 
   @Override
@@ -116,6 +189,15 @@ public final class MainActivity extends Activity {
   @Override
   public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
     super.onRequestPermissionsResult(requestCode, permissions, results);
+    if (requestCode == COOSPO_PERMISSION) {
+      if (!CoospoH9zConnector.hasPermissions(this))
+        showCoospoState(false, Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ? R.string.coospo_permission_required : R.string.coospo_location_required, false);
+      else if (resumed)
+        startCoospo();
+      else
+        coospoConnectOnResume = true;
+      return;
+    }
     if (requestCode != CONNECT_PERMISSION && requestCode != BACKGROUND_BLUETOOTH_PERMISSION)
       return;
     connection.requestingPermission = false;
@@ -169,6 +251,51 @@ public final class MainActivity extends Activity {
     }
     backgroundWarnings.setText(String.join("\n", warnings));
     backgroundWarnings.setVisibility(warnings.isEmpty() ? TextView.GONE : TextView.VISIBLE);
+  }
+
+  private void toggleCoospo() {
+    if (coospoRunning) {
+      if (coospo != null)
+        coospo.stopCollection();
+      return;
+    }
+    ArrayList<String> permissions = new ArrayList<>();
+    for (String required : CoospoH9zConnector.requiredPermissions()) {
+      if (checkSelfPermission(required) != PackageManager.PERMISSION_GRANTED)
+        permissions.add(required);
+    }
+    SharedPreferences uiPreferences = getPreferences(MODE_PRIVATE);
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED && !uiPreferences.getBoolean("coospo_notification_requested", false)) {
+      uiPreferences.edit().putBoolean("coospo_notification_requested", true).apply();
+      permissions.add(Manifest.permission.POST_NOTIFICATIONS);
+    }
+    if (permissions.isEmpty())
+      startCoospo();
+    else
+      requestPermissions(permissions.toArray(new String[0]), COOSPO_PERMISSION);
+  }
+
+  private void startCoospo() {
+    if (CoospoCollectorService.start(this)) {
+      coospoButton.setEnabled(false);
+      coospoStatus.setText(R.string.coospo_starting);
+    } else
+      showCoospoState(false, R.string.coospo_start_failed, false);
+  }
+
+  private void showCoospoState(boolean running, int message, boolean retrying) {
+    coospoRunning = running;
+    coospoStatus.setText(retrying ? getString(R.string.coospo_retrying, getString(message)) : getString(message));
+    coospoButton.setText(running ? R.string.coospo_stop : R.string.coospo_start);
+    coospoButton.setEnabled(coospo != null);
+    coospoReading.setText("");
+    coospoReading.setVisibility(View.GONE);
+  }
+
+  private void showCoospoMeasurement(HeartRateMeasurement sample) {
+    String intervals = sample.rrIntervalsMillis().isEmpty() ? getString(R.string.coospo_no_rr) : getString(R.string.coospo_rr_values, TextUtils.join(", ", sample.rrIntervalsMillis()));
+    coospoReading.setText(getString(R.string.coospo_reading, sample.beatsPerMinute(), intervals));
+    coospoReading.setVisibility(View.VISIBLE);
   }
 
   private void connect() {

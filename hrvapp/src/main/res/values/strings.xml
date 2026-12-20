@@ -45,4 +45,30 @@
     <string name="battery_settings">App settings (battery, permissions)</string>
     <string name="app_settings_unavailable">App settings are unavailable on this phone.</string>
     <string name="collection_busy">A band transfer is already running.</string>
+
+    <string name="coospo_title">Coospo H9Z 40647</string>
+    <string name="coospo_start">Start chest strap collection</string>
+    <string name="coospo_stop">Stop chest strap collection</string>
+    <string name="coospo_idle">Wear the chest strap to wake it up.</string>
+    <string name="coospo_scanning">Looking for the chest strap…</string>
+    <string name="coospo_connecting">Connecting to the chest strap…</string>
+    <string name="coospo_streaming">Chest strap connected. Raw collection is active.</string>
+    <string name="coospo_permission_required">Allow Nearby devices access to find and connect to the chest strap.</string>
+    <string name="coospo_location_required">Allow location access to scan for the chest strap on this Android version.</string>
+    <string name="coospo_scan_failed">Could not scan for the chest strap. Check Bluetooth and try again.</string>
+    <string name="coospo_not_found">Chest strap not found. Wear it and disconnect it from other apps.</string>
+    <string name="coospo_connection_failed">Could not start the live stream. Check the strap’s range and disconnect other apps from it.</string>
+    <string name="coospo_setup_timeout">The chest strap did not respond in time.</string>
+    <string name="coospo_profile_unavailable">The chest strap does not expose live heart rate measurements.</string>
+    <string name="coospo_disconnected">Chest strap disconnected.</string>
+    <string name="coospo_reading">Latest pulse: %1$d bpm\nRR intervals: %2$s</string>
+    <string name="coospo_rr_values">%1$s ms</string>
+    <string name="coospo_no_rr">None in the latest reading</string>
+
+    <string name="coospo_starting">Starting background collection…</string>
+    <string name="coospo_start_failed">Could not start background collection.</string>
+    <string name="coospo_archive_failed">Collection stopped because raw measurements could not be saved.</string>
+    <string name="coospo_stream_timeout">The chest strap stopped sending measurements.</string>
+    <string name="coospo_retrying">%1$s Retrying automatically.</string>
+    <string name="coospo_notification_retry">Waiting to reconnect to the chest strap</string>
 </resources>
