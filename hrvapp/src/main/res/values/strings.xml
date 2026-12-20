@@ -23,4 +23,26 @@
     <string name="collection_close_failed">Data collection finished, but the Bluetooth RFCOMM connection did not close normally.</string>
     <string name="collection_timeout">%1$s The operation timed out.</string>
     <string name="collection_partial">%1$s Files saved before this error: %2$d.</string>
+    <string name="hourly_collection">Hourly background collection</string>
+    <string name="hourly_disabled">Background collection is off.</string>
+    <string name="hourly_needs_configuration">Import the band configuration to start background collection.</string>
+    <string name="hourly_needs_permission">Allow Nearby Devices to collect in the background.</string>
+    <string name="hourly_scheduled">Scheduled about once an hour. Android may delay collection to save battery.</string>
+    <string name="hourly_schedule_failed">Android could not schedule background collection. Reopen the app to retry.</string>
+    <string name="hourly_last_result">Last scheduled result (%1$s): %2$s</string>
+    <string name="hourly_no_result">Android has not started a scheduled collection yet.</string>
+    <string name="hourly_started">Scheduled collection started at %1$s. No result has been recorded yet.</string>
+    <string name="hourly_delayed">No recent scheduled collection activity for two hours or more. Android may have delayed the job.</string>
+    <string name="hourly_stopped">Android stopped the scheduled collection.</string>
+    <string name="hourly_stopped_timeout">Android stopped the scheduled collection because it exceeded the job time limit.</string>
+    <string name="hourly_stopped_background_limit">Android stopped the scheduled collection because of a background execution limit.</string>
+    <string name="background_restricted">Android reports that background activity for this app is restricted. Check the app battery settings.</string>
+    <string name="background_standby_limited">Android currently applies stricter background limits to this app in standby.</string>
+    <string name="background_battery_saver">Battery Saver is on. Android may delay collection.</string>
+    <string name="background_unused_app_pause">Android can pause this app and reset Bluetooth permission when it is unused. Check the unused app setting.</string>
+    <string name="background_unused_app_permissions">Android can reset Bluetooth permission when this app is unused. Check the unused app setting.</string>
+    <string name="allow_background_bluetooth">Allow Nearby Devices</string>
+    <string name="battery_settings">App settings (battery, permissions)</string>
+    <string name="app_settings_unavailable">App settings are unavailable on this phone.</string>
+    <string name="collection_busy">A band transfer is already running.</string>
 </resources>

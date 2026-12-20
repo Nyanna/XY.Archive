@@ -1,7 +1,7 @@
-- selben hintergrundfähigkeiten
 - selben verbindungsfähigkeiten xaimi uhr und hrv blte
+- HRV Tracker
 - direkt parquetformat
-- energieeffizienz
+- energieeffizienz über BLE im hintergrundthread des Phones
 - key übernehmen aus aktueller app
 
--fehlende platform informationen
+dauerhaft im hintergrund laufen?
