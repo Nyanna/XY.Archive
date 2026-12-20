@@ -1,12 +1,13 @@
 plugins {
-    id("com.android.application") version "8.5.2"
+    id("com.android.application") version "9.5.3"
 }
 
 layout.buildDirectory.set(layout.projectDirectory.dir(".build"))
 
 android {
     namespace = "xy.hrvapp"
-    compileSdk = 34
+    compileSdk = 37
+    buildToolsVersion = "36.0.0"
 
     defaultConfig {
         applicationId = "xy.hrvapp"

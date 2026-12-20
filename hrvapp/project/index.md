@@ -9,3 +9,7 @@ Regeln:
 Vordefinierte Tool Kommandos ("run_command")
 - "runTests": Führt einen Testlauf durch.
 - "buildRelease": Erstellt das Release Binary.
+
+# HRV Collector
+
+HRV Collector is an Android app intended to collect heart rate variability (HRV) and pulse data from wearables and forward them to a service. This initial version shows a status screen only. It does not pair with devices, collect data, or send it, and requests no permissions. Gadgetbridge is not a build or runtime dependency.

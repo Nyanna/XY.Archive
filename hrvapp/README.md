@@ -4,7 +4,7 @@ HRV Collector is an Android app intended to collect heart rate variability (HRV)
 
 ## Build and install a debug APK
 
-The build uses JDK 17, Android SDK Platform 34, Build Tools 34.0.0, and the included Gradle wrapper. Set `JAVA_HOME` to your JDK 17 installation and `ANDROID_HOME` to your Android SDK installation.
+The build uses JDK 17, Android SDK Platform 37, Build Tools 36.0.0, and the included Gradle wrapper. Set `JAVA_HOME` to your JDK 17 installation and `ANDROID_HOME` to your Android SDK installation.
 
 ```sh
 ./scripts/build.sh
@@ -19,7 +19,7 @@ Distribution is by APK only. Build the unsigned release APK, then align it, sign
 
 ```sh
 ./scripts/build.sh release
-build_tools="$ANDROID_HOME/build-tools/34.0.0"
+build_tools="$ANDROID_HOME/build-tools/36.0.0"
 "$build_tools/zipalign" -f -p 4 build/outputs/apk/release/hrvapp-release-unsigned.apk hrv-collector-aligned.apk
 "$build_tools/apksigner" sign --ks /path/to/release.jks --out hrv-collector.apk hrv-collector-aligned.apk
 "$build_tools/apksigner" verify --verbose hrv-collector.apk
