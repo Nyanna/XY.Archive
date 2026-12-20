@@ -77,4 +77,6 @@
     <string name="coospo_starting">Starting chest strap collection…</string>
     <string name="coospo_retrying">%1$s Retrying automatically.</string>
     <string name="coospo_notification_retry">Waiting to reconnect to the chest strap</string>
+<string name="b2_credentials_title">Backblaze B2 credentials</string>
+    <string name="b2_credentials_description">Bucket, key ID, key name, and application key in .env format</string>
 </resources>

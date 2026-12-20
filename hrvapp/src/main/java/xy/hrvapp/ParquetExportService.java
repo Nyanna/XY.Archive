@@ -20,6 +20,7 @@ import xy.hrvapp.coospo.CoospoExport;
 import xy.hrvapp.export.HourlyHive;
 import xy.hrvapp.export.ParquetExportLog;
 import xy.hrvapp.xiaomi.XiaomiExport;
+import xy.hrvapp.upload.B2UploadWorker;
 
 public final class ParquetExportService extends JobService {
   private static final int JOB_ID = 3;
@@ -70,6 +71,8 @@ public final class ParquetExportService extends JobService {
         export(log, "Coospo", () -> CoospoExport.run(app.getFilesDir(), root.resolve("parquet-state/coospo"), hive, log));
         export(log, "Xiaomi", () -> XiaomiExport.run(root.resolve("xiaomi-band-9"), root.resolve("parquet-state/xiaomi"), hive, log));
         log.debug("Parquet export job finished");
+        if (!run.stopped)
+          B2UploadWorker.enqueue(app);
       } catch (CancellationException ignored) {
         log.debug("Parquet export job cancelled: job stopped or battery no longer above 50%");
       } finally {

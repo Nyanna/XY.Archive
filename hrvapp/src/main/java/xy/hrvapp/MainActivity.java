@@ -32,6 +32,7 @@ import android.content.ServiceConnection;
 import android.os.IBinder;
 import xy.hrvapp.coospo.CoospoCollectorService;
 import java.util.Collections;
+import xy.hrvapp.upload.B2UploadWorker;
 
 public final class MainActivity extends Activity {
   private static final int PICK_CONFIG = 1;
@@ -94,6 +95,8 @@ public final class MainActivity extends Activity {
   protected void onCreate(Bundle savedInstanceState) {
     super.onCreate(savedInstanceState);
     ParquetExportService.schedule(this);
+    if (savedInstanceState == null)
+      B2UploadWorker.enqueue(this);
     CoospoCollectorService.enableOnFirstLaunch(this);
     setContentView(R.layout.activity_main);
     coospoButton = findViewById(R.id.coospo_connect);

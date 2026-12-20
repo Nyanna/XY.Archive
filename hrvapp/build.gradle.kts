@@ -34,5 +34,8 @@ dependencies {
     implementation(project(":parquet-android"))
     implementation("com.google.protobuf:protobuf-javalite:4.37.1")
     implementation("org.bouncycastle:bcprov-jdk18on:1.87")
+    implementation("androidx.work:work-runtime:2.12.0")
+    implementation("com.squareup.okhttp3:okhttp:5.5.1")
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20261213")
 }
