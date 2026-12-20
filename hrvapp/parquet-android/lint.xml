@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<lint>
+    <!-- The collector uses explicit column schemas, not the reflective object API. -->
+    <issue id="NewApi">
+        <ignore path="**/serialization/NestedSchemaReflector.kt" />
+        <ignore path="**/serialization/SchemaReflector.kt" />
+    </issue>
+</lint>

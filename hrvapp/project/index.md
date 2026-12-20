@@ -2,6 +2,7 @@
 Projektverzeichnis: `/home/user/xyan/XY.Archiv/hrvapp`
 Ein Gadgetbridge Repo liegt in: `/home/user/xyan/XY.Archiv/hrvapp/tools/Gadgetbridge`
 Java Quellen: `/home/user/xyan/XY.Archiv/hrvapp/src/main/java`
+Parquet Library checkout: `/home/user/xyan/XY.Archiv/hrvapp/tools/molo17-parquetkt`
 
 Regeln:
 - Projektsprache ist Englisch.

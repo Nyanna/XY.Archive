@@ -43,6 +43,28 @@ final class CoospoRawArchive implements Closeable {
     dirty = true;
   }
 
+  record Frame(long timestamp, byte[] payload) {
+  }
+
+  static void checkHeader(RandomAccessFile file) throws IOException {
+    if (file.readInt() != FILE_MAGIC)
+      throw new IOException("Unsupported Coospo archive format");
+  }
+
+  static Frame readFrame(RandomAccessFile file) throws IOException {
+    if (file.readInt() != FRAME_MAGIC)
+      throw new IOException("Invalid Coospo frame marker");
+    long timestamp = file.readLong();
+    int length = file.readUnsignedShort();
+    if (length > MAX_PAYLOAD_BYTES)
+      throw new IOException("Invalid Coospo frame length");
+    byte[] payload = new byte[length];
+    file.readFully(payload);
+    if (file.readUnsignedShort() != length || file.readInt() != END_MAGIC)
+      throw new IOException("Invalid Coospo frame trailer");
+    return new Frame(timestamp, payload);
+  }
+
   void sync() throws IOException {
     if (dirty) {
       output.flush();
@@ -62,7 +84,7 @@ final class CoospoRawArchive implements Closeable {
     file.close();
   }
 
-  private static void recoverTail(File path) throws IOException {
+  static void recoverTail(File path) throws IOException {
     try (RandomAccessFile file = new RandomAccessFile(path, "rw")) {
       long size = file.length();
       if (size < Integer.BYTES) {

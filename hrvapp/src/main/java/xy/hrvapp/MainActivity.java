@@ -93,6 +93,7 @@ public final class MainActivity extends Activity {
   @Override
   protected void onCreate(Bundle savedInstanceState) {
     super.onCreate(savedInstanceState);
+    ParquetExportService.schedule(this);
     CoospoCollectorService.enableOnFirstLaunch(this);
     setContentView(R.layout.activity_main);
     coospoButton = findViewById(R.id.coospo_connect);

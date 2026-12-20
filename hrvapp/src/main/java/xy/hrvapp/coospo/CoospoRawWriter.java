@@ -9,6 +9,12 @@ import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.UUID;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.CancellationException;
+import xy.hrvapp.export.AtomicFiles;
 
 final class CoospoRawWriter {
   private static final int SYNC_SECONDS = 30;
@@ -18,6 +24,8 @@ final class CoospoRawWriter {
     IO.setRemoveOnCancelPolicy(true);
   }
   private final Semaphore slots = new Semaphore(256);
+  private static CoospoRawWriter current;
+  private final File path;
   private final Handler main;
   private final Consumer<CoospoRawWriter> onError;
   private CoospoRawArchive archive;
@@ -25,16 +33,72 @@ final class CoospoRawWriter {
   private boolean failed;
 
   CoospoRawWriter(File path, Handler main, Consumer<CoospoRawWriter> onReady, Consumer<CoospoRawWriter> onError) {
+    this.path = path;
     this.main = main;
     this.onError = onError;
     IO.execute(() -> {
       try {
         archive = new CoospoRawArchive(path);
+        current = this;
         main.post(() -> onReady.accept(this));
       } catch (IOException e) {
         fail(e);
       }
     });
+  }
+
+  static Path snapshot(File path) throws IOException {
+    try {
+      return IO.submit(() -> rotate(path)).get();
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new CancellationException();
+    } catch (ExecutionException e) {
+      if (e.getCause() instanceof IOException failure)
+        throw failure;
+      throw new IOException("Could not rotate Coospo input", e.getCause());
+    }
+  }
+
+  private static Path rotate(File path) throws IOException {
+    Path live = path.toPath();
+    Path parent = live.getParent();
+    if (!Files.isDirectory(parent))
+      return null;
+    try (var pending = Files.newDirectoryStream(parent, "pending-*.hrv")) {
+      for (Path existing : pending) return existing;
+    }
+    if (!Files.isRegularFile(live))
+      return null;
+    CoospoRawWriter writer = current != null && current.path.equals(path) ? current : null;
+    if (writer == null)
+      CoospoRawArchive.recoverTail(path);
+    else
+      try {
+        writer.archive.sync();
+      } catch (IOException e) {
+        writer.fail(e);
+        throw e;
+      }
+    if (Files.size(live) <= Integer.BYTES)
+      return null;
+    Path pending = parent.resolve("pending-" + UUID.randomUUID() + ".hrv");
+    if (writer == null)
+      AtomicFiles.move(live, pending);
+    else
+      try {
+        writer.detachArchive().close();
+        AtomicFiles.move(live, pending);
+      } finally {
+        try {
+          writer.archive = new CoospoRawArchive(path);
+          current = writer;
+        } catch (IOException e) {
+          writer.fail(e);
+          throw e;
+        }
+      }
+    return pending;
   }
 
   boolean append(long timestampMillis, byte[] payload) {
@@ -94,6 +158,8 @@ final class CoospoRawWriter {
     }
     CoospoRawArchive previous = archive;
     archive = null;
+    if (current == this)
+      current = null;
     return previous;
   }
 

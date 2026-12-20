@@ -1,5 +1,6 @@
 plugins {
     id("com.android.application") version "9.5.3"
+    id("com.android.library") version "9.5.3" apply false
 }
 
 layout.buildDirectory.set(layout.projectDirectory.dir(".build"))
@@ -30,6 +31,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":parquet-android"))
     implementation("com.google.protobuf:protobuf-javalite:4.37.1")
     implementation("org.bouncycastle:bcprov-jdk18on:1.87")
     testImplementation("junit:junit:4.13.2")

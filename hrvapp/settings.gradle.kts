@@ -15,3 +15,5 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "hrvapp"
+
+include(":parquet-android")

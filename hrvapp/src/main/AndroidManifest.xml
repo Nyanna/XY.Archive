@@ -40,6 +40,10 @@
             android:exported="false"
             android:foregroundServiceType="connectedDevice|location" tools:ignore="ForegroundServicePermission" />
         <service
+            android:name=".ParquetExportService"
+            android:exported="true"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+        <service
             android:name=".HourlyCollectionService"
             android:exported="true"
             android:permission="android.permission.BIND_JOB_SERVICE" />
