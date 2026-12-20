@@ -131,11 +131,20 @@ public final class HiveUploadTest {
   }
 
   @Test
-  public void readsManagedEnvWithoutPrintingSecrets() {
-    B2Credentials parsed = B2Credentials.parse("bucket:\r\ntest-bucket\r\nkeyID:\r\nkey-id\r\nkeyName:\r\nexample\r\napplicationKey:\r\nfake-secret\r\n");
+  public void readsLocalEnvWithoutPrintingSecrets() throws IOException {
+    Path env = temp.newFile("b2-credentials.env").toPath();
+    Files.writeString(env, "bucket:\r\ntest-bucket\r\nkeyID:\r\nkey-id\r\nkeyName:\r\nexample\r\napplicationKey:\r\nfake-secret\r\n");
+    B2Credentials parsed = B2Credentials.read(env);
     assertEquals(KEY, parsed);
     assertFalse(parsed.toString().contains("fake-secret"));
     assertThrows(IllegalArgumentException.class, () -> B2Credentials.parse("bucket:\nkeyID:\nkey-id\napplicationKey:\nfake-secret"));
+  }
+
+  @Test
+  public void rejectsOversizedCredentialFile() throws IOException {
+    Path env = temp.newFile("oversized.env").toPath();
+    Files.writeString(env, "#".repeat(8193));
+    assertThrows(IllegalArgumentException.class, () -> B2Credentials.read(env));
   }
 
   private B2Client client() {

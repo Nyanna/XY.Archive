@@ -1,9 +1,30 @@
 package xy.hrvapp.upload;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 
 record B2Credentials(String bucket, String keyId, String applicationKey) {
+  private static final int MAX_BYTES = 8 * 1024;
+
+  static B2Credentials read(Path path) throws IOException {
+    byte[] bytes = new byte[MAX_BYTES + 1];
+    try (var stream = Files.newInputStream(path, LinkOption.NOFOLLOW_LINKS)) {
+      int length = 0;
+      while (length < bytes.length) {
+        int count = stream.read(bytes, length, bytes.length - length);
+        if (count < 0)
+          return parse(new String(bytes, 0, length, StandardCharsets.UTF_8));
+        length += count;
+      }
+      throw invalid();
+    }
+  }
+
   static B2Credentials parse(String text) {
     Map<String, String> values = new HashMap<>();
     String pending = null;
@@ -37,7 +58,7 @@ record B2Credentials(String bucket, String keyId, String applicationKey) {
   }
 
   private static IllegalArgumentException invalid() {
-    return new IllegalArgumentException("Invalid managed B2 credentials");
+    return new IllegalArgumentException("Invalid local B2 credentials");
   }
 
   @Override

@@ -1,11 +1,10 @@
 package xy.hrvapp.upload;
 
 import android.content.Context;
-import android.content.RestrictionsManager;
 import android.net.ConnectivityManager;
 import android.net.NetworkCapabilities;
 import android.os.BatteryManager;
-import android.os.Bundle;
+import android.os.FileObserver;
 import android.util.Log;
 import androidx.annotation.NonNull;
 import androidx.work.BackoffPolicy;
@@ -17,15 +16,18 @@ import androidx.work.WorkManager;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.NoSuchFileException;
+import java.nio.file.Path;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 import okhttp3.OkHttpClient;
-import android.os.UserManager;
 
 public final class B2UploadWorker extends Worker {
   private static final String TAG = "B2Upload";
   private static final String WORK = "parquet-b2-upload";
-  private static final String CREDENTIALS = "b2_credentials";
+  private static final String CREDENTIALS = "b2-credentials.env";
   private static final AtomicLong CONFIG_REVISION = new AtomicLong();
   private static final OkHttpClient HTTP = new OkHttpClient.Builder().followRedirects(false).followSslRedirects(false).retryOnConnectionFailure(false).callTimeout(90, TimeUnit.SECONDS).build();
   private volatile B2Client active;
@@ -36,27 +38,36 @@ public final class B2UploadWorker extends Worker {
 
   public static void enqueue(Context context) {
     try {
-      if (managedCredentials(context) == null)
+      if (!Files.isRegularFile(credentialsPath(context), LinkOption.NOFOLLOW_LINKS)) {
+        Log.d(TAG, "Parquet upload not scheduled: no local B2 configuration");
         return;
+      }
       var request = new OneTimeWorkRequest.Builder(B2UploadWorker.class).setConstraints(new Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 1, TimeUnit.MINUTES).build();
       WorkManager.getInstance(context).enqueueUniqueWork(WORK, ExistingWorkPolicy.APPEND_OR_REPLACE, request);
+      Log.d(TAG, "Parquet upload enqueued");
     } catch (RuntimeException e) {
-      Log.w(TAG, "Could not schedule Parquet upload");
+      Log.w(TAG, "Could not schedule Parquet upload", e);
     }
   }
 
-  public static void managedConfigurationChanged(Context context) {
-    CONFIG_REVISION.incrementAndGet();
-    enqueue(context);
+  @SuppressWarnings("deprecation")
+  public static FileObserver watchConfiguration(Context context) {
+    var observer = new FileObserver(context.getNoBackupFilesDir().getAbsolutePath(),
+        FileObserver.CLOSE_WRITE | FileObserver.MOVED_TO | FileObserver.MOVED_FROM | FileObserver.DELETE) {
+      @Override
+      public void onEvent(int event, String path) {
+        if (CREDENTIALS.equals(path)) {
+          CONFIG_REVISION.incrementAndGet();
+          enqueue(context);
+        }
+      }
+    };
+    observer.startWatching();
+    return observer;
   }
 
-  private static String managedCredentials(Context context) {
-    RestrictionsManager manager = context.getSystemService(RestrictionsManager.class);
-    Bundle restrictions = manager == null ? null : manager.getApplicationRestrictions();
-    if (restrictions == null || restrictions.getBoolean(UserManager.KEY_RESTRICTIONS_PENDING))
-      return null;
-    String credentials = restrictions.getString(CREDENTIALS);
-    return credentials == null || credentials.trim().isEmpty() ? null : credentials;
+  private static Path credentialsPath(Context context) {
+    return context.getNoBackupFilesDir().toPath().resolve(CREDENTIALS);
   }
 
   @NonNull
@@ -64,15 +75,20 @@ public final class B2UploadWorker extends Worker {
   public Result doWork() {
     Context context = getApplicationContext();
     long revision = CONFIG_REVISION.get();
-    String text = managedCredentials(context);
-    if (text == null)
-      return Result.success();
     B2Credentials credentials;
     try {
-      credentials = B2Credentials.parse(text);
+      Path path = credentialsPath(context);
+      if (!Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS))
+        return Result.success();
+      credentials = B2Credentials.read(path);
+    } catch (NoSuchFileException e) {
+      return Result.success();
     } catch (IllegalArgumentException e) {
       Log.w(TAG, e.getMessage());
       return Result.failure();
+    } catch (IOException e) {
+      Log.w(TAG, "Could not read local B2 configuration");
+      return Result.retry();
     }
     BatteryManager battery = context.getSystemService(BatteryManager.class);
     ConnectivityManager connectivity = context.getSystemService(ConnectivityManager.class);
@@ -88,6 +104,7 @@ public final class B2UploadWorker extends Worker {
     };
     try {
       guard.check();
+      Log.i(TAG, "Parquet synchronization started");
       B2Client client = new B2Client(HTTP, credentials, guard);
       active = client;
       int uploaded = HiveUpload.sync(context.getNoBackupFilesDir().toPath().resolve("parquet"), client, guard);
