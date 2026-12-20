@@ -23,8 +23,6 @@ import java.util.function.Consumer;
 public final class CoospoCollectorService extends Service {
   private static final String CHANNEL = "coospo_collection";
   private static final int NOTIFICATION_ID = 1909;
-  private static final String ACTION_START = "xy.hrvapp.coospo.START";
-  private static final String ACTION_RESUME = "xy.hrvapp.coospo.RESUME";
   private static final String ACTION_STOP = "xy.hrvapp.coospo.STOP";
   private static final String ENABLED = "enabled";
   private static final String ARCHIVE_FAILED = "archive_failed";
@@ -63,21 +61,29 @@ public final class CoospoCollectorService extends Service {
   private int status = R.string.coospo_idle;
   private int lastStartId;
   private int runGeneration;
+  private boolean foreground;
   private boolean retrying;
   private long nextRetryMs = INITIAL_RETRY_MS;
 
   public static boolean start(Context context) {
-    return requestStart(context, ACTION_START);
+    preferences(context).edit().putBoolean(ENABLED, true).apply();
+    return requestStart(context);
+  }
+
+  public static boolean enabled(Context context) {
+    return preferences(context).getBoolean(ENABLED, false);
   }
 
   public static void resumeAfterBoot(Context context) {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && preferences(context).getBoolean(ENABLED, false) && CoospoH9zConnector.hasPermissions(context))
-      requestStart(context, ACTION_RESUME);
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && enabled(context))
+      requestStart(context);
   }
 
-  private static boolean requestStart(Context context, String action) {
+  private static boolean requestStart(Context context) {
+    if (!CoospoH9zConnector.hasPermissions(context))
+      return false;
     try {
-      context.startForegroundService(new Intent(context, CoospoCollectorService.class).setAction(action));
+      context.startForegroundService(new Intent(context, CoospoCollectorService.class));
       return true;
     } catch (IllegalStateException | SecurityException e) {
       Log.w("CoospoCollector", "Could not start background collection", e);
@@ -94,7 +100,7 @@ public final class CoospoCollectorService extends Service {
     super.onCreate();
     if (preferences(this).getBoolean(ARCHIVE_FAILED, false))
       status = R.string.coospo_archive_failed;
-    connector = new CoospoH9zConnector(this, this::onConnectionState, this::onRawMeasurement);
+    connector = new CoospoH9zConnector(this, preferences(this), this::onConnectionState, this::onRawMeasurement);
   }
 
   @Override
@@ -105,39 +111,22 @@ public final class CoospoCollectorService extends Service {
   @Override
   public int onStartCommand(Intent intent, int flags, int startId) {
     lastStartId = startId;
-    String action = intent == null ? null : intent.getAction();
-    if (ACTION_STOP.equals(action)) {
+    if (intent != null && ACTION_STOP.equals(intent.getAction())) {
       endCollection(R.string.coospo_idle);
+      return START_NOT_STICKY;
+    }
+    if (!foreground && !enterForeground()) {
+      stopCollection(CoospoH9zConnector.hasPermissions(this) ? R.string.coospo_start_failed : permissionMessage());
+      return START_NOT_STICKY;
+    }
+    if (!enabled(this) || !CoospoH9zConnector.hasPermissions(this)) {
+      stopCollection(enabled(this) ? permissionMessage() : R.string.coospo_idle);
       return START_NOT_STICKY;
     }
     if (writer != null)
       return START_STICKY;
-    if (!ACTION_START.equals(action) && !preferences(this).getBoolean(ENABLED, false)) {
-      stopSelfResult(startId);
-      return START_NOT_STICKY;
-    }
-    if (!CoospoH9zConnector.hasPermissions(this)) {
-      endCollection(permissionMessage());
-      return START_NOT_STICKY;
-    }
-    NotificationManager manager = getSystemService(NotificationManager.class);
-    manager.createNotificationChannel(new NotificationChannel(CHANNEL, getString(R.string.coospo_title), NotificationManager.IMPORTANCE_LOW));
-    try {
-      Notification notification = notification(R.string.coospo_starting);
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-        int type = ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE;
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S)
-          type |= ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION;
-        startForeground(NOTIFICATION_ID, notification, type);
-      } else
-        startForeground(NOTIFICATION_ID, notification);
-    } catch (IllegalStateException | SecurityException e) {
-      Log.w("CoospoCollector", "Could not enter foreground mode", e);
-      endCollection(R.string.coospo_start_failed);
-      return START_NOT_STICKY;
-    }
     ++runGeneration;
-    preferences(this).edit().putBoolean(ENABLED, true).remove(ARCHIVE_FAILED).apply();
+    preferences(this).edit().remove(ARCHIVE_FAILED).apply();
     nextRetryMs = INITIAL_RETRY_MS;
     writer = new CoospoRawWriter(new File(getFilesDir(), CoospoRawArchive.RELATIVE_PATH), main, ready -> {
       if (writer == ready)
@@ -145,6 +134,27 @@ public final class CoospoCollectorService extends Service {
     }, this::onArchiveError);
     publish(R.string.coospo_starting, false);
     return START_STICKY;
+  }
+
+  private boolean enterForeground() {
+    NotificationManager manager = getSystemService(NotificationManager.class);
+    manager.createNotificationChannel(new NotificationChannel(CHANNEL, getString(R.string.coospo_title), NotificationManager.IMPORTANCE_LOW));
+    Notification notification = notification(R.string.coospo_starting);
+    try {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        int type = ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE;
+        // Legacy BLE scans need the location type on Android 10 and 11 only.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S)
+          type |= ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION;
+        startForeground(NOTIFICATION_ID, notification, type);
+      } else
+        startForeground(NOTIFICATION_ID, notification);
+      foreground = true;
+      return true;
+    } catch (IllegalStateException | SecurityException e) {
+      Log.w("CoospoCollector", "Could not enter foreground mode", e);
+      return false;
+    }
   }
 
   @Override
@@ -156,15 +166,22 @@ public final class CoospoCollectorService extends Service {
 
   private void endCollection(int message) {
     preferences(this).edit().putBoolean(ENABLED, false).putBoolean(ARCHIVE_FAILED, message == R.string.coospo_archive_failed).apply();
+    stopCollection(message);
+  }
+
+  private void stopCollection(int message) {
     int generation = ++runGeneration;
     int startId = lastStartId;
     closeCollection(saved -> {
       if (runGeneration == generation) {
         if (!saved) {
-          preferences(this).edit().putBoolean(ARCHIVE_FAILED, true).apply();
+          preferences(this).edit().putBoolean(ENABLED, false).putBoolean(ARCHIVE_FAILED, true).apply();
           publish(R.string.coospo_archive_failed, false);
         }
-        stopForeground(STOP_FOREGROUND_REMOVE);
+        if (foreground) {
+          stopForeground(STOP_FOREGROUND_REMOVE);
+          foreground = false;
+        }
         stopSelfResult(startId);
       }
     });
@@ -207,12 +224,14 @@ public final class CoospoCollectorService extends Service {
         }
       case SCANNING ->
         publish(R.string.coospo_scanning, false);
+      case WAITING_FOR_DEVICE ->
+        publish(R.string.coospo_waiting_for_device, false);
       case CONNECTING ->
         publish(R.string.coospo_connecting, false);
       case STREAMING ->
         publish(R.string.coospo_streaming, false);
       case PERMISSION_REQUIRED ->
-        endCollection(permissionMessage());
+        stopCollection(permissionMessage());
       case BLUETOOTH_UNAVAILABLE ->
         retryAfter(R.string.collection_bluetooth_unavailable);
       case SCAN_FAILED ->
@@ -225,10 +244,8 @@ public final class CoospoCollectorService extends Service {
         retryAfter(R.string.coospo_setup_timeout);
       case PROFILE_UNAVAILABLE ->
         retryAfter(R.string.coospo_profile_unavailable);
-      case DISCONNECTED ->
-        retryAfter(R.string.coospo_disconnected);
-      case STREAM_TIMEOUT ->
-        retryAfter(R.string.coospo_stream_timeout);
+      case DISCONNECTED, STREAM_TIMEOUT ->
+        reconnect();
     }
   }
 

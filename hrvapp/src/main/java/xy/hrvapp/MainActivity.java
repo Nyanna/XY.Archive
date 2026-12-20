@@ -31,6 +31,7 @@ import android.content.ComponentName;
 import android.content.ServiceConnection;
 import android.os.IBinder;
 import xy.hrvapp.coospo.CoospoCollectorService;
+import java.util.Collections;
 
 public final class MainActivity extends Activity {
   private static final int PICK_CONFIG = 1;
@@ -41,6 +42,7 @@ public final class MainActivity extends Activity {
   private boolean coospoBound;
   private boolean coospoRunning;
   private Button coospoButton;
+  private Button coospoDisablePendingButton;
   private TextView coospoStatus;
   private TextView coospoReading;
   private boolean coospoConnectOnResume;
@@ -48,7 +50,9 @@ public final class MainActivity extends Activity {
   private TextView status;
   private TextView hourlyStatus;
   private TextView hourlyResult;
+  private TextView hourlyWarnings;
   private TextView backgroundWarnings;
+  private Button batteryOptimizationButton;
   private Button importButton;
   private Button connectButton;
   private Button bluetoothPermissionButton;
@@ -93,10 +97,18 @@ public final class MainActivity extends Activity {
     coospoReading = findViewById(R.id.coospo_reading);
     coospoButton.setEnabled(false);
     coospoButton.setOnClickListener(v -> toggleCoospo());
+    coospoDisablePendingButton = findViewById(R.id.coospo_disable_pending);
+    coospoDisablePendingButton.setOnClickListener(v -> {
+      if (coospo != null)
+        coospo.stopCollection();
+    });
     status = findViewById(R.id.collection_status);
     hourlyStatus = findViewById(R.id.hourly_status);
     hourlyResult = findViewById(R.id.hourly_result);
+    hourlyWarnings = findViewById(R.id.hourly_warnings);
     backgroundWarnings = findViewById(R.id.background_warnings);
+    batteryOptimizationButton = findViewById(R.id.battery_optimization_settings);
+    batteryOptimizationButton.setOnClickListener(v -> openBatteryOptimizationSettings());
     importButton = findViewById(R.id.import_configuration);
     connectButton = findViewById(R.id.connect_band);
     bluetoothPermissionButton = findViewById(R.id.allow_background_bluetooth);
@@ -132,7 +144,8 @@ public final class MainActivity extends Activity {
     if (coospoConnectOnResume) {
       coospoConnectOnResume = false;
       startCoospo();
-    }
+    } else if (!coospoRunning && CoospoCollectorService.enabled(this) && CoospoH9zConnector.hasPermissions(this))
+      startCoospo();
     HourlyCollection.preferences(this).registerOnSharedPreferenceChangeListener(hourlyListener);
     HourlyCollection.schedule(this, false);
     refresh();
@@ -155,7 +168,9 @@ public final class MainActivity extends Activity {
       unbindService(coospoConnection);
       coospoBound = false;
     }
+    coospoRunning = false;
     coospoButton.setEnabled(false);
+    coospoDisablePendingButton.setVisibility(View.GONE);
     super.onStop();
   }
 
@@ -245,12 +260,12 @@ public final class MainActivity extends Activity {
     if (enabled && configured) {
       if (!hasPermission)
         warnings.add(getString(R.string.hourly_needs_permission));
-      warnings.addAll(BackgroundChecks.warnings(this));
       if (scheduled && snapshot.delayed(System.currentTimeMillis()))
         warnings.add(getString(R.string.hourly_delayed));
     }
-    backgroundWarnings.setText(String.join("\n", warnings));
-    backgroundWarnings.setVisibility(warnings.isEmpty() ? TextView.GONE : TextView.VISIBLE);
+    hourlyWarnings.setText(String.join("\n", warnings));
+    hourlyWarnings.setVisibility(warnings.isEmpty() ? View.GONE : View.VISIBLE);
+    refreshBackgroundChecks();
   }
 
   private void toggleCoospo() {
@@ -279,14 +294,21 @@ public final class MainActivity extends Activity {
     if (CoospoCollectorService.start(this)) {
       coospoButton.setEnabled(false);
       coospoStatus.setText(R.string.coospo_starting);
+      coospoDisablePendingButton.setVisibility(View.GONE);
+      refreshBackgroundChecks();
     } else
       showCoospoState(false, R.string.coospo_start_failed, false);
   }
 
   private void showCoospoState(boolean running, int message, boolean retrying) {
     coospoRunning = running;
+    boolean pending = !running && CoospoCollectorService.enabled(this);
+    if (pending && !CoospoH9zConnector.hasPermissions(this))
+      message = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ? R.string.coospo_permission_required : R.string.coospo_location_required;
+    coospoDisablePendingButton.setVisibility(pending && coospo != null ? View.VISIBLE : View.GONE);
+    refreshBackgroundChecks();
     coospoStatus.setText(retrying ? getString(R.string.coospo_retrying, getString(message)) : getString(message));
-    coospoButton.setText(running ? R.string.coospo_stop : R.string.coospo_start);
+    coospoButton.setText(running ? R.string.coospo_stop : pending ? R.string.coospo_retry_start : R.string.coospo_start);
     coospoButton.setEnabled(coospo != null);
     coospoReading.setText("");
     coospoReading.setVisibility(View.GONE);
@@ -314,10 +336,27 @@ public final class MainActivity extends Activity {
     requestPermissions(new String[] { Manifest.permission.BLUETOOTH_CONNECT }, requestCode);
   }
 
+  private void refreshBackgroundChecks() {
+    boolean collecting = CoospoCollectorService.enabled(this) || (HourlyCollection.enabled(this) && connection.connector.hasConfiguration());
+    var warnings = collecting ? BackgroundChecks.warnings(this) : Collections.<String>emptyList();
+    backgroundWarnings.setText(String.join("\n", warnings));
+    backgroundWarnings.setVisibility(warnings.isEmpty() ? View.GONE : View.VISIBLE);
+    batteryOptimizationButton.setVisibility(collecting && !BackgroundChecks.isIgnoringBatteryOptimizations(this) ? View.VISIBLE : View.GONE);
+    findViewById(R.id.background_oem_hint).setVisibility(collecting ? View.VISIBLE : View.GONE);
+  }
+
+  private void openBatteryOptimizationSettings() {
+    try {
+      startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
+    } catch (ActivityNotFoundException | SecurityException e) {
+      openAppSettings();
+    }
+  }
+
   private void openAppSettings() {
     try {
       startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getPackageName(), null)));
-    } catch (ActivityNotFoundException e) {
+    } catch (ActivityNotFoundException | SecurityException e) {
       Toast.makeText(this, R.string.app_settings_unavailable, Toast.LENGTH_SHORT).show();
     }
   }

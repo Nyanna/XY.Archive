@@ -27,6 +27,7 @@ import android.os.SystemClock;
 import java.util.Collections;
 import java.util.UUID;
 import java.util.function.Consumer;
+import android.content.SharedPreferences;
 
 /**
  * Start and stop on the main thread; listeners are called on that thread.
@@ -37,7 +38,9 @@ public final class CoospoH9zConnector {
   private static final UUID HEART_RATE_SERVICE = UUID.fromString("0000180d-0000-1000-8000-00805f9b34fb");
   private static final UUID HEART_RATE_MEASUREMENT = UUID.fromString("00002a37-0000-1000-8000-00805f9b34fb");
   private static final UUID CLIENT_CONFIGURATION = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb");
+  private static final String DEVICE_ADDRESS = "device_address";
   private static final long SCAN_TIMEOUT_MS = 15_000;
+  private static final long AUTO_CONNECT_TIMEOUT_MS = 120_000;
   private static final long SETUP_TIMEOUT_MS = 20_000;
   private static final long STREAM_TIMEOUT_MS = 60_000;
 
@@ -45,6 +48,7 @@ public final class CoospoH9zConnector {
 
     IDLE,
     SCANNING,
+    WAITING_FOR_DEVICE,
     CONNECTING,
     STREAMING,
     PERMISSION_REQUIRED,
@@ -68,13 +72,15 @@ public final class CoospoH9zConnector {
     void accept(long timestampMillis, byte[] value);
   }
   private final Context context;
+  private final SharedPreferences preferences;
   private final Handler main = new Handler(Looper.getMainLooper());
   private final Consumer<State> onState;
   private final RawListener onMeasurement;
   private Session active;
 
-  public CoospoH9zConnector(Context context, Consumer<State> onState, RawListener onMeasurement) {
+  CoospoH9zConnector(Context context, SharedPreferences preferences, Consumer<State> onState, RawListener onMeasurement) {
     this.context = context.getApplicationContext();
+    this.preferences = preferences;
     this.onState = onState;
     this.onMeasurement = onMeasurement;
   }
@@ -98,6 +104,10 @@ public final class CoospoH9zConnector {
   }
 
   public void start() {
+    start(false);
+  }
+
+  private void start(boolean scanOnly) {
     if (isActive())
       return;
     if (!hasPermissions(context)) {
@@ -107,14 +117,24 @@ public final class CoospoH9zConnector {
     try {
       BluetoothManager manager = context.getSystemService(BluetoothManager.class);
       BluetoothAdapter adapter = manager == null ? null : manager.getAdapter();
-      BluetoothLeScanner scanner = adapter == null || !adapter.isEnabled() ? null : adapter.getBluetoothLeScanner();
+      if (adapter == null || !adapter.isEnabled()) {
+        finish(State.BLUETOOTH_UNAVAILABLE);
+        return;
+      }
+      String address = scanOnly ? null : preferences.getString(DEVICE_ADDRESS, null);
+      if (BluetoothAdapter.checkBluetoothAddress(address)) {
+        active = new Session(null);
+        active.connect(adapter.getRemoteDevice(address), true);
+        return;
+      }
+      BluetoothLeScanner scanner = adapter.getBluetoothLeScanner();
       if (scanner == null) {
         finish(State.BLUETOOTH_UNAVAILABLE);
         return;
       }
       Session session = new Session(scanner);
       active = session;
-      scanner.startScan(Collections.singletonList(new ScanFilter.Builder().setDeviceName(DEVICE_NAME).build()), new ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_BALANCED).build(), session.scanCallback);
+      scanner.startScan(Collections.singletonList(new ScanFilter.Builder().setDeviceName(DEVICE_NAME).build()), new ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_POWER).build(), session.scanCallback);
       main.postDelayed(session.timeout, SCAN_TIMEOUT_MS);
       onState.accept(State.SCANNING);
     } catch (SecurityException e) {
@@ -135,11 +155,21 @@ public final class CoospoH9zConnector {
     if (session != null) {
       main.removeCallbacks(session.timeout);
       session.stopScan();
-      if (session.gatt != null)
+      if (session.gatt != null) {
+        if (state == State.IDLE)
+          try {
+            session.gatt.disconnect();
+          } catch (SecurityException ignored) {
+          }
         try {
           session.gatt.close();
         } catch (SecurityException ignored) {
         }
+      }
+      if (session.autoConnect && (state == State.CONNECTION_FAILED || state == State.SETUP_TIMEOUT || state == State.PROFILE_UNAVAILABLE || state == State.STREAM_TIMEOUT)) {
+        start(true);
+        return;
+      }
     }
     onState.accept(state);
   }
@@ -147,6 +177,7 @@ public final class CoospoH9zConnector {
   private final class Session extends BluetoothGattCallback {
     private BluetoothLeScanner scanner;
     private BluetoothGatt gatt;
+    private boolean autoConnect;
     private Stage stage = Stage.SCANNING;
     private long lastMeasurementElapsed;
     private final Runnable timeout = () -> {
@@ -159,7 +190,7 @@ public final class CoospoH9zConnector {
       public void onScanResult(int callbackType, ScanResult result) {
         ScanRecord record = result.getScanRecord();
         if (record != null && DEVICE_NAME.equals(record.getDeviceName()))
-          main.post(() -> connect(result.getDevice()));
+          main.post(() -> connect(result.getDevice(), false));
       }
 
       @Override
@@ -196,22 +227,25 @@ public final class CoospoH9zConnector {
       scanner = null;
     }
 
-    private void connect(BluetoothDevice device) {
+    private void connect(BluetoothDevice device, boolean autoConnect) {
       if (active != this || stage != Stage.SCANNING)
         return;
+      this.autoConnect = autoConnect;
       stage = Stage.CONNECTING;
       main.removeCallbacks(timeout);
       stopScan();
       try {
-        gatt = device.connectGatt(context, false, this, BluetoothDevice.TRANSPORT_LE);
+        gatt = device.connectGatt(context, autoConnect, this, BluetoothDevice.TRANSPORT_LE);
         if (gatt == null) {
           finish(State.CONNECTION_FAILED);
           return;
         }
-        main.postDelayed(timeout, SETUP_TIMEOUT_MS);
-        onState.accept(State.CONNECTING);
+        main.postDelayed(timeout, autoConnect ? AUTO_CONNECT_TIMEOUT_MS : SETUP_TIMEOUT_MS);
+        onState.accept(autoConnect ? State.WAITING_FOR_DEVICE : State.CONNECTING);
       } catch (SecurityException e) {
         finish(State.PERMISSION_REQUIRED);
+      } catch (IllegalStateException e) {
+        finish(State.BLUETOOTH_UNAVAILABLE);
       }
     }
 
@@ -224,6 +258,11 @@ public final class CoospoH9zConnector {
           finish(stage == Stage.STREAMING ? State.DISCONNECTED : State.CONNECTION_FAILED);
         else if (stage == Stage.CONNECTING && newState == BluetoothProfile.STATE_CONNECTED) {
           stage = Stage.DISCOVERING;
+          if (autoConnect) {
+            main.removeCallbacks(timeout);
+            main.postDelayed(timeout, SETUP_TIMEOUT_MS);
+            onState.accept(State.CONNECTING);
+          }
           try {
             if (!gatt.discoverServices())
               finish(State.CONNECTION_FAILED);
@@ -279,6 +318,8 @@ public final class CoospoH9zConnector {
         }
         main.removeCallbacks(timeout);
         stage = Stage.STREAMING;
+        if (!autoConnect)
+          preferences.edit().putString(DEVICE_ADDRESS, source.getDevice().getAddress()).apply();
         lastMeasurementElapsed = SystemClock.elapsedRealtime();
         main.postDelayed(timeout, STREAM_TIMEOUT_MS);
         onState.accept(State.STREAMING);

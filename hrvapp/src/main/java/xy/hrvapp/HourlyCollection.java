@@ -60,7 +60,7 @@ final class HourlyCollection {
     if (scheduled && (!existing || !prefs.contains(SCHEDULED_SINCE)))
       prefs.edit().putLong(SCHEDULED_SINCE, System.currentTimeMillis()).apply();
     if (afterBoot && scheduler.getPendingJob(BOOT_JOB) == null)
-      enqueue(scheduler, new JobInfo.Builder(BOOT_JOB, service).setMinimumLatency(TimeUnit.SECONDS.toMillis(1)).build());
+      enqueue(scheduler, new JobInfo.Builder(BOOT_JOB, service).setMinimumLatency(TimeUnit.MINUTES.toMillis(3)).build());
   }
 
   static void recordStart(Context context) {
