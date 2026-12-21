@@ -1,0 +1,29 @@
+<resources>
+    <style name="Theme.Hrv" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/midnight_background</item>
+        <item name="android:colorBackground">@color/midnight_background</item>
+        <item name="android:statusBarColor">@color/midnight_background</item>
+        <item name="android:navigationBarColor">@color/midnight_background</item>
+        <item name="android:textColorPrimary">@color/midnight_text</item>
+        <item name="android:textColorSecondary">@color/midnight_secondary</item>
+        <item name="android:colorAccent">@color/midnight_accent</item>
+        <item name="android:colorButtonNormal">@color/midnight_button</item>
+    </style>
+
+    <style name="HrvStatusPanel">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:background">@drawable/bg_midnight_panel</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:padding">16dp</item>
+    </style>
+
+    <style name="HrvSectionHeading">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginBottom">4dp</item>
+        <item name="android:textAppearance">?android:attr/textAppearanceMedium</item>
+        <item name="android:textColor">@color/midnight_accent</item>
+    </style>
+</resources>

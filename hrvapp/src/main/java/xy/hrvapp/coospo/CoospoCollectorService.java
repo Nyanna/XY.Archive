@@ -23,7 +23,6 @@ import java.util.function.Consumer;
 public final class CoospoCollectorService extends Service {
   private static final String CHANNEL = "coospo_collection";
   private static final int NOTIFICATION_ID = 1909;
-  private static final String ACTION_STOP = "xy.hrvapp.coospo.STOP";
   private static final String ENABLED = "enabled";
   private static final String ARCHIVE_FAILED = "archive_failed";
   private static final long INITIAL_RETRY_MS = 5_000;
@@ -59,6 +58,7 @@ public final class CoospoCollectorService extends Service {
   private CoospoRawWriter writer;
   private Observer observer;
   private int status = R.string.coospo_idle;
+  private int notificationBpm;
   private int lastStartId;
   private int runGeneration;
   private boolean foreground;
@@ -117,10 +117,6 @@ public final class CoospoCollectorService extends Service {
   @Override
   public int onStartCommand(Intent intent, int flags, int startId) {
     lastStartId = startId;
-    if (intent != null && ACTION_STOP.equals(intent.getAction())) {
-      endCollection(R.string.coospo_idle);
-      return START_NOT_STICKY;
-    }
     if (!foreground && !enterForeground()) {
       stopCollection(CoospoH9zConnector.hasPermissions(this) ? R.string.coospo_start_failed : permissionMessage());
       return START_NOT_STICKY;
@@ -145,7 +141,7 @@ public final class CoospoCollectorService extends Service {
   private boolean enterForeground() {
     NotificationManager manager = getSystemService(NotificationManager.class);
     manager.createNotificationChannel(new NotificationChannel(CHANNEL, getString(R.string.coospo_title), NotificationManager.IMPORTANCE_LOW));
-    Notification notification = notification(R.string.coospo_starting);
+    Notification notification = notification(getText(R.string.coospo_notification_starting));
     try {
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
         int type = ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE;
@@ -214,11 +210,14 @@ public final class CoospoCollectorService extends Service {
     if (writer == null || !writer.append(timestampMillis, payload))
       return;
     nextRetryMs = INITIAL_RETRY_MS;
-    if (observer != null) {
-      HeartRateMeasurement measurement = HeartRateMeasurement.decode(timestampMillis, payload);
-      if (measurement != null)
-        observer.onMeasurement(measurement);
+    HeartRateMeasurement measurement = HeartRateMeasurement.decode(timestampMillis, payload);
+    int bpm = measurement == null ? 0 : measurement.beatsPerMinute();
+    if (status == R.string.coospo_streaming && notificationBpm != bpm) {
+      notificationBpm = bpm;
+      updateNotification();
     }
+    if (measurement != null && observer != null)
+      observer.onMeasurement(measurement);
   }
 
   private void onConnectionState(CoospoH9zConnector.State state) {
@@ -273,18 +272,37 @@ public final class CoospoCollectorService extends Service {
   private void publish(int status, boolean retrying) {
     this.status = status;
     this.retrying = retrying;
-    if (writer != null) {
-      NotificationManager manager = getSystemService(NotificationManager.class);
-      manager.notify(NOTIFICATION_ID, notification(retrying ? R.string.coospo_notification_retry : status));
-    }
+    notificationBpm = 0;
+    updateNotification();
     if (observer != null)
       observer.onState(writer != null, status, retrying);
   }
 
-  private Notification notification(int status) {
+  private void updateNotification() {
+    if (!foreground || writer == null)
+      return;
+    CharSequence text = notificationBpm == 0 ? getText(notificationStatus()) : getString(R.string.coospo_notification_bpm, notificationBpm);
+    getSystemService(NotificationManager.class).notify(NOTIFICATION_ID, notification(text));
+  }
+
+  private int notificationStatus() {
+    if (retrying)
+      return R.string.coospo_notification_retry;
+    if (status == R.string.coospo_scanning)
+      return R.string.coospo_notification_scanning;
+    if (status == R.string.coospo_waiting_for_device)
+      return R.string.coospo_notification_waiting;
+    if (status == R.string.coospo_connecting)
+      return R.string.coospo_notification_connecting;
+    if (status == R.string.coospo_streaming)
+      return R.string.coospo_notification_streaming;
+    return R.string.coospo_notification_starting;
+  }
+
+  private Notification notification(CharSequence text) {
     int flags = PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT;
-    PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), flags);
-    PendingIntent stop = PendingIntent.getService(this, 0, new Intent(this, CoospoCollectorService.class).setAction(ACTION_STOP), flags);
-    return new Notification.Builder(this, CHANNEL).setSmallIcon(R.drawable.ic_coospo_notification).setContentTitle(getString(R.string.coospo_title)).setContentText(getString(status)).setContentIntent(open).setOnlyAlertOnce(true).setOngoing(true).addAction(new Notification.Action.Builder(null, getString(R.string.coospo_stop), stop).build()).build();
+    Intent launch = new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+    PendingIntent open = PendingIntent.getActivity(this, 0, launch, flags);
+    return new Notification.Builder(this, CHANNEL).setSmallIcon(R.drawable.ic_coospo_notification).setContentTitle(getText(R.string.coospo_notification_title)).setContentText(text).setContentIntent(open).setOnlyAlertOnce(true).setOngoing(true).setShowWhen(false).setVisibility(Notification.VISIBILITY_PRIVATE).build();
   }
 }

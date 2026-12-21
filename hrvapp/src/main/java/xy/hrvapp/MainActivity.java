@@ -40,6 +40,7 @@ public final class MainActivity extends Activity {
   private static final int BACKGROUND_BLUETOOTH_PERMISSION = 3;
   private static final int COOSPO_PERMISSION = 4;
   private static final String COOSPO_AUTO_PERMISSION_REQUESTED = "coospo_auto_permission_requested";
+  private static final String ACTIONS_SETTINGS_EXPANDED = "actions_settings_expanded";
   private boolean coospoPermissionRequestInFlight;
   private CoospoCollectorService.LocalBinder coospo;
   private boolean coospoBound;
@@ -99,6 +100,10 @@ public final class MainActivity extends Activity {
       B2UploadWorker.enqueue(this);
     CoospoCollectorService.enableOnFirstLaunch(this);
     setContentView(R.layout.activity_main);
+    Button actionsSettingsToggle = findViewById(R.id.actions_settings_toggle);
+    View actionsSettingsContent = findViewById(R.id.actions_settings_content);
+    actionsSettingsToggle.setOnClickListener(v -> setActionsSettingsExpanded(actionsSettingsContent.getVisibility() != View.VISIBLE));
+    setActionsSettingsExpanded(savedInstanceState != null && savedInstanceState.getBoolean(ACTIONS_SETTINGS_EXPANDED));
     coospoButton = findViewById(R.id.coospo_connect);
     coospoStatus = findViewById(R.id.coospo_status);
     coospoReading = findViewById(R.id.coospo_reading);
@@ -134,6 +139,18 @@ public final class MainActivity extends Activity {
     });
     findViewById(R.id.battery_settings).setOnClickListener(v -> openAppSettings());
     refresh();
+  }
+
+  @Override
+  protected void onSaveInstanceState(Bundle outState) {
+    super.onSaveInstanceState(outState);
+    outState.putBoolean(ACTIONS_SETTINGS_EXPANDED, findViewById(R.id.actions_settings_content).getVisibility() == View.VISIBLE);
+  }
+
+  private void setActionsSettingsExpanded(boolean expanded) {
+    findViewById(R.id.actions_settings_content).setVisibility(expanded ? View.VISIBLE : View.GONE);
+    Button toggle = findViewById(R.id.actions_settings_toggle);
+    toggle.setText(expanded ? R.string.hide_actions_settings : R.string.show_actions_settings);
   }
 
   @Override

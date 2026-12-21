@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">HRV Collector</string>
-    <string name="app_description">A smartphone bridge for heart rate variability (HRV) and pulse data.</string>
+    <string name="app_name">XY.HRV Collector</string>
+    <string name="band_title">Xiaomi Band 9</string>
+    <string name="show_actions_settings">Show actions and settings</string>
+    <string name="hide_actions_settings">Hide actions and settings</string>
     <string name="ready_to_connect">Ready to connect to Xiaomi Band 9.</string>
     <string name="import_configuration">Import configuration</string>
     <string name="connect_band">Connect to band</string>
@@ -52,12 +54,12 @@
     <string name="collection_busy">A band transfer is already running.</string>
 
     <string name="coospo_title">Coospo H9Z 40647</string>
-    <string name="coospo_start">Start chest strap collection</string>
-    <string name="coospo_stop">Stop chest strap collection</string>
+    <string name="coospo_start">Start HRV collection</string>
+    <string name="coospo_stop">Stop HRV collection</string>
     <string name="coospo_idle">Wear the chest strap to wake it up.</string>
     <string name="coospo_scanning">Looking for the chest strap…</string>
     <string name="coospo_connecting">Connecting to the chest strap…</string>
-    <string name="coospo_streaming">Chest strap connected. Raw collection is active.</string>
+    <string name="coospo_streaming">HRV connected. Collection active.</string>
     <string name="coospo_permission_required">Allow Nearby devices access to find and connect to the chest strap.</string>
     <string name="coospo_location_required">Allow location access to scan for the chest strap on this Android version.</string>
     <string name="coospo_scan_failed">Could not scan for the chest strap. Check Bluetooth and try again.</string>
@@ -72,10 +74,17 @@
 
     
     <string name="coospo_start_failed">Could not start background collection.</string>
-    <string name="coospo_waiting_for_device">Waiting for the chest strap to come into range</string>
-    <string name="coospo_retry_start">Retry chest strap collection</string>
+    <string name="coospo_waiting_for_device">Waiting for HRV to come into range</string>
+    <string name="coospo_retry_start">Retry HRV collection</string>
     <string name="coospo_archive_failed">Collection stopped because raw measurements could not be saved.</string>
-    <string name="coospo_starting">Starting chest strap collection…</string>
+    <string name="coospo_starting">Starting HRV collection…</string>
     <string name="coospo_retrying">%1$s Retrying automatically.</string>
-    <string name="coospo_notification_retry">Waiting to reconnect to the chest strap</string>
+    <string name="coospo_notification_title">HRV</string>
+    <string name="coospo_notification_starting">Starting…</string>
+    <string name="coospo_notification_scanning">Scanning…</string>
+    <string name="coospo_notification_waiting">Waiting for strap</string>
+    <string name="coospo_notification_connecting">Connecting…</string>
+    <string name="coospo_notification_streaming">Waiting for pulse</string>
+    <string name="coospo_notification_retry">Reconnecting…</string>
+    <string name="coospo_notification_bpm">%1$d BPM</string>
 </resources>

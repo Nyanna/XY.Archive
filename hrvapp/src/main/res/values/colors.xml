@@ -1,0 +1,8 @@
+<resources>
+    <color name="midnight_background">#000000</color>
+    <color name="midnight_surface">#101B30</color>
+    <color name="midnight_button">#223C62</color>
+    <color name="midnight_text">#DCEBFF</color>
+    <color name="midnight_secondary">#B6CBE9</color>
+    <color name="midnight_accent">#8EBFFF</color>
+</resources>

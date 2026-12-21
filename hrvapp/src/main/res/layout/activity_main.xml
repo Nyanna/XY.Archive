@@ -2,152 +2,181 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:fillViewport="true">
+    android:layout_height="match_parent">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:padding="20dp">
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:accessibilityHeading="true"
-            tools:ignore="UnusedAttribute"
-            android:text="@string/app_name"
-            android:textAppearance="?android:attr/textAppearanceLarge" />
+        <ImageView
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:layout_gravity="center_horizontal"
+            android:contentDescription="@string/app_name"
+            android:src="@drawable/ic_hrv_header" />
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/app_description"
-            android:textAppearance="?android:attr/textAppearanceMedium" />
+        <LinearLayout
+            style="@style/HrvStatusPanel"
+            android:layout_marginTop="20dp">
+
+            <TextView
+                style="@style/HrvSectionHeading"
+                android:accessibilityHeading="true"
+                android:text="@string/coospo_title"
+                tools:targetApi="28" />
+
+            <TextView
+                android:id="@+id/coospo_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityLiveRegion="polite"
+                android:text="@string/coospo_idle" />
+
+            <TextView
+                android:id="@+id/coospo_reading"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:textColor="@color/midnight_accent"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/HrvStatusPanel">
+
+            <TextView
+                style="@style/HrvSectionHeading"
+                android:accessibilityHeading="true"
+                android:text="@string/band_title"
+                tools:targetApi="28" />
+
+            <TextView
+                android:id="@+id/collection_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityLiveRegion="polite" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/HrvStatusPanel">
+
+            <TextView
+                style="@style/HrvSectionHeading"
+                android:accessibilityHeading="true"
+                android:text="@string/hourly_collection"
+                tools:targetApi="28" />
+
+            <TextView
+                android:id="@+id/hourly_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityLiveRegion="polite" />
+
+            <TextView
+                android:id="@+id/hourly_result"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:accessibilityLiveRegion="polite"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/hourly_warnings"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:accessibilityLiveRegion="polite"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/background_warnings"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:accessibilityLiveRegion="polite"
+                android:visibility="gone" />
+        </LinearLayout>
 
         <Button
-            android:id="@+id/import_configuration"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/import_configuration" />
-
-        <Switch
-            android:id="@+id/hourly_collection"
+            android:id="@+id/actions_settings_toggle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:minHeight="48dp"
-            android:text="@string/hourly_collection" />
+            android:text="@string/show_actions_settings"
+            android:textAllCaps="false" />
 
-        <TextView
-            android:id="@+id/hourly_status"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:accessibilityLiveRegion="polite" />
+        <LinearLayout
+            android:id="@+id/actions_settings_content"
+            style="@style/HrvStatusPanel"
+            android:visibility="gone">
 
-        <Button
-            android:id="@+id/allow_background_bluetooth"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/allow_background_bluetooth"
-            android:visibility="gone" />
+            <Button
+                android:id="@+id/coospo_connect"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/coospo_start" />
 
-        <TextView
-            android:id="@+id/hourly_result"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:accessibilityLiveRegion="polite" />
-        <TextView
-            android:id="@+id/hourly_warnings"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:accessibilityLiveRegion="polite"
-            android:visibility="gone" />
+            <Button
+                android:id="@+id/coospo_disable_pending"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/coospo_stop"
+                android:visibility="gone" />
 
-        
+            <Button
+                android:id="@+id/connect_band"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/connect_band" />
 
-        <Button
-            android:id="@+id/connect_band"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/connect_band" />
+            <Button
+                android:id="@+id/import_configuration"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/import_configuration" />
 
-        <TextView
-            android:id="@+id/collection_status"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:accessibilityLiveRegion="polite" />
+            <TextView
+                style="@style/HrvSectionHeading"
+                android:layout_marginTop="16dp"
+                android:accessibilityHeading="true"
+                android:text="@string/background_settings_title"
+                tools:targetApi="28" />
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="@string/coospo_title"
-            android:textAppearance="?android:attr/textAppearanceMedium" />
+            <Switch
+                android:id="@+id/hourly_collection"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/hourly_collection" />
 
-        <Button
-            android:id="@+id/coospo_connect"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/coospo_start" />
+            <Button
+                android:id="@+id/allow_background_bluetooth"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/allow_background_bluetooth"
+                android:visibility="gone" />
 
-                <Button
-            android:id="@+id/coospo_disable_pending"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/coospo_stop"
-            android:visibility="gone" />
-<TextView
-            android:id="@+id/coospo_status"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:accessibilityLiveRegion="polite"
-            android:text="@string/coospo_idle" />
+            <TextView
+                android:id="@+id/background_oem_hint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/background_oem_hint"
+                android:visibility="gone" />
 
-        <TextView
-            android:id="@+id/coospo_reading"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:visibility="gone" />
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="@string/background_settings_title"
-            android:textAppearance="?android:attr/textAppearanceMedium" />
+            <Button
+                android:id="@+id/battery_optimization_settings"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/battery_optimization_settings"
+                android:visibility="gone" />
 
-        <TextView
-            android:id="@+id/background_warnings"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:accessibilityLiveRegion="polite"
-            android:visibility="gone" />
-
-        <TextView
-            android:id="@+id/background_oem_hint"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/background_oem_hint"
-            android:visibility="gone" />
-
-        <Button
-            android:id="@+id/battery_optimization_settings"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/battery_optimization_settings"
-            android:visibility="gone" />
-
-        <Button
-            android:id="@+id/battery_settings"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/battery_settings" />
-
+            <Button
+                android:id="@+id/battery_settings"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/battery_settings" />
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>
