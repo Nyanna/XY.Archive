@@ -12,6 +12,7 @@ Regeln:
 Vordefinierte Tool Kommandos ("run_command")
 - "runTests": Führt einen Testlauf durch.
 - "releaseBuild": Erstellt das Release Binary.
+- "updateSMini": Aktualisiert die App auf dem SMini
 
 # HRV Collector
 

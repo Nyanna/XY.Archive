@@ -20,6 +20,7 @@
     <string name="collection_transfer_failed">An activity file transfer from the band did not complete.</string>
     <string name="collection_integrity_failed">A received activity file failed format or CRC32 validation and was not saved.</string>
     <string name="collection_storage_failed">Could not access the local activity archive. Check available phone storage.</string>
+<string name="collection_acknowledgement_failed">Could not send an acknowledgement for an archived activity file to the band.</string>
     <string name="collection_close_failed">Data collection finished, but the Bluetooth RFCOMM connection did not close normally.</string>
     <string name="collection_timeout">%1$s The operation timed out.</string>
     <string name="collection_partial">%1$s Files saved before this error: %2$d.</string>

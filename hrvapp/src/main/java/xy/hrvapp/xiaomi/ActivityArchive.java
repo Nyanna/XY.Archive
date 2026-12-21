@@ -18,6 +18,7 @@ import java.net.SocketTimeoutException;
 
 final class ActivityArchive {
   private static final Duration REFRESH_WINDOW = Duration.ofHours(36);
+  private static final Duration BAND_RETENTION = Duration.ofDays(21);
   private final Path directory;
 
   ActivityArchive(Path directory) {
@@ -31,6 +32,8 @@ final class ActivityArchive {
     byte[] listPast() throws IOException;
 
     byte[] fetch(ActivityFile.Id id) throws IOException;
+
+    void acknowledge(ActivityFile.Id id) throws IOException;
   }
 
   record Result(int available, int saved, int skipped) {
@@ -58,48 +61,64 @@ final class ActivityArchive {
 
   Result fetch(Source source, Instant now, Progress progress, Consumer<String> trace) throws XiaomiFetchException {
     Set<ActivityFile.Id> attempted = new LinkedHashSet<>();
+    Set<ActivityFile.Id> acknowledged = new LinkedHashSet<>();
     Phase phase = Phase.FILE_LIST;
     try {
       Instant refreshCutoff = now.minus(REFRESH_WINDOW);
+      Instant retentionCutoff = now.minus(BAND_RETENTION);
       for (String scope : List.of("today", "past")) {
         phase = Phase.FILE_LIST;
         var offers = collect(scope.equals("today") ? source.listToday() : source.listPast(), scope, trace);
-        offers.keySet().stream().filter(ActivityFile.Id::isHeartRateOrSleep).forEach(progress.offered::add);
+        offers.keySet().stream().filter(id -> shouldArchive(id, retentionCutoff)).forEach(progress.offered::add);
         for (var entry : offers.entrySet()) {
           var requested = entry.getKey();
-          if (!requested.isHeartRateOrSleep() || !attempted.add(requested))
+          if (!shouldArchive(requested, retentionCutoff) || !attempted.add(requested))
             continue;
+          if (progress.timedOut.contains(requested)) {
+            trace.accept("Activity request skipped " + describe(requested) + " reason=timeout");
+            continue;
+          }
           phase = Phase.FILE_STORAGE;
-          String skip = progress.timedOut.contains(requested) ? "timeout" : skipReason(requested, progress.saved, refreshCutoff);
-          if (skip != null) {
+          var archived = requested;
+          String skip = skipReason(requested, progress.saved, refreshCutoff, retentionCutoff);
+          if (skip != null)
             trace.accept("Activity request skipped " + describe(requested) + " reason=" + skip);
-            continue;
+          else {
+            phase = Phase.FILE_TRANSFER;
+            String transfer = " list=" + scope + " seq=" + ++progress.sequence;
+            trace.accept("Activity transfer request" + transfer + " offer=" + entry.getValue() + " id=" + requested.hex() + " " + describe(requested));
+            byte[] data;
+            try {
+              data = source.fetch(requested);
+            } catch (SocketTimeoutException e) {
+              progress.timedOut.add(requested);
+              trace.accept("Activity transfer timeout" + transfer + " id=" + requested.hex());
+              throw e;
+            }
+            phase = Phase.FILE_INTEGRITY;
+            var received = ActivityFile.verify(data);
+            Integer responsePosition = offers.get(received);
+            String response = "Activity transfer response" + transfer + " offer=" + (responsePosition == null ? "unlisted" : responsePosition) + " id=" + received.hex() + " " + describe(received) + " id-match=" + requested.equals(received);
+            if (!shouldArchive(received, retentionCutoff)) {
+              trace.accept(response + " outcome=unsupported");
+              continue;
+            }
+            phase = Phase.FILE_STORAGE;
+            skip = skipReason(received, progress.saved, refreshCutoff, retentionCutoff);
+            if (skip == null) {
+              store(path(received), data);
+              progress.saved.add(received);
+              trace.accept(response + " outcome=saved");
+              trace.accept("Activity file saved count=" + progress.saved.size() + " bytes=" + data.length);
+            } else
+              trace.accept(response + " outcome=" + skip);
+            archived = received;
           }
-          phase = Phase.FILE_TRANSFER;
-          String transfer = " list=" + scope + " seq=" + ++progress.sequence;
-          trace.accept("Activity transfer request" + transfer + " offer=" + entry.getValue() + " id=" + requested.hex() + " " + describe(requested));
-          byte[] data;
-          try {
-            data = source.fetch(requested);
-          } catch (SocketTimeoutException e) {
-            progress.timedOut.add(requested);
-            trace.accept("Activity transfer timeout" + transfer + " id=" + requested.hex());
-            throw e;
+          if (archived.timestamp().isBefore(retentionCutoff) && acknowledged.add(archived)) {
+            phase = Phase.FILE_ACKNOWLEDGEMENT;
+            source.acknowledge(archived);
+            trace.accept("Activity acknowledgement sent id=" + archived.hex() + " " + describe(archived));
           }
-          phase = Phase.FILE_INTEGRITY;
-          var received = ActivityFile.verify(data);
-          Integer responsePosition = offers.get(received);
-          String response = "Activity transfer response" + transfer + " offer=" + (responsePosition == null ? "unlisted" : responsePosition) + " id=" + received.hex() + " " + describe(received) + " id-match=" + requested.equals(received);
-          phase = Phase.FILE_STORAGE;
-          skip = received.isHeartRateOrSleep() ? skipReason(received, progress.saved, refreshCutoff) : "unsupported";
-          if (skip != null) {
-            trace.accept(response + " outcome=" + skip);
-            continue;
-          }
-          store(path(received), data);
-          progress.saved.add(received);
-          trace.accept(response + " outcome=saved");
-          trace.accept("Activity file saved count=" + progress.saved.size() + " bytes=" + data.length);
         }
       }
       trace.accept("Activity files listed count=" + progress.offered.size());
@@ -119,10 +138,22 @@ final class ActivityArchive {
     return null;
   }
 
-  private String skipReason(ActivityFile.Id id, Set<ActivityFile.Id> saved, Instant refreshCutoff) {
+  private String skipReason(ActivityFile.Id id, Set<ActivityFile.Id> saved, Instant refreshCutoff, Instant retentionCutoff) throws IOException {
     if (saved.contains(id))
       return "duplicate";
-    return alreadyArchived(id, refreshCutoff) ? "archived" : null;
+    Path target = path(id);
+    if (!id.timestamp().isBefore(refreshCutoff) || !Files.isRegularFile(target))
+      return null;
+    if (id.timestamp().isBefore(retentionCutoff)) {
+      byte[] data = Files.readAllBytes(target);
+      try {
+        if (!id.equals(ActivityFile.verify(data)))
+          return null;
+      } catch (IOException e) {
+        return null;
+      }
+    }
+    return "archived";
   }
 
   static String describe(ActivityFile.Id id) {
@@ -131,12 +162,13 @@ final class ActivityArchive {
     return "date=" + id.date() + " category=" + category + " type=" + ((flags & 0x7f) >>> 2) + "/" + (flags & 3);
   }
 
-  private boolean alreadyArchived(ActivityFile.Id id, Instant refreshCutoff) {
-    return id.timestamp().isBefore(refreshCutoff) && Files.isRegularFile(path(id));
+  private static boolean shouldArchive(ActivityFile.Id id, Instant retentionCutoff) {
+    return id.isHeartRateOrSleep() || id.timestamp().isBefore(retentionCutoff);
   }
 
   private Path path(ActivityFile.Id id) {
-    return directory.resolve(id.date().toString()).resolve(id.hex() + ".bin");
+    Path root = id.isHeartRateOrSleep() ? directory : directory.resolve("other-activity");
+    return root.resolve(id.date().toString()).resolve(id.hex() + ".bin");
   }
 
   private static Map<ActivityFile.Id, Integer> collect(byte[] list, String scope, Consumer<String> trace) throws IOException {

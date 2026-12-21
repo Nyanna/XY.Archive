@@ -1,0 +1,1 @@
+0 */2 * * * hivebee cd /home/admin/hive && /usr/bin/python3 /home/admin/hrviewer/hrviewer/run_pipeline.py --b2 --hive-path /home/admin/hive > hive_pipeline.log 2>&1

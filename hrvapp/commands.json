@@ -1,6 +1,7 @@
 {
   "commands": {
     "runTests": {"script": "scripts/test-compact.sh", "spill_to_disk": false},
-		"releaseBuild": {"script": "scripts/build.sh", "spill_to_disk": true}
+		"releaseBuild": {"script": "scripts/build.sh", "spill_to_disk": true},
+		"updateSMini": {"script": "scripts/update-smini.sh", "spill_to_disk": true}
   }
 }

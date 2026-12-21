@@ -28,6 +28,13 @@ public final class XiaomiMessagesTest {
   }
 
   @Test
+  public void encodesTheExactFileIdInTheAcknowledgement() throws IOException {
+    byte[] offered = { (byte) 0xab, (byte) 0x89, (byte) 0x83, 0x65, (byte) 0xfc, 4, 0x21 };
+    var id = ActivityFile.Id.parse(offered, 0);
+    assertArrayEquals(new byte[] { 8, 8, 16, 5, 82, 9, 26, 7, (byte) 0xab, (byte) 0x89, (byte) 0x83, 0x65, (byte) 0xfc, 4, 0x21 }, XiaomiMessages.acknowledgeFile(id.bytes()));
+  }
+
+  @Test
   public void decodesHealthReplyAndStatus() throws IOException {
     var response = XiaomiMessages.Command.parse(new byte[] { 8, 8, 16, 2, 82, 9, 18, 7, 1, 2, 3, 4, 5, 6, 7 });
     assertEquals(XiaomiMessages.HEALTH, response.type());

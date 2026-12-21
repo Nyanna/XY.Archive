@@ -48,6 +48,95 @@ public final class ActivityArchiveTest {
   }
 
   @Test
+  public void acknowledgesOnlyFilesStrictlyOlderThan21DaysAndOnlyOnce() throws IOException {
+    Path root = temporary.getRoot().toPath();
+    Instant cutoff = NOW.minus(Duration.ofDays(21));
+    var expired = id(cutoff.minusSeconds(1), 0x21);
+    var archived = id(cutoff.minusSeconds(2), 0);
+    var boundary = id(cutoff, 0x0c);
+    var younger = id(cutoff.plusSeconds(1), 0x80);
+    write(root, archived, file(archived, 10));
+    var source = new FakeSource(ids(expired, boundary, younger), ids(expired, archived, boundary));
+    assertEquals(new ActivityArchive.Result(3, 2, 1), new ActivityArchive(root).fetch(source, NOW));
+    assertEquals(List.of(expired, boundary), source.requests);
+    assertEquals(List.of(expired, archived), source.acknowledgements);
+    assertEquals(List.of("today", "fetch", "ack", "fetch", "past", "ack"), source.operations);
+    assertArrayEquals(file(archived, 10), Files.readAllBytes(path(root, archived)));
+    assertArrayEquals(file(expired, 20), Files.readAllBytes(path(root, expired)));
+  }
+
+  @Test
+  public void archivesExpiredSportsFilesSeparatelyBeforeAcknowledgingThem() throws IOException {
+    Path root = temporary.getRoot().toPath();
+    var workout = id(NOW.minus(Duration.ofDays(22)), 0x80);
+    var source = new FakeSource(new byte[0], ids(workout));
+    assertEquals(new ActivityArchive.Result(1, 1, 0), new ActivityArchive(root).fetch(source, NOW));
+    assertEquals(List.of(workout), source.acknowledgements);
+    assertFalse(Files.exists(path(root, workout)));
+    assertArrayEquals(file(workout, 20), Files.readAllBytes(path(root.resolve("other-activity"), workout)));
+  }
+
+  @Test
+  public void acknowledgesTheArchivedResponseIdNotTheRequestedId() throws IOException {
+    Path root = temporary.getRoot().toPath();
+    var requested = id(NOW.minus(Duration.ofDays(23)), 0x21);
+    var received = id(NOW.minus(Duration.ofDays(22)), 0);
+    var source = new FakeSource(ids(requested), ids(received));
+    source.response = file(received, 20);
+    new ActivityArchive(root).fetch(source, NOW);
+    assertEquals(List.of(received), source.acknowledgements);
+    assertFalse(Files.exists(path(root, requested)));
+    assertArrayEquals(source.response, Files.readAllBytes(path(root, received)));
+  }
+
+  @Test
+  public void doesNotAcknowledgeAnExpiredFileWithAnInvalidLocalCopyUntilItIsReplaced() throws IOException {
+    Path root = temporary.getRoot().toPath();
+    var expired = id(NOW.minus(Duration.ofDays(22)), 0x21);
+    var different = id(expired.timestamp(), 0);
+    write(root, expired, file(different, 10));
+    var archive = new ActivityArchive(root);
+    var corrupted = new FakeSource(new byte[0], ids(expired));
+    corrupted.response = file(expired, 20);
+    corrupted.response[8] ^= 1;
+    assertEquals(XiaomiFetchException.Phase.FILE_INTEGRITY, assertThrows(XiaomiFetchException.class, () -> archive.fetch(corrupted, NOW)).phase());
+    assertTrue(corrupted.acknowledgements.isEmpty());
+    assertArrayEquals(file(different, 10), Files.readAllBytes(path(root, expired)));
+    var valid = new FakeSource(new byte[0], ids(expired));
+    archive.fetch(valid, NOW);
+    assertEquals(List.of(expired), valid.requests);
+    assertEquals(List.of(expired), valid.acknowledgements);
+    assertArrayEquals(file(expired, 20), Files.readAllBytes(path(root, expired)));
+  }
+
+  @Test
+  public void keepsTheLocalArchiveWhenAnAcknowledgementFailsAndRetriesOnTheNextSync() throws IOException {
+    Path root = temporary.getRoot().toPath();
+    var expired = id(NOW.minus(Duration.ofDays(22)), 0);
+    var archive = new ActivityArchive(root);
+    var source = new FakeSource(new byte[0], ids(expired));
+    source.failAcknowledgement = true;
+    var failure = assertThrows(XiaomiFetchException.class, () -> archive.fetch(source, NOW));
+    assertEquals(XiaomiFetchException.Phase.FILE_ACKNOWLEDGEMENT, failure.phase());
+    assertEquals(1, failure.filesSaved());
+    assertArrayEquals(file(expired, 20), Files.readAllBytes(path(root, expired)));
+    var next = new FakeSource(new byte[0], ids(expired));
+    assertEquals(new ActivityArchive.Result(1, 0, 1), archive.fetch(next, NOW));
+    assertEquals(List.of(), next.requests);
+    assertEquals(List.of(expired), next.acknowledgements);
+  }
+
+  @Test
+  public void doesNotAcknowledgeAnExpiredFileWhenLocalStorageFails() throws IOException {
+    Path blocked = Files.createFile(temporary.getRoot().toPath().resolve("not-a-directory"));
+    var expired = id(NOW.minus(Duration.ofDays(22)), 0);
+    var source = new FakeSource(new byte[0], ids(expired));
+    var failure = assertThrows(XiaomiFetchException.class, () -> new ActivityArchive(blocked).fetch(source, NOW));
+    assertEquals(XiaomiFetchException.Phase.FILE_STORAGE, failure.phase());
+    assertTrue(source.acknowledgements.isEmpty());
+  }
+
+  @Test
   public void tracesOffersBeforeFilteringAndExplainsArchivedSkips() throws IOException {
     Path root = temporary.getRoot().toPath();
     var unsupportedSleep = id(NOW, 0x22);
@@ -267,6 +356,8 @@ public final class ActivityArchiveTest {
     private final List<String> operations = new ArrayList<>();
     byte[] response;
     int failOnRequest;
+    private final List<ActivityFile.Id> acknowledgements = new ArrayList<>();
+    boolean failAcknowledgement;
 
     FakeSource(byte[] today, byte[] past) {
       this.today = today;
@@ -292,6 +383,14 @@ public final class ActivityArchiveTest {
       if (requests.size() == failOnRequest)
         throw new SocketTimeoutException("Test transfer timed out");
       return response == null ? file(id, 20) : response;
+    }
+
+    @Override
+    public void acknowledge(ActivityFile.Id id) throws IOException {
+      operations.add("ack");
+      if (failAcknowledgement)
+        throw new IOException("Test acknowledgement failed");
+      acknowledgements.add(id);
     }
   }
 }

@@ -87,6 +87,11 @@ final class XiaomiActivitySession implements ActivityArchive.Source, AutoCloseab
     }
   }
 
+  @Override
+  public void acknowledge(ActivityFile.Id id) throws IOException {
+    sendHealth(XiaomiMessages.acknowledgeFile(id.bytes()));
+  }
+
   private void sendHealth(byte[] bytes) throws IOException {
     sendHealth(bytes, false);
   }
