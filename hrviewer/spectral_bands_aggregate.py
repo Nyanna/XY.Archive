@@ -33,42 +33,35 @@ minute-start ms) so only new minutes are computed. RR samples older
 than (max(target) - 48 h) are not loaded on
 incremental runs.
 """
-
 import argparse
 import time
 from datetime import datetime
-
 import numpy as np
 from astropy.timeseries import LombScargle
-
 from rr_quality import correct_artifacts, quality_mask
 import hive_io as be_io
-
-# --- Hive (DuckDB/Parquet) I/O ------------------------------------
-# Source series written by gadgetbridge_migrate.py.
-RR_METRIC = "rr_interval_ms"
-# Output: one metric per band, prefixed hrv_band_. hrv_band_n_beats is
-# written for every stored minute and doubles as the presence marker for
-# the incremental skip-set. Series timestamp = minute-start (ms).
-OUT_PREFIX = "hrv_band_"
-PRESENCE_METRIC = OUT_PREFIX + "n_beats"
+'# --- Hive (DuckDB/Parquet) I/O ------------------------------------'
+'# Source series written by gadgetbridge_migrate.py.'
+RR_METRIC = 'rr_interval_ms'
+'# Output: one metric per band, prefixed hrv_band_. hrv_band_n_beats is'
+'# written for every stored minute and doubles as the presence marker for'
+'# the incremental skip-set. Series timestamp = minute-start (ms).'
+OUT_PREFIX = 'hrv_band_'
+PRESENCE_METRIC = OUT_PREFIX + 'n_beats'
 FLUSH_EVERY = 2000
-
-# --- IBI sanity (matches hrv_aggregate.py) --------------------------
+'# --- IBI sanity (matches hrv_aggregate.py) --------------------------'
 MIN_RR = 300
 MAX_RR = 2000
-
-# Artifact handling is shared via rr_quality: Layer 1 (correct_artifacts,
-# local-median point-ectopic correction, per window) and Layer 2
-# (quality_mask block exclusion of strap-slip corruption, applied once in
-# load_rr_data). Lomb-Scargle tolerates the resulting gaps natively.
-
-# --- Band definitions -----------------------------------------------
-# Each band: (column_name, f_low_hz, f_high_hz, center_hz_for_grid)
-# Edges are geometric means between adjacent peak centers from
-# spectral_fingerprint.py (snapshot 2026-04-25). Bands are
-# non-overlapping; their union covers ~5e-7 .. 0.5 Hz with one tiny
-# gap between the two VLF/LF transitions where no peak was detected.
+'# Artifact handling is shared via rr_quality: Layer 1 (correct_artifacts,'
+'# local-median point-ectopic correction, per window) and Layer 2'
+'# (quality_mask block exclusion of strap-slip corruption, applied once in'
+'# load_rr_data). Lomb-Scargle tolerates the resulting gaps natively.'
+'# --- Band definitions -----------------------------------------------'
+'# Each band: (column_name, f_low_hz, f_high_hz, center_hz_for_grid)'
+'# Edges are geometric means between adjacent peak centers from'
+'# spectral_fingerprint.py (snapshot 2026-04-25). Bands are'
+'# non-overlapping; their union covers ~5e-7 .. 0.5 Hz with one tiny'
+'# gap between the two VLF/LF transitions where no peak was detected.'
 BANDS = [
     # name             f_low      f_high     center
     ("CIRC_24H",       5.0e-7,    1.728e-5,  1.17e-5),
@@ -88,34 +81,22 @@ BANDS = [
     ("HF_BREATH_2S",   3.862e-1,  0.5,       4.20e-1),
 ]
 BAND_NAMES = [b[0] for b in BANDS]
-
-# --- Window groups: each tier shares one Lomb-Scargle per minute ----
-# (window_seconds, freq_min, freq_max, n_freq, min_beats, [band_names])
-TIER_WINDOWS = [
-    # tier_name     win_s     fmin       fmax       nfreq min_beats  bands
-    ("circadian",   48*3600,  5e-7,      2.5e-4,    400,  20_000,
-        ["CIRC_24H","CIRC_11H","CIRC_6H","CIRC_5H","CIRC_4H"]),
-    ("ulf",         90*60,    2.0e-4,    3.0e-3,    400,  3_000,
-        ["ULF_22MIN","ULF_10MIN","ULF_8MIN"]),
-    ("vlf",         30*60,    2.5e-3,    2.0e-2,    400,  900,
-        ["VLF_5MIN","VLF_4MIN"]),
-    ("lf_hf",       5*60,     1.5e-2,    0.5,       600,  150,
-        ["LF_MAYER_10S","HF_BREATH_5S","HF_BREATH_4S",
-         "HF_BREATH_3S","HF_BREATH_2S"]),
-]
-
-# Largest backward-looking window — for incremental RR loading.
-MAX_WINDOW_MS = max(t[1] for t in TIER_WINDOWS) * 1000
-
-_TRAPZ = getattr(np, "trapezoid", np.trapz)
+'# --- Window groups: each tier shares one Lomb-Scargle per minute ----'
+'# (window_seconds, freq_min, freq_max, n_freq, min_beats, [band_names])'
+TIER_WINDOWS = [('circadian', 48 *
+                 3600, 5e-07, 0.00025, 400, 20000, ['CIRC_24H', 'CIRC_11H', 'CIRC_6H', 'CIRC_5H', 'CIRC_4H']), ('ulf', 90 *
+                                                                                                                60, 0.0002, 0.003, 400, 3000, ['ULF_22MIN', 'ULF_10MIN', 'ULF_8MIN']), ('vlf', 30 *
+                                                                                                                                                                                        60, 0.0025, 0.02, 400, 900, ['VLF_5MIN', 'VLF_4MIN']), ('lf_hf', 5 *
+                                                                                                                                                                                                                                                60, 0.015, 0.5, 600, 150, ['LF_MAYER_10S', 'HF_BREATH_5S', 'HF_BREATH_4S', 'HF_BREATH_3S', 'HF_BREATH_2S'])]
+'# Largest backward-looking window — for incremental RR loading.'
+MAX_WINDOW_MS = max((t[1] for t in TIER_WINDOWS)) * 1000
+_TRAPZ = getattr(np, 'trapezoid', np.trapz)
 
 def lombscargle_psd(t_sec, rr_corr, freqs):
     """Detrended Lomb-Scargle PSD in ms²/Hz (factor 2 → Parseval)."""
     slope, intercept = np.polyfit(t_sec, rr_corr, 1)
     rr_det = rr_corr - (slope * t_sec + intercept)
-    pgram = LombScargle(t_sec, rr_det, normalization="psd").power(
-        freqs, method="fast",
-    )
+    pgram = LombScargle(t_sec, rr_det, normalization='psd').power(freqs, method='fast')
     return pgram * 2.0
 
 def delete_output_series():
@@ -123,7 +104,6 @@ def delete_output_series():
     be_io.delete_series(PRESENCE_METRIC)
     for name in BAND_NAMES:
         be_io.delete_series(OUT_PREFIX + name.lower())
-
 
 def get_existing_minutes(since_ms=None):
     """Return set of minute starts (ms epoch, int) already stored in VM.
@@ -134,7 +114,6 @@ def get_existing_minutes(since_ms=None):
     timestamps, _values = be_io.export(PRESENCE_METRIC, start_ms=since_ms)
     return {int(t) for t in timestamps}
 
-
 def load_rr_data(min_ts_ms=None):
     """Load RR samples from VM as (ts_ms, rr) numpy arrays, or (None, None).
 
@@ -144,21 +123,24 @@ def load_rr_data(min_ts_ms=None):
     """
     ts, rr = be_io.load_rr_intervals(min_ts_ms=min_ts_ms)
     if ts.size == 0:
-        return None, None
+        return (None, None)
     sane = (rr >= MIN_RR) & (rr <= MAX_RR)
     ts = ts[sane]
     rr = rr[sane]
     if ts.size == 0:
-        return None, None
-
-    # Layer 2: exclude sustained corruption blocks (strap slip) before
-    # binning; removed beats become gaps, which Lomb-Scargle tolerates.
+        return (None, None)
+    '# Layer 2: exclude sustained corruption blocks (strap slip) before'
+    '# binning; removed beats become gaps, which Lomb-Scargle tolerates.'
     keep, info = quality_mask(ts, rr)
-    if info["n_removed"]:
-        pct = info["n_removed"] / info["n_total"] * 100.0
-        print(f"Quality filter: removed {info['n_removed']:,}/{info['n_total']:,} "
-              f"beats ({pct:.1f}%) in {info['n_blocks']} block(s)")
-    return ts[keep], rr[keep]
+    if info['n_removed']:
+        pct = info['n_removed'] / info['n_total'] * 100.0
+        print(
+            f'Quality filter: removed {
+                info['n_removed']:,                                 }/{
+                    info['n_total']:,                                                                                        } beats ({
+                        pct:.1f}%) in {
+                            info['n_blocks']} block(s)')
+    return (ts[keep], rr[keep])
 
 def integrate_band(freqs, psd, f_lo, f_hi):
     mask = (freqs >= f_lo) & (freqs <= f_hi)
@@ -166,35 +148,28 @@ def integrate_band(freqs, psd, f_lo, f_hi):
         return None
     return float(_TRAPZ(psd[mask], freqs[mask]))
 
-
-def compute_minute(ts_all, rr_all, minute_start_ms,
-                   tier_freq_grids, tier_band_indices, n_beats_minute):
+def compute_minute(ts_all, rr_all, minute_start_ms, tier_freq_grids, tier_band_indices, n_beats_minute):
     """One row of band-power values for the minute starting at
     `minute_start_ms`. Each tier contributes the bands listed in
     TIER_WINDOWS; missing tiers return all-NULL for their bands.
     """
     out = {name: None for name in BAND_NAMES}
-    minute_center = minute_start_ms + 30_000
-    for (tier_name, win_s, _fmin, _fmax, _nfreq, min_beats, band_names), \
-            freqs, band_idx in zip(TIER_WINDOWS,
-                                    tier_freq_grids,
-                                    tier_band_indices):
+    minute_center = minute_start_ms + 30000
+    for (tier_name, win_s, _fmin, _fmax, _nfreq, min_beats, band_names), freqs, band_idx in zip(TIER_WINDOWS, tier_freq_grids, tier_band_indices):
         win_ms = win_s * 1000
         win_lo = minute_center - win_ms // 2
         win_hi = minute_center + win_ms // 2
-        i_lo = int(np.searchsorted(ts_all, win_lo, side="left"))
-        i_hi = int(np.searchsorted(ts_all, win_hi, side="left"))
+        i_lo = int(np.searchsorted(ts_all, win_lo, side='left'))
+        i_hi = int(np.searchsorted(ts_all, win_hi, side='left'))
         n = i_hi - i_lo
         if n < min_beats:
             continue
-        # Effective coverage: reject when the central minute has no
-        # beats nearby (large gap straddling the minute) by checking
-        # that beats exist within ±half-window/4 of the minute center.
+        '# Effective coverage: reject when the central minute has no'
+        '# beats nearby (large gap straddling the minute) by checking'
+        '# that beats exist within ±half-window/4 of the minute center.'
         guard = win_ms // 8
-        guard_lo = int(np.searchsorted(ts_all, minute_center - guard,
-                                        side="left"))
-        guard_hi = int(np.searchsorted(ts_all, minute_center + guard,
-                                        side="left"))
+        guard_lo = int(np.searchsorted(ts_all, minute_center - guard, side='left'))
+        guard_hi = int(np.searchsorted(ts_all, minute_center + guard, side='left'))
         if guard_hi - guard_lo < 5:
             continue
         rr_win = rr_all[i_lo:i_hi]
@@ -211,7 +186,6 @@ def compute_minute(ts_all, rr_all, minute_start_ms,
             out[bname] = integrate_band(freqs, psd, f_lo, f_hi)
     return out
 
-
 def write_rows(writer, rows):
     """Emit each row's band powers as VM samples at the minute timestamp.
 
@@ -222,8 +196,8 @@ def write_rows(writer, rows):
     if not rows:
         return 0
     for r in rows:
-        ts_ms = r["timestamp_ms"]
-        writer.add(PRESENCE_METRIC, ts_ms, float(r["n_beats"]))
+        ts_ms = r['timestamp_ms']
+        writer.add(PRESENCE_METRIC, ts_ms, float(r['n_beats']))
         for name in BAND_NAMES:
             value = r[name]
             if value is None:
@@ -236,14 +210,12 @@ def build_freq_grids():
     band_dict = {b[0]: (b[1], b[2]) for b in BANDS}
     tier_freq_grids = []
     tier_band_indices = []
-    for (_, _, fmin, fmax, nfreq, _, band_names) in TIER_WINDOWS:
+    for _, _, fmin, fmax, nfreq, _, band_names in TIER_WINDOWS:
         tier_freq_grids.append(np.linspace(fmin, fmax, nfreq))
         tier_band_indices.append({n: band_dict[n] for n in band_names})
-    return tier_freq_grids, tier_band_indices
+    return (tier_freq_grids, tier_band_indices)
 
-
-def process_minutes(writer, ts, rr, existing, sorted_minutes, minute_counts,
-                    tier_freq_grids, tier_band_indices, limit_minutes=None):
+def process_minutes(writer, ts, rr, existing, sorted_minutes, minute_counts, tier_freq_grids, tier_band_indices, limit_minutes=None):
     """Compute band power for each new minute and upsert into.
 
     Returns (n_done, n_skipped, n_written).
@@ -251,108 +223,74 @@ def process_minutes(writer, ts, rr, existing, sorted_minutes, minute_counts,
     total_minutes = len(sorted_minutes)
     if limit_minutes:
         total_minutes = min(total_minutes, limit_minutes)
-        print(f"NOTE: limited to first {total_minutes} minutes")
-
-    n_effective = sum(1 for i in range(total_minutes)
-                      if int(sorted_minutes[i]) not in existing)
-    print(f"Processing {n_effective:,} minute bins "
-          f"({total_minutes - n_effective:,} skipped)...")
-
+        print(f'NOTE: limited to first {total_minutes} minutes')
+    n_effective = sum((1 for i in range(total_minutes) if int(sorted_minutes[i]) not in existing))
+    print(f'Processing {n_effective:,} minute bins ({total_minutes - n_effective:,} skipped)...')
     rows_buffer = []
     n_done = 0
     n_skipped = 0
     n_written = 0
     log_interval = max(1, n_effective // 20)
     t_loop = time.monotonic()
-
-    print(f"  Progress: 0/{n_effective} (0%) | elapsed 0.0s")
-
+    print(f'  Progress: 0/{n_effective} (0%) | elapsed 0.0s')
     for mi in range(total_minutes):
         minute_start = int(sorted_minutes[mi])
         if minute_start in existing:
             n_skipped += 1
             continue
         n_beats = int(minute_counts[mi])
-
-        band_values = compute_minute(
-            ts, rr, minute_start,
-            tier_freq_grids, tier_band_indices, n_beats,
-        )
-        row = {"timestamp_ms": minute_start, "n_beats": n_beats}
+        band_values = compute_minute(ts, rr, minute_start, tier_freq_grids, tier_band_indices, n_beats)
+        row = {'timestamp_ms': minute_start, 'n_beats': n_beats}
         row.update(band_values)
         rows_buffer.append(row)
         n_done += 1
-
         if n_done % log_interval == 0 or mi == total_minutes - 1:
             elapsed = time.monotonic() - t_loop
             pct = n_done / n_effective * 100 if n_effective else 100.0
-            print(f"  Progress: {n_done:,}/{n_effective:,} ({pct:.0f}%) | elapsed {elapsed:.0f}s")
-
+            print(f'  Progress: {n_done:,}/{n_effective:,} ({pct:.0f}%) | elapsed {elapsed:.0f}s')
         if len(rows_buffer) >= FLUSH_EVERY:
             n_written += write_rows(writer, rows_buffer)
             rows_buffer = []
-
     if rows_buffer:
         n_written += write_rows(writer, rows_buffer)
-
     writer.flush()
-    return n_done, n_skipped, n_written
+    return (n_done, n_skipped, n_written)
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--limit-minutes", type=int, default=None,
-                    help="Limit processing to N minute bins (test mode)")
-    ap.add_argument("--full", action="store_true",
-                    help="Recompute all minutes (ignore existing rows)")
+    ap.add_argument('--limit-minutes', type=int, default=None, help='Limit processing to N minute bins (test mode)')
+    ap.add_argument('--full', action='store_true', help='Recompute all minutes (ignore existing rows)')
     args = ap.parse_args()
-
     t_total = time.monotonic()
-
     if args.full:
-        print("Full recompute: deleting existing hrv_band_* output series in the Hive...")
+        print('Full recompute: deleting existing hrv_band_* output series in the Hive...')
         delete_output_series()
-
     min_ts_ms = None
     existing = set()
     if not args.full:
-        # Cheap watermark first; only fetch the (potentially large) skip-set
-        # for the overlap window when something is already stored.
+        '# Cheap watermark first; only fetch the (potentially large) skip-set'
+        '# for the overlap window when something is already stored.'
         max_stored = be_io.latest_timestamp_ms(PRESENCE_METRIC)
         if max_stored is not None:
             min_ts_ms = max_stored - MAX_WINDOW_MS
             existing = get_existing_minutes(since_ms=min_ts_ms)
-            print(f"Incremental load: timestamp >= ms {min_ts_ms}")
-    print(f"Existing minutes in overlap window: {len(existing):,}"
-          f'{" (ignored, --full)" if args.full else ""}')
-
+            print(f'Incremental load: timestamp >= ms {min_ts_ms}')
+    print(f'Existing minutes in overlap window: {len(existing):,}{(' (ignored, --full)' if args.full else '')}')
     t0 = time.monotonic()
     ts, rr = load_rr_data(min_ts_ms=min_ts_ms)
     if ts is None:
-        print("No RR samples in range — nothing to do.")
+        print('No RR samples in range — nothing to do.')
         return
-    print(f"Loaded {ts.size:,} RR samples [{time.monotonic()-t0:.1f}s]")
-    t_first = datetime.fromtimestamp(int(ts[0]) / 1000.0).strftime("%Y-%m-%d %H:%M:%S")
-    t_last  = datetime.fromtimestamp(int(ts[-1]) / 1000.0).strftime("%Y-%m-%d %H:%M:%S")
-    print(f"Time range: {t_first} – {t_last}")
-
+    print(f'Loaded {ts.size:,} RR samples [{time.monotonic() - t0:.1f}s]')
+    t_first = datetime.fromtimestamp(int(ts[0]) / 1000.0).strftime('%Y-%m-%d %H:%M:%S')
+    t_last = datetime.fromtimestamp(int(ts[-1]) / 1000.0).strftime('%Y-%m-%d %H:%M:%S')
+    print(f'Time range: {t_first} – {t_last}')
     tier_freq_grids, tier_band_indices = build_freq_grids()
-
-    minute_of_beat = (ts // 60_000) * 60_000
-    sorted_minutes, _, minute_counts = np.unique(
-        minute_of_beat, return_index=True, return_counts=True
-    )
-
-    n_done, n_skipped, n_written = process_minutes(
-        be_io.VMWriter(), ts, rr, existing, sorted_minutes, minute_counts,
-        tier_freq_grids, tier_band_indices,
-        limit_minutes=args.limit_minutes,
-    )
-
-    print(f"Wrote {n_written:,} new minute rows  "
-          f"[skipped {n_skipped:,} existing]")
-
+    minute_of_beat = ts // 60000 * 60000
+    sorted_minutes, _, minute_counts = np.unique(minute_of_beat, return_index=True, return_counts=True)
+    n_done, n_skipped, n_written = process_minutes(be_io.VMWriter(
+    ), ts, rr, existing, sorted_minutes, minute_counts, tier_freq_grids, tier_band_indices, limit_minutes=args.limit_minutes)
+    print(f'Wrote {n_written:,} new minute rows  [skipped {n_skipped:,} existing]')
     be_io.force_flush()
-
-
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()
