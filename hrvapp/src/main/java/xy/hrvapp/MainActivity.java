@@ -243,11 +243,10 @@ public final class MainActivity extends Activity {
 
   private void refreshHourly() {
     boolean enabled = HourlyCollection.enabled(this);
-    boolean configured = connection.connector.hasConfiguration();
     boolean hasPermission = BackgroundChecks.hasBluetoothPermission(this);
-    boolean scheduled = enabled && configured && HourlyCollection.isScheduled(this);
-    hourlyStatus.setText(!enabled ? R.string.hourly_disabled : !configured ? R.string.hourly_needs_configuration : scheduled ? R.string.hourly_scheduled : R.string.hourly_schedule_failed);
-    bluetoothPermissionButton.setVisibility(enabled && configured && !hasPermission ? Button.VISIBLE : Button.GONE);
+    boolean scheduled = enabled && HourlyCollection.isScheduled(this);
+    hourlyStatus.setText(!enabled ? R.string.hourly_disabled : scheduled ? R.string.hourly_scheduled : R.string.hourly_schedule_failed);
+    bluetoothPermissionButton.setVisibility(enabled && !hasPermission ? Button.VISIBLE : Button.GONE);
     bluetoothPermissionButton.setEnabled(!connection.busy && !connection.requestingPermission);
     var snapshot = HourlyCollection.snapshot(this);
     var attempts = new ArrayList<String>();
@@ -261,7 +260,7 @@ public final class MainActivity extends Activity {
     hourlyResult.setText(String.join("\n", attempts));
     hourlyResult.setVisibility(attempts.isEmpty() ? TextView.GONE : TextView.VISIBLE);
     var warnings = new ArrayList<String>();
-    if (enabled && configured) {
+    if (enabled) {
       if (!hasPermission)
         warnings.add(getString(R.string.hourly_needs_permission));
       if (scheduled && snapshot.delayed(System.currentTimeMillis()))
@@ -367,7 +366,7 @@ public final class MainActivity extends Activity {
   }
 
   private void refreshBackgroundChecks() {
-    boolean collecting = CoospoCollectorService.enabled(this) || (HourlyCollection.enabled(this) && connection.connector.hasConfiguration());
+    boolean collecting = CoospoCollectorService.enabled(this) || HourlyCollection.enabled(this);
     var warnings = collecting ? BackgroundChecks.warnings(this) : Collections.<String>emptyList();
     backgroundWarnings.setText(String.join("\n", warnings));
     backgroundWarnings.setVisibility(warnings.isEmpty() ? View.GONE : View.VISIBLE);

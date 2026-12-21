@@ -12,7 +12,7 @@ import java.util.zip.CRC32;
 final class ActivityFile {
   static final int ID_LENGTH = 7;
   private static final int CRC_LENGTH = 4;
-  private static final int MAX_FILE_BYTES = 16 * 1024 * 1024;
+  static final int MAX_FILE_BYTES = 16 * 1024 * 1024;
 
   record Id(String hex, Instant timestamp, ZoneOffset offset, int flags) {
 
@@ -75,6 +75,18 @@ final class ActivityFile {
     if (number < total)
       return null;
     return received.toByteArray();
+  }
+
+  boolean hasHeader() {
+    return received.size() >= ID_LENGTH;
+  }
+
+  Id header() {
+    try {
+      return Id.parse(received.toByteArray(), 0);
+    } catch (IOException ignored) {
+      return null;
+    }
   }
 
   private static String toHex(byte[] bytes, int start) {

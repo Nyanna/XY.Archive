@@ -25,7 +25,7 @@
     <string name="collection_partial">%1$s Files saved before this error: %2$d.</string>
     <string name="hourly_collection">Hourly background collection</string>
     <string name="hourly_disabled">Background collection is off.</string>
-    <string name="hourly_needs_configuration">Import the band configuration to start background collection.</string>
+    
     <string name="hourly_needs_permission">Allow Nearby Devices to collect in the background.</string>
     <string name="hourly_scheduled">Scheduled about once an hour. Android may delay collection to save battery.</string>
     <string name="hourly_schedule_failed">Android could not schedule background collection. Reopen the app to retry.</string>

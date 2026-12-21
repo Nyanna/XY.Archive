@@ -7,7 +7,6 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.util.Log;
 import java.util.concurrent.TimeUnit;
-import xy.hrvapp.xiaomi.XiaomiBand9Connector;
 
 final class HourlyCollection {
   private static final int PERIODIC_JOB = 1;
@@ -50,7 +49,7 @@ final class HourlyCollection {
   }
 
   static void schedule(Context context, boolean afterBoot) {
-    if (!enabled(context) || !new XiaomiBand9Connector(context).hasConfiguration())
+    if (!enabled(context))
       return;
     JobScheduler scheduler = context.getSystemService(JobScheduler.class);
     ComponentName service = new ComponentName(context, HourlyCollectionService.class);

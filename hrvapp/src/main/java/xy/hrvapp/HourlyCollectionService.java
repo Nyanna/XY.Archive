@@ -17,12 +17,11 @@ public final class HourlyCollectionService extends JobService {
     if (active != null || !HourlyCollection.enabled(this))
       return false;
     HourlyCollection.recordStart(this);
-    var connector = new XiaomiBand9Connector(this);
-    boolean configured = connector.hasConfiguration();
-    if (!configured || !BackgroundChecks.hasBluetoothPermission(this)) {
-      HourlyCollection.recordResult(this, getString(!configured ? R.string.hourly_needs_configuration : R.string.hourly_needs_permission));
+    if (!BackgroundChecks.hasBluetoothPermission(this)) {
+      HourlyCollection.recordResult(this, getString(R.string.hourly_needs_permission));
       return false;
     }
+    var connector = new XiaomiBand9Connector(this);
     var run = new Run(params);
     var attempt = CollectionWork.SHARED.startScheduled(() -> {
       if (run.signal.isCanceled() || !HourlyCollection.enabled(this))

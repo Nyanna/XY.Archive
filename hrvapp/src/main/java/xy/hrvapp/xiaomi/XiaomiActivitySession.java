@@ -2,6 +2,7 @@ package xy.hrvapp.xiaomi;
 
 import java.io.IOException;
 import java.security.SecureRandom;
+import java.util.function.Consumer;
 
 final class XiaomiActivitySession implements ActivityArchive.Source, AutoCloseable {
   private final SppV2 link;
@@ -45,8 +46,18 @@ final class XiaomiActivitySession implements ActivityArchive.Source, AutoCloseab
 
   @Override
   public byte[] fetch(ActivityFile.Id id) throws IOException {
-    sendHealth(XiaomiMessages.requestFile(id.bytes()));
+    return fetch(id, null);
+  }
+
+  byte[] fetch(ActivityFile.Id id, Consumer<String> probe) throws IOException {
+    if (probe != null)
+      probe.accept("Transfer probe request=1 " + ActivityArchive.describe(id));
+    var send = sendHealth(XiaomiMessages.requestFile(id.bytes()), probe != null);
+    if (probe != null)
+      probe.accept("Transfer probe request=1 before-send queued=" + send.queuedFrames() + " buffered=" + send.bufferedFrames());
     var file = new ActivityFile();
+    boolean observedFirst = false;
+    boolean observedHeader = false;
     long deadline = SppV2.deadline(120);
     long idle = SppV2.deadline(15);
     while (true) {
@@ -54,7 +65,17 @@ final class XiaomiActivitySession implements ActivityArchive.Source, AutoCloseab
       if (data.channel() == SppV2.ACTIVITY_CHANNEL) {
         if (!data.encrypted())
           throw new IOException("Unencrypted Xiaomi activity payload");
+        if (probe != null && !observedFirst) {
+          boolean beforeSend = data.receivedNanos() - send.sentNanos() < 0;
+          probe.accept("Transfer probe request=1 first-frame read-before-send=" + beforeSend);
+          observedFirst = true;
+        }
         byte[] result = file.add(decode(data));
+        if (probe != null && !observedHeader && file.hasHeader()) {
+          var received = file.header();
+          probe.accept(received == null ? "Transfer probe request=1 first-header invalid" : "Transfer probe request=1 first-header " + ActivityArchive.describe(received) + " id-match=" + id.equals(received));
+          observedHeader = true;
+        }
         if (result != null)
           return result;
         idle = SppV2.deadline(15);
@@ -67,7 +88,11 @@ final class XiaomiActivitySession implements ActivityArchive.Source, AutoCloseab
   }
 
   private void sendHealth(byte[] bytes) throws IOException {
-    link.sendCommand(true, crypto.encrypt(bytes));
+    sendHealth(bytes, false);
+  }
+
+  private SppV2.ActivitySend sendHealth(byte[] bytes, boolean observeActivity) throws IOException {
+    return link.sendCommand(true, crypto.encrypt(bytes), observeActivity);
   }
 
   private XiaomiMessages.Command waitForCommand(int type, int subtype) throws IOException {
