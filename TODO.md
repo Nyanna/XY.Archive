@@ -3,7 +3,6 @@
 	- Die flushes korrelieren nach 8 stunden mit dem nachlassen des LDX
 - wie LC stabilisiewren, literatur, LC löst flipflop aus
 	! consensus für LC research verwenden und einbauen
-	- LC großes project repo zuerst ausbauen dann colgrep aks prefil, dann abfrage
 	- LC zurücksetzung mit hochdosis LDX alle 2 wochen (wie der pilz heini)?
 - LC Kopplung an iris Fokus?, wenn bei anfall keine sehschärfe, ist iris indikator so wie verspannung im nacken, wie kontrolliert LC scharfstellen? schlafdruck macht scharf stellen anstrengend
 - Nikotin bei ME/CFS
