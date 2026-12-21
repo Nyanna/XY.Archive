@@ -1,0 +1,212 @@
+"""Download the app's hourly B2 Hive and project its scalar series into the daily Hive."""
+import argparse
+import base64
+import json
+import re
+import shutil
+from dataclasses import dataclass
+from datetime import datetime
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode, urlsplit
+from urllib.request import HTTPRedirectHandler, Request, build_opener
+import duckdb
+import hive_io
+API_PATH = '/b2api/v3/'
+AUTHORIZE_URL = 'https://api.backblazeb2.com' + API_PATH + 'b2_authorize_account'
+PARTITION_PATH = re.compile(
+    '(?P<metric>[a-z][a-z0-9_]*)/source=(?P<source>coospo|xiaomi)/date=(?P<date>[0-9]{4}-[0-9]{2}-[0-9]{2})/hour=(?P<hour>[01][0-9]|2[0-3])/part\\.parquet')
+TARGET_METRICS = {('coospo',
+                   'heart_rate'): 'heart_rate_generic',
+                  ('coospo',
+                   'rr_interval'): 'rr_interval_ms',
+                  ('xiaomi',
+                   'heart_rate'): 'heart_rate_xiaomi_activity',
+                  **{('xiaomi',
+                      metric): metric for metric in ('sleep_stage',
+                                                     'sleep_timestamp',
+                                                     'sleep_is_awake',
+                                                     'sleep_total_duration',
+                                                     'sleep_deep_sleep_duration',
+                                                     'sleep_light_sleep_duration',
+                                                     'sleep_rem_sleep_duration',
+                                                     'sleep_awake_duration')}}
+
+def load_credentials(path: Path) -> dict[str, str]:
+    keys = {'bucket', 'keyID', 'keyName', 'applicationKey'}
+    values: dict[str, str] = {}
+    pending = None
+    for raw in path.read_text(encoding='utf-8-sig').splitlines():
+        line = raw.strip()
+        if not line or line.startswith('#'):
+            continue
+        label = re.match('^([a-zA-Z]+)\\s*([:=])\\s*(.*)$', line)
+        if label and label[1] in keys:
+            if pending or label[1] in values:
+                raise ValueError('Missing or duplicate field in B2 credentials file')
+            pending = label[1]
+            line = label[3]
+            if not line:
+                continue
+        if pending:
+            values[pending] = line.strip('"\'')
+            pending = None
+    if pending or not all((values.get(key) for key in ('bucket', 'keyID', 'applicationKey'))):
+        raise ValueError('B2 credentials file must define bucket, keyID and applicationKey')
+    return values
+
+class _NoRedirect(HTTPRedirectHandler):
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+class B2Client:
+
+    def __init__(self, credentials: dict[str, str]):
+        self.opener = build_opener(_NoRedirect())
+        basic = base64.b64encode(f'{credentials['keyID']}:{credentials['applicationKey']}'.encode()).decode()
+        account = self._json(AUTHORIZE_URL, f'Basic {basic}')
+        try:
+            storage = account['apiInfo']['storageApi']
+            self.bucket_id = storage.get('bucketId')
+            if not self.bucket_id or storage.get('bucketName') != credentials['bucket']:
+                raise ValueError('B2 application key must be restricted to the configured bucket')
+            capabilities = storage.get('capabilities')
+            if capabilities is not None and (not {'listFiles', 'readFiles'}.issubset(capabilities)):
+                raise ValueError('B2 application key requires listFiles and readFiles')
+            self.prefix = storage.get('namePrefix') or ''
+            self.api_url = self._https(storage['apiUrl'])
+            self.download_url = self._https(storage['downloadUrl'])
+            self.token = account['authorizationToken']
+        except (KeyError, TypeError):
+            raise ValueError('Unexpected B2 authorization response') from None
+
+    @staticmethod
+    def _https(url: str) -> str:
+        parsed = urlsplit(url)
+        if parsed.scheme != 'https' or not parsed.hostname or parsed.username is not None:
+            raise ValueError('Invalid HTTPS endpoint in B2 authorization response')
+        return url.rstrip('/')
+
+    def _open(self, url: str, auth: str, data: bytes | None=None):
+        headers = {'Authorization': auth}
+        if data is not None:
+            headers['Content-Type'] = 'application/json'
+        try:
+            return self.opener.open(Request(url, data=data, headers=headers), timeout=60)
+        except HTTPError as exc:
+            exc.close()
+            raise OSError(f'B2 {urlsplit(url).path.rsplit('/', 1)[-1]} failed (HTTP {exc.code})') from None
+        except URLError:
+            raise OSError(f'B2 {urlsplit(url).path.rsplit('/', 1)[-1]} could not be reached') from None
+
+    def _json(self, url: str, auth: str, body: dict | None=None) -> dict:
+        data = json.dumps(body).encode() if body is not None else None
+        with self._open(url, auth, data) as response:
+            return json.load(response)
+
+    def list_files(self):
+        body = {'bucketId': self.bucket_id, 'maxFileCount': 1000}
+        if self.prefix:
+            body['prefix'] = self.prefix
+        while True:
+            page = self._json(self.api_url + API_PATH + 'b2_list_file_names', self.token, body)
+            yield from page['files']
+            cursor = page.get('nextFileName')
+            if cursor is None:
+                break
+            if cursor <= body.get('startFileName', ''):
+                raise ValueError('B2 file listing did not advance')
+            body['startFileName'] = cursor
+
+    def download(self, file_id: str, size: int, path: Path) -> bool:
+        version = path.with_suffix('.b2-id')
+        if path.is_file() and path.stat().st_size == size and version.is_file() and (version.read_text(encoding='utf-8') == file_id):
+            return False
+        path.parent.mkdir(parents=True, exist_ok=True)
+        url = self.download_url + API_PATH + 'b2_download_file_by_id?' + urlencode({'fileId': file_id})
+        tmp = None
+        try:
+            with NamedTemporaryFile(dir=path.parent, delete=False) as out:
+                tmp = Path(out.name)
+                with self._open(url, self.token) as response:
+                    shutil.copyfileobj(response, out, length=1024 * 1024)
+                if out.tell() != size:
+                    raise OSError(f'Incomplete B2 download: {path.name} ({out.tell()} bytes, expected {size})')
+            version.unlink(missing_ok=True)
+            tmp.replace(path)
+            version.write_text(file_id, encoding='utf-8')
+            return True
+        finally:
+            if tmp is not None:
+                tmp.unlink(missing_ok=True)
+
+@dataclass(frozen=True)
+class Partition:
+    path: Path
+    target_metric: str | None
+    end_ms: int
+
+def download_hive(client: B2Client, cache: Path) -> list[Partition]:
+    parts = []
+    downloaded = 0
+    for obj in client.list_files():
+        name = obj['fileName']
+        if not name.startswith(client.prefix):
+            continue
+        relative = name.removeprefix(client.prefix)
+        match = PARTITION_PATH.fullmatch(relative)
+        if match is None:
+            continue
+        timestamp = datetime.fromisoformat('{}T{}:00:00+00:00'.format(match['date'], match['hour']))
+        target = TARGET_METRICS.get((match['source'], match['metric']))
+        path = cache / relative
+        downloaded += client.download(obj['fileId'], obj['contentLength'], path)
+        parts.append(Partition(path, target, int(timestamp.timestamp()) * 1000 + 3600000))
+    cache_only = sum((part.target_metric is None for part in parts))
+    print(
+        'B2 cache: {:,} downloaded, {:,} cached; {:,} partition(s) retained without a daily series.'.format(
+            downloaded,
+            len(parts) -
+            downloaded,
+            cache_only))
+    return parts
+
+def import_hive(parts: list[Partition], full: bool=False) -> int:
+    targets = {part.target_metric for part in parts if part.target_metric is not None}
+    cutoffs = {metric: None if full else hive_io.latest_timestamp_ms(metric) for metric in targets}
+    writer = hive_io.HiveWriter()
+    with duckdb.connect() as reader:
+        for part in parts:
+            metric = part.target_metric
+            if metric is None:
+                continue
+            cutoff = cutoffs[metric]
+            if cutoff is not None and part.end_ms <= cutoff:
+                continue
+            '# The daily Hive can hold one value per metric and millisecond.'
+            rows = reader.execute(
+                '\n                SELECT ts_ms, value FROM read_parquet(?, hive_partitioning=false)\n                WHERE ts_ms >= coalesce(?, ts_ms)\n                QUALIFY row_number() OVER (PARTITION BY ts_ms ORDER BY input_id DESC, seq DESC) = 1\n            ', [
+                    str(
+                        part.path), cutoff])
+            while (batch := rows.fetchmany(50000)):
+                for ts_ms, value in batch:
+                    writer.add(metric, ts_ms, value)
+    writer.flush()
+    return writer.total
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--env', type=Path, required=True, help='B2 credentials file.')
+    parser.add_argument('--cache', type=Path, required=True, help='Directory for the unchanged hourly Parquet files.')
+    parser.add_argument('--full', action='store_true', help='Ignore daily Hive watermarks and merge all source rows.')
+    args = parser.parse_args()
+    try:
+        parts = download_hive(B2Client(load_credentials(args.env)), args.cache)
+        count = import_hive(parts, full=args.full)
+    except (OSError, ValueError, KeyError) as exc:
+        raise SystemExit(f'ERROR: {exc}') from None
+    print('B2 import done: {:,} samples merged into the daily Hive.'.format(count))
+if __name__ == '__main__':
+    main()

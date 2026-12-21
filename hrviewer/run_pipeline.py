@@ -1,12 +1,11 @@
 """#!/usr/bin/env python3"""
-'Pipeline: download → gadgetbridge_migrate → hrv_aggregate → spectral_bands_aggregate.\n\nStops immediately if any step exits with a non-zero return code.\nPrints per-script and total runtimes on completion.\n'
+'Pipeline: import Gadgetbridge SQLite or the hourly B2 Hive, then run the HRV aggregators.\n\nStops immediately if any step exits with a non-zero return code.\nPrints per-script and total runtimes on completion.\n'
 import argparse
 import os
 import subprocess
 import sys
 import time
 from pathlib import Path
-import gdown
 import hive_io as be_io
 HERE = Path(__file__).parent
 DB_PATH = Path(os.environ.get('HRV_DB_PATH', str(HERE / 'Gadgetbridge')))
@@ -130,6 +129,7 @@ def ensure_db() -> float:
     The progress callback aborts as soon as bytes_total matches the local file
     size — at most one chunk is written to .tmp before cancellation.
     """
+    import gdown
     local_size = DB_PATH.stat().st_size if DB_PATH.exists() else -1
     skip_reason: str | None = None
 
@@ -164,45 +164,63 @@ def run(script: str, args: list[str]) -> None:
         sys.exit(result.returncode)
     print(f'Runtime [{script}]: {elapsed:.1f}s')
 
-def run_pipeline_once(db_file: Path, passthrough_args: list[str]) -> None:
-    """Import one source DB and run the aggregators over the resulting Hive.
-
-    The concrete source file is passed straight to gadgetbridge_migrate via
-    --db (no copy to a constant working path). The aggregators then operate
-    on the Hive that this import produced. Every stage shares the same --full
-    flag name, so passthrough args (e.g. --full, --limit-minutes) are simply
-    forwarded to all stages unchanged.
-    """
-    run('gadgetbridge_migrate.py', ['--db', str(db_file), *passthrough_args])
-    run('fix_heart_rate_xiaomi_activity.py', ['--db', str(db_file), '--apply'])
+def run_aggregators(passthrough_args: list[str]) -> None:
     be_io.force_flush()
     run('hrv_aggregate.py', passthrough_args)
     run('spectral_bands_aggregate.py', passthrough_args)
 
+def run_pipeline_once(db_file: Path, passthrough_args: list[str]) -> None:
+    """Import one Gadgetbridge database, then aggregate the shared Hive."""
+    run('gadgetbridge_migrate.py', ['--db', str(db_file), *passthrough_args])
+    run('fix_heart_rate_xiaomi_activity.py', ['--db', str(db_file), '--apply'])
+    run_aggregators(passthrough_args)
+
 def main() -> None:
     global DB_PATH, DB_TMP_PATH, HIVE_REMOTE_DIR, HIVE_GIT_REMOTE_URL, HIVE_PATH
-    parser = argparse.ArgumentParser(add_help=False)
-    parser.add_argument(
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument(
         '--db',
         nargs='+',
         type=Path,
         metavar='DB_FILE',
-        help='Process one or more local Gadgetbridge SQLite files in sequence instead of the default DB (supports shell wildcards, e.g. --db /path/to/*.db). Skips the remote download step.')
+        help='Process local Gadgetbridge SQLite files in sequence instead of downloading the default DB.')
+    source.add_argument(
+        '--b2',
+        action='store_true',
+        help='Download and import the hourly B2 Hive instead of Gadgetbridge SQLite.')
+    parser.add_argument(
+        '--b2-env',
+        type=Path,
+        metavar='FILE',
+        help='B2 credentials file (default: ../hrvapp/.env, or .env next to this script).')
+    parser.add_argument(
+        '--b2-cache',
+        type=Path,
+        metavar='DIR',
+        help='Cache for the unchanged hourly Parquet files (default: .b2-hive next to this script).')
+    parser.add_argument(
+        '--full',
+        action='store_true',
+        help='Ignore import watermarks and recompute the derived HRV series.')
     parser.add_argument(
         '--db-path',
         type=Path,
         metavar='PATH',
-        help="Download location for the Gadgetbridge DB (overrides HRV_DB_PATH / the default 'Gadgetbridge' next to this script).")
+        help='Download location for Gadgetbridge (overrides HRV_DB_PATH).')
     parser.add_argument(
         '--hive-remote-dir',
         metavar='DIR',
-        help='Hive git repo directory on the server (overrides HIVE_REMOTE_DIR). Used both to build the ssh remote URL and, if it matches the local Hive working dir, to detect server-side operation.')
-    parser.add_argument(
-        '--hive-path',
-        type=Path,
-        metavar='PATH',
-        help="Local Hive working directory (overrides HIVE_PATH / the default 'hive' next to this script). Also exported as HIVE_PATH into the environment so every pipeline stage (gadgetbridge_migrate.py, hrv_aggregate.py, spectral_bands_aggregate.py), which import hive_io.py in their own subprocess, read the same Hive.")
+        help='Hive repository directory on the server (overrides HIVE_REMOTE_DIR).')
+    parser.add_argument('--hive-path', type=Path, metavar='PATH',
+                        help='Local daily Hive directory (overrides HIVE_PATH).')
     args, passthrough_args = parser.parse_known_args()
+    full_args = ['--full'] if args.full else []
+    passthrough_args = full_args + passthrough_args
+    if not args.b2 and (args.b2_env or args.b2_cache):
+        parser.error('--b2-env and --b2-cache require --b2')
+    if args.b2 and args.db_path:
+        parser.error('--db-path cannot be used with --b2')
     if args.db_path:
         DB_PATH = args.db_path
         DB_TMP_PATH = DB_PATH.with_suffix('.tmp')
@@ -212,9 +230,18 @@ def main() -> None:
     if args.hive_path:
         HIVE_PATH = args.hive_path
         os.environ['HIVE_PATH'] = str(HIVE_PATH)
+    if args.b2:
+        app_env = HERE.parent / 'hrvapp' / '.env'
+        b2_env = args.b2_env or (app_env if app_env.is_file() else HERE / '.env')
+        b2_cache = args.b2_cache or HERE / '.b2-hive'
+        if any((path.resolve().is_relative_to(HIVE_PATH.resolve()) for path in (b2_env, b2_cache))):
+            parser.error('B2 credentials and cache must be outside the daily Hive')
     t_total = time.monotonic()
     sync_hive('pull')
-    if args.db:
+    if args.b2:
+        run('b2_hive_import.py', ['--env', str(b2_env), '--cache', str(b2_cache), *full_args])
+        run_aggregators(passthrough_args)
+    elif args.db:
         db_files = sorted(args.db)
         print(f'Processing {len(db_files)} local database file(s), download skipped.')
         for i, db_file in enumerate(db_files, start=1):
