@@ -13,6 +13,7 @@ from urllib.parse import urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 import duckdb
 import hive_io
+import sys
 API_PATH = '/b2api/v3/'
 AUTHORIZE_URL = 'https://api.backblazeb2.com' + API_PATH + 'b2_authorize_account'
 PARTITION_PATH = re.compile(
@@ -66,7 +67,7 @@ class B2Client:
     def __init__(self, credentials: dict[str, str]):
         self.opener = build_opener(_NoRedirect())
         basic = base64.b64encode('{}:{}'.format(credentials['keyID'], credentials['applicationKey']).encode()).decode()
-        account = self._json(AUTHORIZE_URL, f'Basic {basic}')
+        account = self._json(AUTHORIZE_URL, f'Basic {basic}', timeout=15)
         try:
             storage = account['apiInfo']['storageApi']
             self.bucket_id = storage.get('bucketId')
@@ -89,22 +90,31 @@ class B2Client:
             raise ValueError('Invalid HTTPS endpoint in B2 authorization response')
         return url.rstrip('/')
 
-    def _open(self, url: str, auth: str, data: bytes | None=None):
+    def _open(self, url: str, auth: str, data: bytes | None=None, *, timeout: float=60):
+        operation = urlsplit(url).path.rsplit('/', 1)[-1]
         headers = {'Authorization': auth}
         if data is not None:
             headers['Content-Type'] = 'application/json'
         try:
-            return self.opener.open(Request(url, data=data, headers=headers), timeout=60)
+            return self.opener.open(Request(url, data=data, headers=headers), timeout=timeout)
         except HTTPError as exc:
             exc.close()
-            raise OSError('B2 {} failed (HTTP {})'.format(urlsplit(url).path.rsplit('/', 1)[-1], exc.code)) from None
-        except URLError:
-            raise OSError('B2 {} could not be reached'.format(urlsplit(url).path.rsplit('/', 1)[-1])) from None
+            raise OSError(f'B2 {operation} failed (HTTP {exc.code})') from None
+        except (TimeoutError, URLError) as exc:
+            reason = exc.reason if isinstance(exc, URLError) else exc
+            if isinstance(reason, TimeoutError):
+                raise TimeoutError(f'B2 {operation} timed out (socket timeout: {timeout:g}s)') from None
+            raise OSError(f'B2 {operation} connection failed ({type(reason).__name__})') from None
 
-    def _json(self, url: str, auth: str, body: dict | None=None) -> dict:
+    def _json(self, url: str, auth: str, body: dict | None=None, *, timeout: float=60) -> dict:
         data = json.dumps(body).encode() if body is not None else None
-        with self._open(url, auth, data) as response:
-            return json.load(response)
+        with self._open(url, auth, data, timeout=timeout) as response:
+            try:
+                return json.load(response)
+            except TimeoutError:
+                operation = urlsplit(url).path.rsplit('/', 1)[-1]
+                message = 'B2 {} timed out reading the response (socket timeout: {:g}s)'
+                raise TimeoutError(message.format(operation, timeout)) from None
 
     def list_files(self):
         body = {'bucketId': self.bucket_id, 'maxFileCount': 1000}
@@ -203,7 +213,12 @@ def main() -> None:
     parser.add_argument('--full', action='store_true', help='Ignore daily Hive watermarks and merge all source rows.')
     args = parser.parse_args()
     try:
-        parts = download_hive(B2Client(load_credentials(args.env)), args.cache)
+        credentials = load_credentials(args.env)
+        print('B2: Authorizing at api.backblazeb2.com...', file=sys.stderr, flush=True)
+        client = B2Client(credentials)
+        print('B2: Authorization succeeded; listing and downloading partitions...', file=sys.stderr, flush=True)
+        parts = download_hive(client, args.cache)
+        print('B2: Downloads checked; importing into the daily Hive...', file=sys.stderr, flush=True)
         count = import_hive(parts, full=args.full)
     except (OSError, ValueError, KeyError) as exc:
         raise SystemExit(f'ERROR: {exc}') from None
