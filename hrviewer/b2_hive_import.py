@@ -3,7 +3,6 @@ import argparse
 import base64
 import json
 import re
-import shutil
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -14,6 +13,8 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 import duckdb
 import hive_io
 import sys
+from collections.abc import Callable
+import time
 API_PATH = '/b2api/v3/'
 AUTHORIZE_URL = 'https://api.backblazeb2.com' + API_PATH + 'b2_authorize_account'
 PARTITION_PATH = re.compile(
@@ -120,7 +121,10 @@ class B2Client:
         body = {'bucketId': self.bucket_id, 'maxFileCount': 1000}
         if self.prefix:
             body['prefix'] = self.prefix
+        page_number = 0
         while True:
+            page_number += 1
+            print('B2: Requesting file list page {:,}...'.format(page_number), file=sys.stderr, flush=True)
             page = self._json(self.api_url + API_PATH + 'b2_list_file_names', self.token, body)
             yield from page['files']
             cursor = page.get('nextFileName')
@@ -130,7 +134,7 @@ class B2Client:
                 raise ValueError('B2 file listing did not advance')
             body['startFileName'] = cursor
 
-    def download(self, file_id: str, size: int, path: Path) -> bool:
+    def download(self, file_id: str, size: int, path: Path, *, progress: Callable[[int], None] | None=None) -> bool:
         version = path.with_suffix('.b2-id')
         if path.is_file() and path.stat().st_size == size and version.is_file() and (version.read_text(encoding='utf-8') == file_id):
             return False
@@ -140,10 +144,18 @@ class B2Client:
         try:
             with NamedTemporaryFile(dir=path.parent, delete=False) as out:
                 tmp = Path(out.name)
+                received = 0
+                if progress is not None:
+                    progress(received)
                 with self._open(url, self.token) as response:
-                    shutil.copyfileobj(response, out, length=1024 * 1024)
-                if out.tell() != size:
-                    raise OSError(f'Incomplete B2 download: {path.name} ({out.tell()} bytes, expected {size})')
+                    while (chunk := response.read1(1024 * 1024)):
+                        out.write(chunk)
+                        received += len(chunk)
+                        if progress is not None:
+                            progress(received)
+                if received != size:
+                    message = 'Incomplete B2 download: {} ({} bytes, expected {} bytes)'
+                    raise OSError(message.format(path.name, received, size))
             version.unlink(missing_ok=True)
             tmp.replace(path)
             version.write_text(file_id, encoding='utf-8')
@@ -161,6 +173,20 @@ class Partition:
 def download_hive(client: B2Client, cache: Path) -> list[Partition]:
     parts = []
     downloaded = 0
+    downloaded_bytes = 0
+    next_report = time.monotonic()
+
+    def report_progress(received: int=0, current_path: str | None=None, size: int=0) -> None:
+        nonlocal next_report
+        now = time.monotonic()
+        if now < next_report:
+            return
+        next_report = now + 5.0
+        message = 'B2: {:,} partitions checked ({:,} downloaded, {:,} cached), {:.1f} MiB transferred'.format(
+            len(parts), downloaded, len(parts) - downloaded, (downloaded_bytes + received) / (1024 * 1024))
+        if current_path is not None:
+            message += ' | {}: {:,}/{:,} bytes'.format(current_path, received, size)
+        print(message, file=sys.stderr, flush=True)
     for obj in client.list_files():
         name = obj['fileName']
         if not name.startswith(client.prefix):
@@ -172,15 +198,26 @@ def download_hive(client: B2Client, cache: Path) -> list[Partition]:
         timestamp = datetime.fromisoformat('{}T{}:00:00+00:00'.format(match['date'], match['hour']))
         target = TARGET_METRICS.get((match['source'], match['metric']))
         path = cache / relative
-        downloaded += client.download(obj['fileId'], obj['contentLength'], path)
+        size = obj['contentLength']
+        try:
+            fetched = client.download(
+                obj['fileId'],
+                size,
+                path,
+                progress=lambda received: report_progress(
+                    received,
+                    relative,
+                    size))
+        except OSError as exc:
+            raise OSError('B2 download failed for {}: {}'.format(relative, exc)) from None
+        if fetched:
+            downloaded += 1
+            downloaded_bytes += size
         parts.append(Partition(path, target, int(timestamp.timestamp()) * 1000 + 3600000))
+        report_progress()
     cache_only = sum((part.target_metric is None for part in parts))
-    print(
-        'B2 cache: {:,} downloaded, {:,} cached; {:,} partition(s) retained without a daily series.'.format(
-            downloaded,
-            len(parts) -
-            downloaded,
-            cache_only))
+    print('B2 cache: {:,} downloaded ({:.1f} MiB), {:,} cached; {:,} partition(s) retained without a daily series.'.format(
+        downloaded, downloaded_bytes / (1024 * 1024), len(parts) - downloaded, cache_only), flush=True)
     return parts
 
 def import_hive(parts: list[Partition], full: bool=False) -> int:
