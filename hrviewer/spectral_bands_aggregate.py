@@ -134,12 +134,8 @@ def load_rr_data(min_ts_ms=None):
     keep, info = quality_mask(ts, rr)
     if info['n_removed']:
         pct = info['n_removed'] / info['n_total'] * 100.0
-        print(
-            f'Quality filter: removed {
-                info['n_removed']:,                                 }/{
-                    info['n_total']:,                                                                                        } beats ({
-                        pct:.1f}%) in {
-                            info['n_blocks']} block(s)')
+        print('Quality filter: removed {:,}/{:,} beats ({:.1f}%) in {} block(s)'.format(
+            info['n_removed'], info['n_total'], pct, info['n_blocks']))
     return (ts[keep], rr[keep])
 
 def integrate_band(freqs, psd, f_lo, f_hi):
@@ -275,7 +271,7 @@ def main():
             min_ts_ms = max_stored - MAX_WINDOW_MS
             existing = get_existing_minutes(since_ms=min_ts_ms)
             print(f'Incremental load: timestamp >= ms {min_ts_ms}')
-    print(f'Existing minutes in overlap window: {len(existing):,}{(' (ignored, --full)' if args.full else '')}')
+    print('Existing minutes in overlap window: {:,}{}'.format(len(existing), ' (ignored, --full)' if args.full else ''))
     t0 = time.monotonic()
     ts, rr = load_rr_data(min_ts_ms=min_ts_ms)
     if ts is None:

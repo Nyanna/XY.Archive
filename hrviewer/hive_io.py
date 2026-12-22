@@ -148,8 +148,8 @@ class HiveWriter:
         self._con = _connect()
         self._stg = f'_stg_{id(self)}'
         self._con.execute(
-            f'CREATE TABLE IF NOT EXISTS {
-                self._stg}(segment VARCHAR, metric VARCHAR, ts BIGINT, value DOUBLE)')
+            'CREATE TABLE IF NOT EXISTS {}(segment VARCHAR, metric VARCHAR, ts BIGINT, value DOUBLE)'.format(
+                self._stg))
 
     def add(self, name: str, ts_ms: int, value: float) -> None:
         self._buf.append((_segment_for(name), name, int(ts_ms), float(value)))
@@ -203,10 +203,14 @@ class HiveWriter:
         if final.exists():
             existing = f"UNION ALL SELECT ts, value, 0 AS prio FROM read_parquet('{final.as_posix()}')"
         self._con.execute(
-            f"\n            COPY (\n              WITH u AS (\n                SELECT ts, value, 1 AS prio FROM {
-                self._stg}\n                  WHERE segment = ? AND metric = ?\n                    AND strftime(to_timestamp(ts // 1000), '%Y-%m-%d') = ?\n                {existing}\n              ),\n              d AS (\n                SELECT ts, value,\n                       row_number() OVER (PARTITION BY ts\n                                          ORDER BY prio DESC) AS rn\n                FROM u\n              )\n              SELECT ts, value FROM d WHERE rn = 1 ORDER BY ts\n            ) TO '{
-                    tmp.as_posix()}' (FORMAT PARQUET, PARQUET_VERSION V2, COMPRESSION ZSTD);\n            ", [
-                        segment, metric, dt])
+            "\n            COPY (\n              WITH u AS (\n                SELECT ts, value, 1 AS prio FROM {}\n                  WHERE segment = ? AND metric = ?\n                    AND strftime(to_timestamp(ts // 1000), '%Y-%m-%d') = ?\n                {}\n              ),\n              d AS (\n                SELECT ts, value,\n                       row_number() OVER (PARTITION BY ts\n                                          ORDER BY prio DESC) AS rn\n                FROM u\n              )\n              SELECT ts, value FROM d WHERE rn = 1 ORDER BY ts\n            ) TO '{}' (FORMAT PARQUET, PARQUET_VERSION V2, COMPRESSION ZSTD);\n            ".format(
+                self._stg,
+                existing,
+                tmp.as_posix()),
+            [
+                segment,
+                metric,
+                dt])
         os.replace(tmp, final)
 '# Backwards-compatible alias (call sites still say VMWriter).'
 VMWriter = HiveWriter
@@ -253,9 +257,8 @@ def export(metric: str, start_ms: int | None=None, end_ms: int | None=None):
         params.append(int(end_ms))
     where_sql = 'WHERE ' + ' AND '.join(where) if where else ''
     rows = _connect().execute(
-        f"SELECT ts, value FROM read_parquet('{
-            _metric_glob(metric)}') {where_sql} ORDER BY ts",
-        params).fetchall()
+        "SELECT ts, value FROM read_parquet('{}') {} ORDER BY ts".format(
+            _metric_glob(metric), where_sql), params).fetchall()
     if not rows:
         return ([], [])
     ts_list, val_list = zip(*rows)
@@ -280,10 +283,8 @@ def load_rr_intervals_chunks(min_ts_ms: int | None=None, max_ts_ms: int | None=N
         params.append(int(max_ts_ms))
     where_sql = 'WHERE ' + ' AND '.join(where) if where else ''
     con = _connect()
-    con.execute(
-        f"SELECT ts, value FROM read_parquet('{
-            _metric_glob('rr_interval_ms')}') {where_sql} ORDER BY ts",
-        params)
+    con.execute("SELECT ts, value FROM read_parquet('{}') {} ORDER BY ts".format(
+        _metric_glob('rr_interval_ms'), where_sql), params)
     '# Chunked pandas fetch (no PyArrow dependency for the read path either).'
     '# DuckDB hands out chunks in units of its internal vector size (2048'
     '# rows), so approximate the requested chunk_rows in those units.'

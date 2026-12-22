@@ -65,7 +65,7 @@ class B2Client:
 
     def __init__(self, credentials: dict[str, str]):
         self.opener = build_opener(_NoRedirect())
-        basic = base64.b64encode(f'{credentials['keyID']}:{credentials['applicationKey']}'.encode()).decode()
+        basic = base64.b64encode('{}:{}'.format(credentials['keyID'], credentials['applicationKey']).encode()).decode()
         account = self._json(AUTHORIZE_URL, f'Basic {basic}')
         try:
             storage = account['apiInfo']['storageApi']
@@ -97,9 +97,9 @@ class B2Client:
             return self.opener.open(Request(url, data=data, headers=headers), timeout=60)
         except HTTPError as exc:
             exc.close()
-            raise OSError(f'B2 {urlsplit(url).path.rsplit('/', 1)[-1]} failed (HTTP {exc.code})') from None
+            raise OSError('B2 {} failed (HTTP {})'.format(urlsplit(url).path.rsplit('/', 1)[-1], exc.code)) from None
         except URLError:
-            raise OSError(f'B2 {urlsplit(url).path.rsplit('/', 1)[-1]} could not be reached') from None
+            raise OSError('B2 {} could not be reached'.format(urlsplit(url).path.rsplit('/', 1)[-1])) from None
 
     def _json(self, url: str, auth: str, body: dict | None=None) -> dict:
         data = json.dumps(body).encode() if body is not None else None

@@ -110,12 +110,8 @@ def load_rr_data(min_ts_ms=None):
     keep, info = quality_mask(ts_arr, rr_arr)
     if info['n_removed']:
         pct = info['n_removed'] / info['n_total'] * 100.0
-        print(
-            f'  Quality filter: removed {
-                info['n_removed']:,                                   }/{
-                    info['n_total']:,                                                                                            } beats ({
-                        pct:.1f}%) in {
-                            info['n_blocks']} block(s)')
+        print('  Quality filter: removed {:,}/{:,} beats ({:.1f}%) in {} block(s)'.format(
+            info['n_removed'], info['n_total'], pct, info['n_blocks']))
     return list(zip(ts_arr[keep].tolist(), rr_arr[keep].tolist()))
 
 def compute_dfa_alpha1(rr_values):
@@ -660,24 +656,15 @@ def plan_incremental_load(full):
     else:
         max_source_ms = get_max_source_rr_ts()
         if max_source_ms is not None and max_source_ms // 60000 * 60000 <= max_stored_ms:
-            print(
-                f'Max stored HRV minute: {
-                    datetime.fromtimestamp(
-                        max_stored_ms /
-                        1000.0,
-                        tz=timezone.utc).isoformat()} | source up to date, nothing to do [{
-                            time.monotonic() -
-                    t0:.2f}s]')
+            print('Max stored HRV minute: {} | source up to date, nothing to do [{:.2f}s]'.format(
+                datetime.fromtimestamp(max_stored_ms / 1000.0, tz=timezone.utc).isoformat(), time.monotonic() - t0))
             return None
         min_ts_ms = max_stored_ms - ULF_WINDOW_MS
         existing_minutes = get_existing_minutes(since_ms=min_ts_ms)
     max_stored_str = datetime.fromtimestamp(max_stored_ms / 1000.0,
                                             tz=timezone.utc).isoformat() if max_stored_ms is not None else 'none'
-    print(
-        f'Max stored HRV minute: {max_stored_str} | overlap window skip-set: {
-            len(existing_minutes)} minutes [{
-                time.monotonic() -
-            t0:.2f}s]')
+    print('Max stored HRV minute: {} | overlap window skip-set: {} minutes [{:.2f}s]'.format(
+        max_stored_str, len(existing_minutes), time.monotonic() - t0))
     return (min_ts_ms, existing_minutes)
 
 def load_rr_window(min_ts_ms):
@@ -786,21 +773,18 @@ def print_summary(stats):
     """Print the timing summary and upsert sample from a process_batches result."""
     acc_perf = stats['acc_perf']
     print(f'  --- Timing summary ---')
-    print(f'  Basic metrics:            {acc_perf['t_basic']:.2f}s')
-    print(f'  Spectral (LF/HF/VLF):    {acc_perf['t_spectral']:.2f}s')
-    print(f'  ULF (Lomb-Scargle, 2h):  {acc_perf['t_ulf']:.2f}s')
-    print(f'  DFA alpha1:               {acc_perf['t_dfa']:.2f}s')
-    print(f'  CPC (7-min win, 2 Hz):    {acc_perf['t_cpc']:.2f}s')
-    print(f'  Compute total:            {acc_perf['t_loop']:.2f}s')
+    print('  Basic metrics:            {:.2f}s'.format(acc_perf['t_basic']))
+    print('  Spectral (LF/HF/VLF):    {:.2f}s'.format(acc_perf['t_spectral']))
+    print('  ULF (Lomb-Scargle, 2h):  {:.2f}s'.format(acc_perf['t_ulf']))
+    print('  DFA alpha1:               {:.2f}s'.format(acc_perf['t_dfa']))
+    print('  CPC (7-min win, 2 Hz):    {:.2f}s'.format(acc_perf['t_cpc']))
+    print('  Compute total:            {:.2f}s'.format(acc_perf['t_loop']))
     if stats['n_skipped_total']:
-        print(f'  Skipped (already in target): {stats['n_skipped_total']}')
+        print('  Skipped (already in target): {}'.format(stats['n_skipped_total']))
     if stats['n_held_back']:
-        print(f'  Held back (awaiting context): {stats['n_held_back']}')
-    print(
-        f'Wrote {
-            stats['total_rows']} minute(s) to the local Hive ({OUT_PREFIX}* series) [{
-                time.monotonic() -
-            stats['t_outer_start']:.2f}s]')
+        print('  Held back (awaiting context): {}'.format(stats['n_held_back']))
+    print('Wrote {} minute(s) to the local Hive ({}* series) [{:.2f}s]'.format(
+        stats['total_rows'], OUT_PREFIX, time.monotonic() - stats['t_outer_start']))
 
 def main():
     args = parse_args()

@@ -251,15 +251,8 @@ def replicate_rr_mapping(sqlite_conn, writer: VMWriter, mapping: dict, force: bo
             cur_pk = nxt
             if counter[0] % PROGRESS_EVERY == 0:
                 pct = counter[0] / total_rows * 100 if total_rows else 100.0
-                print(
-                    f'\r  {
-                        table:30s} {
-                            counter[0]:>9,}/{
-                                total_rows:,                                          } ({
-                                    pct:3.0f}%) [{
-                                        time.monotonic() - t0:.0f}s]',
-                    end='',
-                    flush=True)
+                print('\r  {:30s} {:>9,}/{:,} ({:3.0f}%) [{:.0f}s]'.format(table,
+                      counter[0], total_rows, pct, time.monotonic() - t0), end='', flush=True)
         '# cur_pk is the final packet: its next-neighbor gap is unknown, so'
         "# hold it back for the next run's overlap re-scan."
         n_held_back = len(cur_pk[1])
@@ -317,15 +310,8 @@ def replicate_mapping(sqlite_conn, writer: VMWriter, mapping: dict, force: bool)
             n_written += 1
         if n_read % PROGRESS_EVERY == 0:
             pct = n_read / total_rows * 100 if total_rows else 100.0
-            print(
-                f'\r  {
-                    table:30s} {
-                        n_read:>9,}/{
-                            total_rows:,                                      } ({
-                                pct:3.0f}%) [{
-                                    time.monotonic() - t0:.0f}s]',
-                end='',
-                flush=True)
+            print('\r  {:30s} {:>9,}/{:,} ({:3.0f}%) [{:.0f}s]'.format(table,
+                  n_read, total_rows, pct, time.monotonic() - t0), end='', flush=True)
     writer.flush()
     mode = f'incremental (>= ms {watermark_ms})' if watermark_ms is not None else 'full'
     return (n_read, n_written, mode)
@@ -358,7 +344,8 @@ def main():
                 replicate = replicate_mapping
             n_read, n_written, mode = replicate(sqlite_conn, writer, mapping, force=args.force)
             dt = time.monotonic() - t_start
-            print(f'\r  {mapping['table']:30s} rows={n_read:<9,} samples={n_written:<9,} mode={mode} ({dt:.1f}s)')
+            print('\r  {:30s} rows={:<9,} samples={:<9,} mode={} ({:.1f}s)'.format(
+                mapping['table'], n_read, n_written, mode, dt))
     finally:
         sqlite_conn.close()
     flushed = force_flush()
