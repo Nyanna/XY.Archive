@@ -33,7 +33,7 @@ def _git(args: list[str]) -> None:
     """Run a git command against the local Hive repo, abort pipeline on error."""
     result = subprocess.run(['git', '-c', 'protocol.version=2', '-C', str(HIVE_PATH), *args], env=HIVE_GIT_ENV)
     if result.returncode != 0:
-        print(f'ERROR: git {' '.join(args)} exited with code {result.returncode}. Aborting pipeline.')
+        print('ERROR: git {} exited with code {}. Aborting pipeline.'.format(' '.join(args), result.returncode))
         sys.exit(result.returncode)
 
 def _git_soft(args: list[str]) -> bool:
@@ -104,8 +104,8 @@ def sync_hive(direction: str) -> None:
         status = subprocess.run(['git', '-C', str(HIVE_PATH), 'status', '--porcelain'],
                                 env=HIVE_GIT_ENV, capture_output=True, text=True)
         if status.stdout.strip():
-            _git(['-c', 'user.name=srv', '-c', 'user.email=<>', 'commit',
-                 '-m', f'pipeline sync {time.strftime('%Y-%m-%d %H:%M:%S')}'])
+            _git(['-c', 'user.name=srv', '-c', 'user.email=<>', 'commit', '-m',
+                 'pipeline sync {}'.format(time.strftime('%Y-%m-%d %H:%M:%S'))])
         else:
             print('No local Hive changes to commit.')
         if not _origin_configured():
