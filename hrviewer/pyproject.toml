@@ -17,6 +17,7 @@ dependencies = [
     "duckdb>=1.0",
     "nanoarrow>=0.5",
     "numpy>=1.24",
+    "requests>=2.32.4",
 ]
 
 # MQTT-Duck adds the MQTT ingestion side on top of the read-only viewer.

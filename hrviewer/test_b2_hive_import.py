@@ -8,6 +8,13 @@ import duckdb
 import b2_hive_import as b2
 import hive_io
 import run_pipeline
+import requests
+
+def http_response(payload: bytes, status: int=200):
+    response = requests.Response()
+    response.status_code = status
+    response.raw = io.BytesIO(payload)
+    return response
 
 class B2ImportTest(unittest.TestCase):
 
@@ -38,28 +45,45 @@ class B2ImportTest(unittest.TestCase):
         obj = {'fileName': 'hourly/' + packet, 'fileId': 'packet-id', 'contentLength': len(payload)}
         replies = [auth, {'files': [{'fileName': 'hourly/../unsafe/part.parquet'}],
                           'nextFileName': 'hourly/sleep'}, {'files': [obj], 'nextFileName': None}]
-        opener = Mock()
-        opener.open.side_effect = [*(io.BytesIO(json.dumps(reply).encode()) for reply in replies), io.BytesIO(payload)]
-        with patch.object(b2, 'build_opener', return_value=opener):
-            parts = b2.download_hive(b2.B2Client(b2.load_credentials(env)), self.cache)
+        session = Mock(spec=requests.Session)
+        session.request.side_effect = [*(http_response(json.dumps(reply).encode())
+                                         for reply in replies), http_response(payload)]
+        parts = b2.download_hive(b2.B2Client(b2.load_credentials(env), session), self.cache)
         self.assertEqual(len(parts), 1)
         self.assertIsNone(parts[0].target_metric)
         self.assertEqual((self.cache / packet).read_bytes(), payload)
-        authorize, first, second, download = [c.args[0] for c in opener.open.call_args_list]
-        self.assertEqual(authorize.full_url, b2.AUTHORIZE_URL)
-        self.assertEqual(authorize.get_header('Authorization'), 'Basic aWQ6c2VjcmV0')
-        self.assertEqual(json.loads(first.data), {'bucketId': 'bucket-id', 'maxFileCount': 1000, 'prefix': 'hourly/'})
-        self.assertEqual(json.loads(second.data)['startFileName'], 'hourly/sleep')
-        self.assertEqual(download.full_url, 'https://download.example/b2api/v3/b2_download_file_by_id?fileId=packet-id')
+        expected_requests = []
+        for request in session.request.call_args_list:
+            method, url = request.args
+            self.assertFalse(request.kwargs['allow_redirects'])
+            self.assertTrue(request.kwargs['stream'])
+            prepared = requests.Request(
+                method,
+                url,
+                headers=request.kwargs['headers'],
+                data=request.kwargs['data'],
+                auth=request.kwargs['auth']).prepare()
+            expected_requests.append(prepared)
+        authorize, first, second, download = expected_requests
+        self.assertEqual(authorize.url, b2.AUTHORIZE_URL)
+        self.assertEqual(authorize.headers['Authorization'], 'Basic aWQ6c2VjcmV0')
+        self.assertEqual(json.loads(first.body), {'bucketId': 'bucket-id', 'maxFileCount': 1000, 'prefix': 'hourly/'})
+        self.assertEqual(json.loads(second.body)['startFileName'], 'hourly/sleep')
+        self.assertEqual(download.url, 'https://download.example/b2api/v3/b2_download_file_by_id?fileId=packet-id')
+        for request in (first, second, download):
+            self.assertEqual(request.headers['Authorization'], 'token')
 
     def test_cache_uses_remote_version_and_keeps_old_file_if_download_fails(self):
         client = b2.B2Client.__new__(b2.B2Client)
         client.download_url = 'https://download.example'
         client.token = 'token'
         path = self.cache / 'part.parquet'
-        with patch.object(client, '_open', side_effect=[io.BytesIO(b'old'), io.BytesIO(b'x'), io.BytesIO(b'new')]) as fetch:
-            self.assertTrue(client.download('v1', 3, path))
-            self.assertFalse(client.download('v1', 3, path))
+        with patch.object(client, '_open', side_effect=[http_response(b'old'), http_response(b'x'), http_response(b'new')]) as fetch:
+            progress = []
+            self.assertTrue(client.download('v1', 3, path, progress=progress.append))
+            self.assertEqual(progress, [0, 3])
+            self.assertFalse(client.download('v1', 3, path, progress=progress.append))
+            self.assertEqual(progress, [0, 3])
             with self.assertRaisesRegex(OSError, 'Incomplete B2 download'):
                 client.download('v2', 3, path)
             self.assertEqual(path.read_bytes(), b'old')

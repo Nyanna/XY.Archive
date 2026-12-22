@@ -7,14 +7,15 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 from tempfile import NamedTemporaryFile
-from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlsplit
-from urllib.request import HTTPRedirectHandler, Request, build_opener
 import duckdb
 import hive_io
 import sys
 from collections.abc import Callable
 import time
+from contextlib import contextmanager
+import requests
+from urllib3.exceptions import ReadTimeoutError
 API_PATH = '/b2api/v3/'
 AUTHORIZE_URL = 'https://api.backblazeb2.com' + API_PATH + 'b2_authorize_account'
 PARTITION_PATH = re.compile(
@@ -58,15 +59,10 @@ def load_credentials(path: Path) -> dict[str, str]:
         raise ValueError('B2 credentials file must define bucket, keyID and applicationKey')
     return values
 
-class _NoRedirect(HTTPRedirectHandler):
-
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        return None
-
 class B2Client:
 
-    def __init__(self, credentials: dict[str, str]):
-        self.opener = build_opener(_NoRedirect())
+    def __init__(self, credentials: dict[str, str], session: requests.Session):
+        self.session = session
         basic = base64.b64encode('{}:{}'.format(credentials['keyID'], credentials['applicationKey']).encode()).decode()
         account = self._json(AUTHORIZE_URL, f'Basic {basic}', timeout=15)
         try:
@@ -91,31 +87,33 @@ class B2Client:
             raise ValueError('Invalid HTTPS endpoint in B2 authorization response')
         return url.rstrip('/')
 
+    @contextmanager
     def _open(self, url: str, auth: str, data: bytes | None=None, *, timeout: float=60):
         operation = urlsplit(url).path.rsplit('/', 1)[-1]
-        headers = {'Authorization': auth}
+        headers = {'Accept-Encoding': 'identity'}
         if data is not None:
             headers['Content-Type'] = 'application/json'
+
+        def set_auth(request):
+            """# Explicit request auth prevents .netrc from replacing the B2 token."""
+            request.headers['Authorization'] = auth
+            return request
         try:
-            return self.opener.open(Request(url, data=data, headers=headers), timeout=timeout)
-        except HTTPError as exc:
-            exc.close()
-            raise OSError(f'B2 {operation} failed (HTTP {exc.code})') from None
-        except (TimeoutError, URLError) as exc:
-            reason = exc.reason if isinstance(exc, URLError) else exc
-            if isinstance(reason, TimeoutError):
-                raise TimeoutError(f'B2 {operation} timed out (socket timeout: {timeout:g}s)') from None
-            raise OSError(f'B2 {operation} connection failed ({type(reason).__name__})') from None
+            with self.session.request('GET' if data is None else 'POST', url, data=data, headers=headers, auth=set_auth, stream=True, allow_redirects=False, timeout=timeout) as response:
+                if not 200 <= response.status_code < 300:
+                    raise OSError('B2 {} failed (HTTP {})'.format(operation, response.status_code))
+                yield response
+        except requests.exceptions.RequestException as exc:
+            cause = exc.args[0] if exc.args else None
+            if isinstance(exc, requests.exceptions.Timeout) or isinstance(cause, ReadTimeoutError):
+                message = 'B2 {} timed out (socket timeout: {:g}s)'
+                raise TimeoutError(message.format(operation, timeout)) from None
+            raise OSError('B2 {} connection failed ({})'.format(operation, type(exc).__name__)) from None
 
     def _json(self, url: str, auth: str, body: dict | None=None, *, timeout: float=60) -> dict:
         data = json.dumps(body).encode() if body is not None else None
         with self._open(url, auth, data, timeout=timeout) as response:
-            try:
-                return json.load(response)
-            except TimeoutError:
-                operation = urlsplit(url).path.rsplit('/', 1)[-1]
-                message = 'B2 {} timed out reading the response (socket timeout: {:g}s)'
-                raise TimeoutError(message.format(operation, timeout)) from None
+            return json.loads(response.content)
 
     def list_files(self):
         body = {'bucketId': self.bucket_id, 'maxFileCount': 1000}
@@ -148,7 +146,7 @@ class B2Client:
                 if progress is not None:
                     progress(received)
                 with self._open(url, self.token) as response:
-                    while (chunk := response.read1(1024 * 1024)):
+                    for chunk in response.iter_content(chunk_size=64 * 1024):
                         out.write(chunk)
                         received += len(chunk)
                         if progress is not None:
@@ -251,12 +249,13 @@ def main() -> None:
     args = parser.parse_args()
     try:
         credentials = load_credentials(args.env)
-        print('B2: Authorizing at api.backblazeb2.com...', file=sys.stderr, flush=True)
-        client = B2Client(credentials)
-        print('B2: Authorization succeeded; listing and downloading partitions...', file=sys.stderr, flush=True)
-        print('B2: API host:', urlsplit(client.api_url).hostname, file=sys.stderr, flush=True)
-        print('B2: Download host:', urlsplit(client.download_url).hostname, file=sys.stderr, flush=True)
-        parts = download_hive(client, args.cache)
+        with requests.Session() as session:
+            print('B2: Authorizing at api.backblazeb2.com...', file=sys.stderr, flush=True)
+            client = B2Client(credentials, session)
+            print('B2: Authorization succeeded; listing and downloading partitions...', file=sys.stderr, flush=True)
+            print('B2: API host:', urlsplit(client.api_url).hostname, file=sys.stderr, flush=True)
+            print('B2: Download host:', urlsplit(client.download_url).hostname, file=sys.stderr, flush=True)
+            parts = download_hive(client, args.cache)
         print('B2: Downloads checked; importing into the daily Hive...', file=sys.stderr, flush=True)
         count = import_hive(parts, full=args.full)
     except (OSError, ValueError, KeyError) as exc:
