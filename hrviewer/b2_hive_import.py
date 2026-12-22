@@ -217,6 +217,8 @@ def main() -> None:
         print('B2: Authorizing at api.backblazeb2.com...', file=sys.stderr, flush=True)
         client = B2Client(credentials)
         print('B2: Authorization succeeded; listing and downloading partitions...', file=sys.stderr, flush=True)
+        print('B2: API host:', urlsplit(client.api_url).hostname, file=sys.stderr, flush=True)
+        print('B2: Download host:', urlsplit(client.download_url).hostname, file=sys.stderr, flush=True)
         parts = download_hive(client, args.cache)
         print('B2: Downloads checked; importing into the daily Hive...', file=sys.stderr, flush=True)
         count = import_hive(parts, full=args.full)
